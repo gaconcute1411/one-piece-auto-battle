@@ -1,0 +1,14 @@
+Phần đội hình:
++ ảnh trận dành đội hình 6 vị trí 2x3
+Ví dụ:
++ ảnh trận dành đội hình cổ vũ 2x3
++ ảnh background cho mục nhân vật, bố trận bỏ khỏi phần nhân vật, đưa phần lực chiến xuống dưới tên của nhân vật trong bảng truy nã, phần đổi mảnh nhân vật tách thành mục riêng
+phần trang bị sửa lại giao diện, khi ấn vào trang bị chỉ hiện vị trí của nhân vật có lực chiến cao nhất của đội ở bên trái màn hình, có 6 ô trang bị và 2 ô cho trái ác quỷ và pet, có 2 nút chuyển hướng trái phải, chuyển hướng sang trái (ví dụ đang ở nhân vật có lực chiến cao nhất) thì sẽ đổi thành nhân vật có lực chiến thấp nhất, còn nếu chuyển hướng sang phải thì sẽ chuyển sang nhân vật có lực chiến cao thứ 2, rồi từ logic đó xây tiếp, đó là xong phần bên trái, còn bên phải màn hình sẽ hiện các mục: trang bị (mặc định khi bấm vào trang bị ở sảnh chờ), pet (kế mục trang bị), trái ác quỷ (kế mục pet)
++ mục trang bị: hiển thị ảnh của các trang bị hiện có theo dạng nằm trong khung ô vuông. Khi nhấn vào trang bị sẽ có các nút trang bị/tháo, nâng cấp 1 lần, nâng cấp 10 lần, khảm ngọc (đây mới là nơi sử dụng ngọc không phải gắn trực tiếp lên nhân vật), đặc biệt phần ngọc sẽ tương ứng theo chỉ số ví dụ như các viên tăng chỉ số atk sẽ gắn với trang bị tăng atk, mag-mag, hp-hp, def-def, tăng chỉ theo chỉ số của trang bị đó, đối với các loại ngọc tăng chỉ số khác 4 chỉ số cơ bản chỉ có thể khảm ở trên trang bị cam, đỏ, cực phẩm và ở ô nhẫn và dây chuyền. ban đầu mỗi trang bị chỉ có 1 ô để gắn ngọc sử dụng cuốc để mở khóa thêm các ô ngọc mới theo tỉ lệ 5 ô cần mở khóa là 1-2-4-8-16.
+ảnh ví dụ tham khảo:
+Phần thiên phú và trang bị thức tỉnh chuyển về phần nhân vật
+Phần túi đồ chuyển tất cả những tài nguyên, vật phẩm như ngọc, đá đột phá, rương trang bị, rương tướng, các vật phẩm event, trang bị thức tỉnh, đá hồn, túi beri,… vào trong đây và chỉ có trang bị là ở riêng mục của nó. Khi sử dụng các rương vật phẩm sẽ hiện thông báo chúc mừng.
+Ví dụ:
+Tính năng ship: người chơi có thể nâng tàu để tối ưu chỉ số cộng thêm như ATK, MAG, DEF, HP. Ship sẽ có tổng 15 vị trí, chỉ số cộng vào dựa trên chỉ số của nhân vật được thêm vào các ô, level ship càng cao thì phần chỉ số cộng thêm sẽ càng nhiều và mở được nhiều ô theo các vị trí theo các mốc level tương ứng (dùng item đặc biệt để mở khóa), ship có 5 bậc sao, ở 1 sao chỉ có thể cộng thêm chỉ số atk, 2 sao mở khóa thêm chỉ số mag, 3 sao mở khóa chỉ số def, 4 sao mở khóa chỉ số HP, 5 sao mở khóa chỉ số đặc biệt như cứ nâng mỗi 10 level ship thì nhận được một dòng chỉ số đặc biệt ví dụ như giảm hồi máu của toàn bộ phe địch đi 5%/  phe ta tăng 5% tỉ lệ né/…
+Phần nâng level sẽ cộng chỉ số nhiều hơn đáng kể ở các mốc ví dụ như 10-> 11, 20->21,… 500->501,… nâng level ship bằng gỗ, sử dụng coin cùng với gỗ để nâng bậc sao
+Các ảnh ví dụ tham khảo:

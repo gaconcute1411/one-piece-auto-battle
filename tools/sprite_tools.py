@@ -10,7 +10,7 @@ Cấu trúc thư mục bắt buộc:
   animations/<id>/battle_loop/f01..f06.png
   animations/<id>/s1/f01..f06.png
   animations/<id>/s2/f01..f06.png
-  animations/<id>/ult/f01..f12.png
+  animations/<id>/ult/f01..f12.png (Marco's phoenix ultimate uses f01..f26)
 Mỗi PNG: 768x576, RGBA, nền trong suốt, chân nhân vật đứng tại (312, 500).
 Clip hiệu ứng lớn (hóa rồng, phượng hoàng, cầu lửa khổng lồ, hóa Phật...): xuất với canvas =
 768x576 nhân k (1.5 / 2 / 2.5 / 3 / 4), chân nhân vật ở cùng vị trí TƯƠNG ĐỐI (40.6% từ trái,
@@ -73,6 +73,13 @@ def auto_scale_ok(size):
     return abs(size[1] - CANVAS[1] * k) < 0.5 and k >= 1 and k <= 4 and abs(k * 2 - round(k * 2)) < 1e-6
 
 
+def clip_specs(cid):
+    """Marco has a 7-frame idle and a 26-frame ultimate; his s1/s2 use the static fallback."""
+    if cid == "marco":
+        return [("ult", 26)]
+    return list(CLIPS.items())
+
+
 def clip_layout(cid, clip, size=None):
     """-> (canvas, pivot, la_khai_bao_rieng). Có size thì tính pivot tự động theo quy tắc tương đối."""
     l = LAYOUT.get(cid, {}).get(clip)
@@ -104,7 +111,7 @@ def check_character(cid):
     errors, warns = [], []
     frames = {}   # clip -> list of (path, img, arr, bb, flags)
     base = ANIM / cid
-    for clip, n in CLIPS.items():
+    for clip, n in clip_specs(cid):
         folder = base / clip
         files = sorted(folder.glob("f*.png")) if folder.exists() else []
         names = [f.name for f in files]
@@ -239,14 +246,23 @@ def make_sheet(cid, frames):
 def build_tres(cid):
     base = ANIM / cid
     ext, anims, idx = [], [], 0
-    for clip, n in CLIPS.items():
+    specs = [("battle_loop", 7, "idle_loop", True), ("idle_loop", 7, "idle_loop", True), ("ult", 26, "ult", False)] if cid == "marco" else [(clip, n, clip, CLIP_LOOP[clip]) for clip, n in CLIPS.items()]
+    for clip, n, source_clip, loop in specs:
         fr = []
         for i in range(n):
             idx += 1
-            ext.append(f'[ext_resource type="Texture2D" path="res://animations/{cid}/{clip}/f{i+1:02d}.png" id="{idx}_tex"]')
-            fr.append('{"duration": 1.0, "texture": ExtResource("%d_tex")}' % idx)
-        anims.append('{\n"frames": [\n%s\n],\n"loop": %s,\n"name": &"%s",\n"speed": %.1f\n}'
-                     % (",\n".join(fr), "true" if CLIP_LOOP[clip] else "false", clip, CLIP_SPEED[clip]))
+            ext.append(f'[ext_resource type="Texture2D" path="res://animations/{cid}/{source_clip}/f{i+1:02d}.png" id="{idx}_tex"]')
+            frame_duration = 1.0
+            if cid == "marco" and clip == "ult":
+                frame_duration = {5: 1.2, 15: 1.25, 18: 4.5, 20: 1.15, 25: 1.35, 26: 1.25}.get(i + 1, 1.0)
+            fr.append('{"duration": %.2f, "texture": ExtResource("%d_tex")}' % (frame_duration, idx))
+        clip_speed = CLIP_SPEED.get(clip, 6.0)
+        if cid == "marco" and loop:
+            clip_speed = 6.0
+        if cid == "marco" and clip == "ult":
+            clip_speed = 30.7 / 5.80
+        anims.append('{\n"frames": [\n%s\n],\n"loop": %s,\n"name": &"%s",\n"speed": %.5f\n}'
+                     % (",\n".join(fr), "true" if loop else "false", clip, clip_speed))
     text = ('[gd_resource type="SpriteFrames" load_steps=%d format=3]\n\n' % (idx + 1)
             + "\n".join(ext) + "\n\n[resource]\nanimations = [\n" + ",\n".join(anims) + "\n]\n")
     (base / "spriteframes.tres").write_text(text, encoding="utf-8")

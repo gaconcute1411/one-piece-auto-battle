@@ -22,7 +22,7 @@ static func pulls_until_pity() -> int:
 static func pull(count: int) -> Array:
 	if count < 1:
 		return []
-	if not GameState.spend_coins(cost_for(count)):
+	if not GameState.spend_coins(cost_for(count), true):
 		return []
 
 	var results: Array = []
@@ -36,6 +36,7 @@ static func pull(count: int) -> Array:
 		results.append(r)
 
 	GameState.total_pulls += count
+	GameState.track("pull", count)
 	GameState.save_game()
 	return results
 

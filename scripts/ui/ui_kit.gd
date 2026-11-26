@@ -129,13 +129,16 @@ static func tier_badge(tier: String, font_size: int = 16) -> Label:
 	return l
 
 
-## Khung chứa nhân vật chạy animation `battle_loop`, chân đứng giữa-đáy khung.
+## Khung chứa animation đứng của nhân vật; dùng idle_loop nếu chưa có battle_loop.
 ## silhouette = true -> bóng đen (nhân vật chưa sở hữu).
 static func character_view(id: String, body_height: float, view_size: Vector2, silhouette: bool = false) -> Control:
 	var holder := Control.new()
 	holder.custom_minimum_size = view_size
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.clip_contents = true
+	# The refreshed idle auras extend beyond their body-sized preview box.
+	# Let those sprites render outside the box so Godot does not cut them into rectangles.
+	var has_wide_idle_aura: bool = id in ["marco", "kaido", "aokiji", "ace", "akainu", "chopper", "enel", "doflamingo", "garp", "jinbei", "jozu"]
+	holder.clip_contents = not has_wide_idle_aura
 	var anchor := Node2D.new()
 	anchor.position = Vector2(view_size.x * 0.5, view_size.y - 4.0)
 	holder.add_child(anchor)

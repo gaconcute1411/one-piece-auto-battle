@@ -42,6 +42,54 @@ const CLIP_LAYOUT := {
 		"s2": {"canvas": Vector2(512, 512), "pivot": Vector2(256, 430), "scale": 1.30},
 		"ult": {"canvas": Vector2(544, 384), "pivot": Vector2(272, 355), "scale": 1.95},
 	},
+	# Marco's transformation uses a tall common canvas and a ground-locked pivot.
+	"marco": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 485), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 485), "scale": 1.0},
+		"ult": {"canvas": Vector2(1280, 1536), "pivot": Vector2(640, 1490), "scale": 0.55},
+	},
+	# Newly approved 8-frame idle sheets. The shared transparent canvas and per-character
+	# ground pivots keep every frame anchored while the aura changes size.
+	"kaido": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 461), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 461), "scale": 1.0},
+	},
+	"aokiji": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 408), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 408), "scale": 1.0},
+	},
+	"ace": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 389), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 389), "scale": 1.0},
+	},
+	"akainu": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 483), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 483), "scale": 1.0},
+	},
+	"chopper": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 386), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 386), "scale": 1.0},
+	},
+	"enel": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+	},
+	"doflamingo": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+	},
+	"garp": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+	},
+	"jinbei": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+	},
+	"jozu": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+	},
 	# "kaido": {"ult": {"canvas": Vector2(1536, 1152), "pivot": Vector2(560, 1000), "scale": 1.0}},
 }
 
@@ -95,6 +143,17 @@ static func apply_layout(sprite: AnimatedSprite2D, id: String, team: int, clip: 
 	sprite.offset = Vector2(-pivot_x, -pivot.y)
 	var base: float = float(sprite.get_meta("base_scale", 1.0))
 	sprite.scale = Vector2.ONE * base * float(lay["scale"])
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if id == "marco" and clip == "ult" else CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## Ưu tiên battle_loop cho nhân vật có clip chiến đấu; nếu chưa có thì dùng idle_loop.
+static func standing_clip(frames: SpriteFrames) -> String:
+	if frames == null:
+		return ""
+	for clip in ["battle_loop", "idle_loop"]:
+		if frames.has_animation(clip) and frames.get_frame_count(clip) > 0:
+			return clip
+	return ""
 
 
 static func create_sprite(id: String, display_height: float, team: int) -> AnimatedSprite2D:
@@ -118,6 +177,9 @@ static func create_sprite(id: String, display_height: float, team: int) -> Anima
 	# Mỗi lần đổi clip (battle_loop -> ult ...) tự áp lại offset/scale của clip đó.
 	sprite.animation_changed.connect(func() -> void:
 		apply_layout(sprite, id, team, String(sprite.animation)))
-	apply_layout(sprite, id, team, "battle_loop")
-	sprite.play("battle_loop")
+	var default_clip: String = standing_clip(resource)
+	if default_clip.is_empty():
+		return null
+	apply_layout(sprite, id, team, default_clip)
+	sprite.play(default_clip)
 	return sprite

@@ -1,0 +1,143 @@
+Đề xuất chỉnh sửa giao diện & tính năng game (bản chi tiết cho AI)
+Phạm vi: Đội hình (Bố trận, Cổ vũ), Nhân vật, Trang bị, Túi đồ. Không bao gồm tính năng Ship (chưa đụng đến).
+0. Cách dùng tài liệu này
+Tài liệu mô tả từng màn hình theo thứ tự: hiện trạng → yêu cầu chỉnh sửa → quy tắc logic → ghi chú cho AI. Những chỗ ghi [CẦN XÁC NHẬN] là phần mình hiểu theo suy luận, bạn kiểm tra lại trước khi đưa cho AI. Những chỗ ghi [GỢI Ý MỚI] là ý tưởng bổ sung, có thể bỏ nếu không cần.
+Quy ước thuật ngữ thống nhất toàn game: dùng "Lực chiến" (hiện đang lẫn "Lực chiến" ở Trang bị và "Chiến lực" ở Đội hình), dùng dấu phân cách hàng nghìn một kiểu duy nhất (hiện Trang bị dùng "4.837", Đội hình dùng "4,837").
+1. Nhận xét nhanh về giao diện hiện tại
+Màn Trang bị (ảnh 1)
+Bên trái là danh sách nhân vật dạng lưới, bên phải là 5 tab: Trang bị, Trái ác quỷ, Pet, Thiên phú, Thức tỉnh. Có 6 dòng trang bị: Vũ khí, Mũ, Giáp, Giày, Nhẫn, Dây chuyền, mỗi dòng là một danh sách thả xuống kèm nút nâng cấp (ví dụ "+5 · 900 B").
+Điểm chưa ổn: chọn đồ bằng dropdown chữ khá khó nhìn, không thấy ảnh/phẩm chất đồ trong kho; phải cuộn mới thấy hết các ô; nhân vật chỉ hiện ảnh nhỏ; tab Thiên phú và Thức tỉnh không liên quan trực tiếp đến trang bị.
+Số liệu cần kiểm tra: HP ở màn Trang bị hiển thị 21.347 nhưng ở màn Đội hình là 21,847 (cùng nhân vật Kaido) — có thể là lỗi hiển thị hoặc lệch dữ liệu.
+Màn Bố trận (ảnh 2)
+Trái: danh sách "Thuyền viên". Giữa: "Đội chính · 6 vị trí" dạng lưới 2 cột × 3 hàng, đánh số Vị trí 1–3 (cột trái), 4–6 (cột phải). Phải: thông tin nhân vật được chọn (HP, ATK, MAG, DEF), nút "Bỏ khỏi đội". Dưới cùng: "Đội 6/6", tổng Lực chiến, nút "Lưu bố trận".
+Dòng "Cộng hưởng" ở dưới là một đoạn chữ dài, khó đọc, nhiều mục dính nhau.
+Ô nhân vật hiện là ô ngang (ảnh nhỏ bên trái, chữ bên phải) nên chưa thấy rõ "hình ảnh nhân vật đứng trong ô" như game tham khảo.
+Màn Cổ vũ (ảnh 3)
+6 ô cổ vũ với loại chỉ số cố định: Ô1 HP, Ô2 HP, Ô3 ATK, Ô4 MAG, Ô5 DEF, Ô6 DEF. Mỗi nhân vật cổ vũ truyền 5% một chỉ số cơ bản cho cả đội chính (ví dụ Sabo ở Ô2 cho +500 HP). Panel phải tổng hợp hiệu ứng và danh sách "Kéo vào ô cổ vũ".
+Điểm chưa ổn: bố cục đang là 2 cột nhưng bên phải trống một khoảng lớn; mỗi ô vừa có nút "+" vừa có dropdown nên bị thừa thao tác; danh sách kéo thả bên phải chỉ có chữ, không có ảnh nhân vật; nhân vật chưa chọn chỉ hiện ô đen.
+Điểm tốt: quy tắc "nhân vật cổ vũ phải chưa xuất chiến, đưa vào đội chính thì tự rời ô cổ vũ" rất rõ, nên giữ nguyên.
+2. Phần Đội hình
+2.1. Tab Bố trận (đội chính)
+Yêu cầu: thay ảnh nền/khung của màn Bố trận cho đội hình 6 vị trí dạng lưới 2 × 3 (2 cột, 3 hàng), phong cách giống ảnh tham khảo (mỗi vị trí là một ô khung lớn, nhân vật đứng giữa ô, có nền tối và viền sáng).
+Mô tả chi tiết:
+Mỗi ô vị trí là một khung dọc/vuông, hiển thị ảnh nhân vật lớn đứng giữa ô (không còn bố cục ảnh nhỏ + chữ bên cạnh).
+Trong ô hiển thị: viền màu theo độ hiếm (UR, SSR, SP…), số sao, cấp độ, biểu tượng hệ/vai trò ở góc trên; Lực chiến nhỏ ở dưới ô.
+Ô trống hiển thị khung tối có dấu "+" mờ và nhãn vị trí.
+Nhãn hàng/cột: khuyến nghị đặt tên theo hướng chiến đấu (cột gần địch = Tiền tuyến, cột sau = Hậu tuyến) thay vì chỉ "Vị trí 1–6". [CẦN XÁC NHẬN] cột nào là tiền tuyến.
+Giữ nguyên các thao tác hiện có: chọn ô rồi bấm nhân vật để đặt, hoặc kéo thả; kéo giữa các ô để hoán đổi; "Bỏ khỏi đội"; "Lưu bố trận"; bộ đếm "Đội 6/6" và tổng Lực chiến.
+Panel thông tin bên phải giữ nguyên chức năng, nhưng bổ sung thêm SPD và CRIT cho đồng bộ với màn Trang bị.
+Dòng Cộng hưởng tách thành các thẻ nhỏ (chip) có biểu tượng: đã kích hoạt (màu sáng) và chưa kích hoạt (màu xám, ghi "cần X để kích hoạt"). Bấm vào một chip để xem chi tiết hiệu ứng.
+Ghi chú cho AI: chỉ đổi giao diện và bố cục, không đổi công thức tính Lực chiến, quy tắc đội 6 người, hay logic cộng hưởng.
+2.2. Tab Cổ vũ
+Yêu cầu: đổi sang bố cục lưới 2 × 3 giống Bố trận để đồng nhất, mỗi ô cổ vũ lớn và có ảnh nhân vật.
+Mô tả chi tiết:
+6 ô xếp 2 cột × 3 hàng, vẫn giữ loại chỉ số của từng ô (2 HP, 1 ATK, 1 MAG, 2 DEF) và màu viền theo chỉ số (HP đỏ, ATK cam, MAG xanh dương, DEF xanh lá) như hiện tại.
+Mỗi ô hiển thị rõ: nhãn "Ô X · HP/ATK/MAG/DEF", ảnh nhân vật, tên, độ hiếm/sao, và dòng nhỏ "+số chỉ số cho đội chính".
+Bỏ dropdown "Trống · chọn nhân vật" trong mỗi ô. Thay bằng: bấm vào ô trống để mở danh sách chọn (popup) có ảnh nhân vật, hoặc kéo thả từ danh sách bên phải.
+Danh sách "Kéo vào ô cổ vũ" ở panel phải hiển thị dạng thẻ có ảnh đầu nhân vật nhỏ + tên + độ hiếm + chỉ số sẽ truyền nếu đặt vào ô.
+Giữ nguyên quy tắc: chỉ nhân vật chưa xuất chiến mới đưa vào cổ vũ; nhân vật vào đội chính thì tự rời ô cổ vũ; mỗi nhân vật truyền 5% một chỉ số cơ bản cho cả đội chính.
+Nút "Xóa đội cổ vũ" giữ nguyên, nên thêm hộp xác nhận.
+Ghi chú cho AI: khoảng trống bên phải của khung ô hiện tại phải được lấp bằng bố cục mới, không để thừa.
+2.3. Mục Nhân vật (bảng truy nã) và Đổi mảnh
+Dòng yêu cầu gốc: "ảnh background cho mục nhân vật, bố trận bỏ khỏi phần nhân vật, đưa phần lực chiến xuống dưới tên của nhân vật trong bảng truy nã, phần đổi mảnh nhân vật tách thành mục riêng". Mình diễn giải thành 4 việc rõ ràng [CẦN XÁC NHẬN]:
+Thêm ảnh nền riêng cho màn Nhân vật.
+Bỏ phần Bố trận ra khỏi màn Nhân vật (bố trận chỉ còn nằm ở mục Đội hình).
+Ở thẻ bảng truy nã của nhân vật: chuyển dòng Lực chiến xuống ngay dưới tên nhân vật.
+Đổi mảnh nhân vật tách thành một mục riêng (có nút/tab riêng ở sảnh hoặc ngay trong màn Nhân vật nhưng là màn riêng), hiển thị danh sách mảnh đang có, số mảnh cần, nút đổi.
+Màn Nhân vật sau chỉnh sửa gồm: danh sách nhân vật, chi tiết nhân vật (chỉ số, sao, cấp, kỹ năng), cùng Thiên phú và Thức tỉnh được chuyển về đây (xem mục 4).
+3. Phần Trang bị (làm lại giao diện)
+Tham chiếu: ảnh "Equipment" và "PET" trong file gốc (nhân vật đứng giữa, ô trang bị hai bên, mũi tên chuyển nhân vật, tab ở góc phải trên).
+3.1. Bố cục tổng thể
+Khi bấm vào Trang bị ở sảnh chờ, màn hình chia 2 phần:
+Bên trái: nhân vật đang xem
+Mặc định hiện nhân vật có Lực chiến cao nhất trong đội chính.
+Hiển thị ảnh nhân vật lớn ở giữa, tên, sao, Lực chiến, và các chỉ số (HP, ATK, MAG, DEF, SPD, CRIT).
+Xung quanh nhân vật có 8 ô: 6 ô trang bị (Vũ khí, Mũ, Giáp, Giày, Nhẫn, Dây chuyền) + 1 ô Trái ác quỷ + 1 ô Pet.
+Hai nút mũi tên trái/phải ở hai bên nhân vật để chuyển nhân vật.
+Bên phải: các tab nội dung
+Gồm 3 tab theo thứ tự: Trang bị (mặc định) → Pet → Trái ác quỷ.
+Tab Thiên phú và Thức tỉnh bị gỡ khỏi màn này (chuyển sang mục Nhân vật).
+3.2. Logic nút chuyển nhân vật (vòng tròn)
+Danh sách nhân vật trong đội chính được sắp theo Lực chiến giảm dần: thứ 1 là cao nhất, thứ 6 là thấp nhất. Màn hình mở ra ở nhân vật thứ 1.
+Bấm mũi tên phải: sang nhân vật có Lực chiến cao thứ 2, rồi thứ 3, … đến thứ 6, rồi quay về thứ 1.
+Bấm mũi tên trái: ngược lại. Đang ở nhân vật thứ 1 mà bấm trái thì chuyển sang nhân vật thấp nhất (thứ 6), bấm tiếp trái đi về thứ 5, …
+Danh sách được tính lại mỗi khi mở màn (vì Lực chiến thay đổi khi nâng đồ). [GỢI Ý MỚI] khi đang xem một nhân vật thì không tự đổi thứ tự, để tránh nhân vật nhảy lung tung sau khi nâng cấp; chỉ sắp xếp lại khi mở lại màn.
+Đang trong cùng một phiên, nên giữ lại nhân vật đang xem khi người chơi chuyển qua lại giữa các tab Trang bị / Pet / Trái ác quỷ.
+3.3. Tab Trang bị (bên phải)
+Hiển thị tất cả trang bị đang có dạng lưới các ô vuông, trong mỗi ô là ảnh trang bị, viền màu theo phẩm chất, cấp nâng cấp, biểu tượng loại ở góc. Đồ đang được nhân vật khác mặc có đánh dấu nhỏ.
+Phía trên lưới có bộ lọc: theo loại (Vũ khí/Mũ/Giáp/Giày/Nhẫn/Dây chuyền) và theo phẩm chất. Thay thế hoàn toàn kiểu dropdown cũ.
+Bấm vào một trang bị: hiện bảng chi tiết (popup hoặc panel dưới lưới) gồm: ảnh, tên, phẩm chất, chỉ số chính, các ô ngọc, và các nút:
+Trang bị / Tháo (đổi trạng thái tùy đồ đang mặc hay chưa)
+Nâng cấp 1 lần
+Nâng cấp 10 lần
+Khảm ngọc
+Nếu đồ đang được nhân vật khác mặc, khi bấm Trang bị hiện hộp xác nhận "chuyển trang bị từ A sang B?".
+3.4. Hệ thống khảm ngọc (quan trọng)
+Nguyên tắc chính: ngọc chỉ được khảm lên trang bị, không gắn trực tiếp lên nhân vật. Khảm ngọc là nơi duy nhất sử dụng ngọc.
+Quy tắc loại ngọc – loại trang bị:
+Ngọc chỉ số cơ bản khảm theo chỉ số của trang bị: ngọc ATK → trang bị ATK, MAG → trang bị MAG, HP → trang bị HP, DEF → trang bị DEF. Trang bị đó tăng đúng chỉ số của loại ngọc.
+Ngọc có chỉ số khác 4 chỉ số cơ bản (ví dụ CRIT, SPD, né, v.v.) chỉ khảm được lên: trang bị phẩm chất Cam, Đỏ, Cực phẩm, và ô Nhẫn, ô Dây chuyền. [CẦN XÁC NHẬN] đây là "và" (cả hai điều kiện đều được) hay "hoặc" (chỉ cần một trong hai). Mình đang hiểu là hoặc: đồ phẩm chất cao hoặc nhẫn/dây chuyền đều khảm được.
+Cần xác định rõ trang bị nào mang chỉ số nào (ví dụ Vũ khí = ATK, Mũ = MAG, Giáp = HP, Giày = DEF, Nhẫn/Dây chuyền = chỉ số đặc biệt). [CẦN XÁC NHẬN] bảng này theo dữ liệu game hiện tại.
+Số ô ngọc & mở khóa:
+Ban đầu mỗi trang bị có 1 ô ngọc.
+Dùng cuốc để mở thêm ô. Chi phí mở các ô tiếp theo tăng gấp đôi: 1 – 2 – 4 – 8 – 16 cuốc (5 lần mở khóa). [CẦN XÁC NHẬN] nghĩa là tối đa 1 + 5 = 6 ô ngọc/trang bị.
+Ô chưa mở hiển thị biểu tượng khóa và số cuốc cần.
+Giao diện khảm ngọc:
+Bấm "Khảm ngọc" mở popup có các ô ngọc của trang bị, bên dưới là danh sách ngọc phù hợp trong túi (đã lọc theo quy tắc trên, ngọc không hợp lệ bị ẩn hoặc làm mờ).
+Có nút Tháo ngọc, và [GỢI Ý MỚI] nút Khảm nhanh (tự chọn ngọc tốt nhất phù hợp cho tất cả ô trống).
+Hiển thị tổng chỉ số cộng thêm từ ngọc của trang bị đó.
+3.5. Tab Pet và Trái ác quỷ (bên phải)
+Giao diện giống tab Trang bị: lưới ô vuông chứa ảnh pet / trái ác quỷ, bấm vào để xem chi tiết và Trang bị / Tháo / Nâng cấp tương ứng.
+Chỉ gắn vào đúng ô Pet và ô Trái ác quỷ của nhân vật đang xem.
+Giữ nguyên logic nâng cấp hiện có của hai hệ thống này, chỉ đổi cách hiển thị.
+3.6. Gợi ý bổ sung cho màn Trang bị
+[GỢI Ý MỚI] Mặc nhanh / Tháo nhanh: hai nút ở góc dưới bên trái tự gắn trang bị tốt nhất có sẵn cho nhân vật đang xem, hoặc tháo toàn bộ.
+[GỢI Ý MỚI] Hiệu ứng bộ (set): khi mặc đủ 2/4/6 món cùng bộ sẽ có thưởng chỉ số, hiển thị ở một dòng bên dưới ô trang bị.
+[GỢI Ý MỚI] So sánh khi chọn: khi bấm một món chưa mặc, hiển thị mũi tên xanh/đỏ cho từng chỉ số so với món đang mặc (tăng/giảm bao nhiêu).
+[GỢI Ý MỚI] Chấm đỏ thông báo trên nút Trang bị ở sảnh khi có đồ tốt hơn hoặc ngọc chưa dùng.
+4. Thiên phú và Thức tỉnh → chuyển về mục Nhân vật
+Gỡ tab Thiên phú và Thức tỉnh khỏi màn Trang bị.
+Đưa vào màn Nhân vật dưới dạng 2 tab/nút trong trang chi tiết nhân vật (cạnh các thông tin sao, cấp, kỹ năng).
+Trang bị thức tỉnh: đây là vật phẩm của nhân vật nên hiển thị ở tab Thức tỉnh; nguyên liệu thức tỉnh nằm trong Túi đồ (xem mục 5).
+Chức năng giữ nguyên, chỉ đổi vị trí truy cập.
+5. Túi đồ (gom tài nguyên và vật phẩm)
+Yêu cầu: gom toàn bộ tài nguyên và vật phẩm vào Túi đồ, chỉ trừ trang bị có mục riêng.
+Những thứ chuyển vào Túi đồ:
+Ngọc, đá đột phá, đá hồn, cuốc (mở ô ngọc)
+Rương trang bị, rương tướng
+Vật phẩm sự kiện
+Nguyên liệu/trang bị thức tỉnh
+Túi Beri và các loại tiền/tài nguyên khác
+Bố cục (theo ảnh tham khảo "Bag"):
+Có các tab phân loại ở trên (ví dụ: Tất cả / Rương / Nguyên liệu / Ngọc / Sự kiện), mỗi tab là một lưới.
+Mỗi vật phẩm hiển thị dạng thẻ ngang: ảnh vật phẩm có số lượng ở góc, tên, và mô tả ngắn một dòng; nhiều cột, có cuộn hoặc phân trang.
+Bấm vào vật phẩm mở chi tiết với nút Dùng (nếu dùng được).
+Khi dùng rương/túi vật phẩm:
+Hiện popup chúc mừng (theo ảnh "Congrats"): tiêu đề dải băng, hiệu ứng tia sáng phía sau, các vật phẩm nhận được xếp hàng ngang kèm số lượng, nút Nhận.
+Nếu mở nhiều rương một lần thì gộp kết quả cùng loại và cộng dồn số lượng.
+[GỢI Ý MỚI] vật phẩm hiếm có hiệu ứng sáng/viền riêng; nút "Dùng 10 cái" và "Dùng tất cả" với rương số lượng lớn; vật phẩm sắp hết hạn có nhãn đếm ngược.
+Ghi chú cho AI: Túi đồ chỉ là chỗ xem và sử dụng; việc khảm ngọc được thực hiện ở màn Trang bị, nhưng ngọc vẫn hiển thị số lượng trong Túi đồ.
+6. Ý tưởng bổ sung để thống nhất toàn game
+Thống nhất ngôn ngữ giao diện: cùng một khung viền, bảng màu theo độ hiếm (UR, SSR, SP…), cùng kiểu nút (nút chính màu vàng, nút phụ màu nâu) cho tất cả màn hình trên.
+Thanh tài nguyên trên cùng: giữ nhất quán các màn (coin, đá quý, năng lượng). Ở màn Trang bị hiện bị cắt chữ "110/90 · 1…", cần chỉnh lại để hiển thị đủ.
+Chấm đỏ thông báo ở sảnh cho: có thể nâng cấp, có ngọc/cuốc chưa dùng, có nhân vật chưa đặt vào đội, có mảnh đủ để đổi.
+Đội hình đề xuất: nút "Tự động xếp đội" theo Lực chiến hoặc theo cộng hưởng mạnh nhất.
+Lưu nhiều đội hình: cho phép lưu 2–3 bộ bố trận để chuyển nhanh theo từng chế độ chơi.
+Xem trước thay đổi: ở Bố trận và Cổ vũ, hiển thị mức tăng/giảm Lực chiến tổng khi đang đổi nhân vật, trước khi bấm Lưu.
+Hướng dẫn người mới: gợi ý ngắn khi mở lần đầu các màn mới (đặc biệt khảm ngọc vì có nhiều quy tắc).
+7. Thứ tự thực hiện đề xuất
+Thống nhất thuật ngữ và định dạng số (nhanh, ít rủi ro).
+Giao diện Bố trận và Cổ vũ dạng lưới 2 × 3.
+Giao diện Trang bị mới (bố cục, nút chuyển nhân vật, lưới đồ).
+Khảm ngọc và hệ thống ô ngọc/cuốc.
+Chuyển Thiên phú, Thức tỉnh về Nhân vật; tách Đổi mảnh; chỉnh bảng truy nã.
+Túi đồ gom tài nguyên và popup chúc mừng.
+8. Danh sách câu hỏi cần bạn chốt trước khi đưa cho AI
+Cột nào là tiền tuyến/hậu tuyến trong lưới 2 × 3?
+Mỗi loại trang bị (Vũ khí, Mũ, Giáp, Giày, Nhẫn, Dây chuyền) mang chỉ số nào?
+Ngọc chỉ số đặc biệt: điều kiện là "phẩm chất Cam/Đỏ/Cực phẩm và nhẫn/dây chuyền" hay "hoặc"?
+Chi phí mở ô ngọc 1-2-4-8-16 có phải là số cuốc, và tối đa 6 ô/trang bị đúng không?
+Nút chuyển nhân vật ở màn Trang bị chỉ xoay trong 6 nhân vật đội chính, hay gồm cả nhân vật ngoài đội?
+"Bỏ bố trận khỏi phần nhân vật" nghĩa là xóa hẳn mục đó ở màn Nhân vật, đúng không?
+Đổi mảnh nhân vật đặt ở đâu trong sảnh (nút riêng hay trong màn Nhân vật)?
+Ghi chú: Phần Ship sẽ được soạn riêng khi bạn bắt đầu làm tính năng đó.

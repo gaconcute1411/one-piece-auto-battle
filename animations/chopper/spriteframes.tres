@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=32 format=3]
+[gd_resource type="SpriteFrames" load_steps=33 format=3]
 
 [ext_resource type="Texture2D" path="res://animations/chopper/idle_loop/f01.png" id="1_tex"]
 [ext_resource type="Texture2D" path="res://animations/chopper/idle_loop/f02.png" id="2_tex"]
@@ -31,6 +31,7 @@
 [ext_resource type="Texture2D" path="res://animations/chopper/ult/f10.png" id="29_tex"]
 [ext_resource type="Texture2D" path="res://animations/chopper/ult/f11.png" id="30_tex"]
 [ext_resource type="Texture2D" path="res://animations/chopper/ult/f12.png" id="31_tex"]
+[ext_resource type="Texture2D" path="res://animations/chopper/idle_loop/f08.png" id="32_tex"]
 
 [resource]
 animations = [
@@ -42,7 +43,9 @@ animations = [
 {"duration": 1.0, "texture": ExtResource("4_tex")},
 {"duration": 1.0, "texture": ExtResource("5_tex")},
 {"duration": 1.0, "texture": ExtResource("6_tex")},
-{"duration": 1.0, "texture": ExtResource("7_tex")}
+{"duration": 1.0, "texture": ExtResource("7_tex")},
+{"duration": 1.0, "texture": ExtResource("32_tex")}
+
 ],
 "loop": true,
 "name": &"battle_loop",
@@ -56,7 +59,9 @@ animations = [
 {"duration": 1.0, "texture": ExtResource("4_tex")},
 {"duration": 1.0, "texture": ExtResource("5_tex")},
 {"duration": 1.0, "texture": ExtResource("6_tex")},
-{"duration": 1.0, "texture": ExtResource("7_tex")}
+{"duration": 1.0, "texture": ExtResource("7_tex")},
+{"duration": 1.0, "texture": ExtResource("32_tex")}
+
 ],
 "loop": true,
 "name": &"idle_loop",

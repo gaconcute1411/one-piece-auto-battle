@@ -29,6 +29,8 @@ var _slot_grid: GridContainer
 var _character_list: VBoxContainer
 var _hint: Label
 var _team_count: Label
+var _resonance_chips: HFlowContainer
+var _resonance_detail: Label
 var _detail: VBoxContainer
 var _selected_slot: int = 0
 
@@ -118,6 +120,19 @@ func _formation_panel() -> Control:
 	_slot_grid.add_theme_constant_override("h_separation", 7)
 	_slot_grid.add_theme_constant_override("v_separation", 7)
 	col.add_child(_slot_grid)
+	var resonance_panel := _wood_panel(Color("211812"), Color("806039"))
+	var resonance_col := VBoxContainer.new()
+	resonance_col.add_theme_constant_override("separation", 4)
+	resonance_panel.add_child(resonance_col)
+	resonance_col.add_child(UIKit.label("CỘNG HƯỞNG", 12, GOLD))
+	_resonance_chips = HFlowContainer.new()
+	_resonance_chips.add_theme_constant_override("h_separation", 5)
+	_resonance_chips.add_theme_constant_override("v_separation", 4)
+	resonance_col.add_child(_resonance_chips)
+	_resonance_detail = UIKit.label("Chọn một cộng hưởng để xem hiệu ứng.", 10, Color("c7d8df"))
+	_resonance_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	resonance_col.add_child(_resonance_detail)
+	col.add_child(resonance_panel)
 	return panel
 
 
@@ -126,6 +141,7 @@ func _selected_panel() -> Control:
 	panel.custom_minimum_size.x = 250
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail = VBoxContainer.new()
+	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_detail.alignment = BoxContainer.ALIGNMENT_CENTER
 	_detail.add_theme_constant_override("separation", 5)
 	panel.add_child(_detail)
@@ -148,23 +164,47 @@ func _refresh() -> void:
 	for child in _slot_grid.get_children():
 		_slot_grid.remove_child(child)
 		child.queue_free()
-	for row in range(3):
-		_slot_grid.add_child(_make_slot_button(row))
-		_slot_grid.add_child(_make_slot_button(row + 3))
+	for visual_row in range(3):
+		_slot_grid.add_child(_make_slot_button(visual_row))
+		_slot_grid.add_child(_make_slot_button(visual_row + 3))
 	for child in _character_list.get_children():
 		_character_list.remove_child(child)
 		child.queue_free()
+	var available_ids: Array[String] = []
 	for id in GameData.sorted_ids():
-		if GameState.owned.has(id):
-			_character_list.add_child(_make_character_button(String(id)))
+		if GameState.owned.has(id): available_ids.append(String(id))
+	available_ids.sort_custom(func(a: String, b: String) -> bool:
+		return GameState.calcCharacterCP(a) > GameState.calcCharacterCP(b)
+	)
+	for id in available_ids:
+		_character_list.add_child(_make_character_button(id))
 	_refresh_detail()
-	_team_count.text = "ĐỘI %d / %d    ·    ⚔ CHIẾN LỰC %s" % [GameState.team.size(), GameData.TEAM_SIZE_MAX, _number(GameState.calcTeamCP(GameState.team))]
+	_team_count.text = "⚔ LỰC CHIẾN ĐỘI  %s" % _number(GameState.calcTeamCP(GameState.team))
+	for child in _resonance_chips.get_children():
+		_resonance_chips.remove_child(child)
+		child.queue_free()
+	var resonance_summaries: Array[Dictionary] = GameState.resonance_summary(GameState.team)
+	for resonance in resonance_summaries:
+		var active_tier := int(resonance["tier"])
+		var next_tier := int(resonance["next_tier"])
+		var active := active_tier > 0
+		var chip := _gold_button("✦ %s · %d" % [String(resonance["name"]), int(resonance["count"])], Vector2(0, 26))
+		chip.add_theme_font_size_override("font_size", 10)
+		var fill := Color("28664c") if active else Color("35302a")
+		var rim := Color("83dca2") if active else Color("716657")
+		chip.add_theme_stylebox_override("normal", UIKit.style(fill, 10, rim, 1, 4.0))
+		chip.add_theme_stylebox_override("hover", UIKit.style(fill.lightened(0.14), 10, rim.lightened(0.14), 1, 4.0))
+		chip.pressed.connect(_show_resonance_detail.bind(resonance.duplicate(true)))
+		_resonance_chips.add_child(chip)
+	if resonance_summaries.is_empty():
+		_resonance_detail.text = "Chưa có nhóm cộng hưởng trong đội."
 
 
 func _make_slot_button(slot: int) -> Button:
 	var button := FormationDragButton.new()
-	button.custom_minimum_size = Vector2(0, 118)
+	button.custom_minimum_size = Vector2(0, 146)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	button.target_slot = slot
 	button.focus_mode = Control.FOCUS_NONE
 	var selected := slot == _selected_slot
@@ -174,30 +214,31 @@ func _make_slot_button(slot: int) -> Button:
 	button.add_theme_stylebox_override("hover", UIKit.style(base.lightened(0.12), 9, border.lightened(0.15), 2, 5.0))
 	button.add_theme_stylebox_override("pressed", UIKit.style(base.darkened(0.12), 9, border, 2, 5.0))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 5
-	row.offset_top = 3
-	row.offset_right = -5
-	row.offset_bottom = -3
-	row.add_theme_constant_override("separation", 6)
-	button.add_child(row)
-	var id := String(GameState.team[slot]) if slot < GameState.team.size() else ""
+	var card := VBoxContainer.new()
+	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.offset_left = 5
+	card.offset_top = 4
+	card.offset_right = -5
+	card.offset_bottom = -4
+	card.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_theme_constant_override("separation", 2)
+	button.add_child(card)
+	var id := String(GameState.team_positions[slot]) if slot < GameState.team_positions.size() else ""
 	button.drag_character_id = id
 	if id != "":
-		row.add_child(UIKit.character_view(id, 76.0, Vector2(68, 96)))
-	var labels := VBoxContainer.new()
-	labels.alignment = BoxContainer.ALIGNMENT_CENTER
-	labels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	labels.add_child(UIKit.label("VỊ TRÍ %d" % (slot + 1), 10, Color("edc76e")))
-	if id != "":
-		labels.add_child(UIKit.label(GameData.char_name(id), 13, Color("fff0d6")))
-		labels.add_child(UIKit.label("%s · ★%d" % [GameData.char_tier(id), GameState.stars_of(id)], 10, UIKit.MUTED_COLOR))
-		labels.add_child(UIKit.label("⚔ %s" % _number(GameState.calcCharacterCP(id)), 11, GOLD))
+		var portrait := CenterContainer.new()
+		portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		portrait.add_child(UIKit.character_view(id, 60.0, Vector2(72, 98)))
+		card.add_child(portrait)
 	else:
-		labels.add_child(UIKit.label("TRỐNG", 13, UIKit.MUTED_COLOR))
-	row.add_child(labels)
-	UIKit.ignore_mouse(row)
+		var empty := CenterContainer.new()
+		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		empty.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		empty.add_child(UIKit.label("＋", 42, Color("b99b6a")))
+		card.add_child(empty)
+	if id == "":
+		card.add_child(UIKit.label("＋", 34, Color("b99b6a"), HORIZONTAL_ALIGNMENT_CENTER))
+	UIKit.ignore_mouse(card)
 	button.pressed.connect(_select_slot.bind(slot))
 	button.character_dropped.connect(_drop_to_slot)
 	return button
@@ -208,9 +249,9 @@ func _make_character_button(id: String) -> Button:
 	button.custom_minimum_size = Vector2(0, 68)
 	button.drag_character_id = id
 	button.focus_mode = Control.FOCUS_NONE
-	var assigned := GameState.team.find(id)
+	var assigned: int = GameState.team.find(id)
 	var fill := Color("553c24") if assigned >= 0 else Color("241910")
-	var rim := Color("72bd83") if assigned >= 0 else UIKit.tier_color(GameData.char_tier(id)).darkened(0.15)
+	var rim := UIKit.tier_color(GameData.char_tier(id)).darkened(0.10)
 	button.add_theme_stylebox_override("normal", UIKit.style(fill, 7, rim, 1, 3.0))
 	button.add_theme_stylebox_override("hover", UIKit.style(fill.lightened(0.14), 7, rim.lightened(0.15), 2, 3.0))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -238,21 +279,55 @@ func _refresh_detail() -> void:
 	for child in _detail.get_children():
 		_detail.remove_child(child)
 		child.queue_free()
-	var id := String(GameState.team[_selected_slot]) if _selected_slot >= 0 and _selected_slot < GameState.team.size() else ""
+	var id := String(GameState.team_positions[_selected_slot]) if _selected_slot >= 0 and _selected_slot < GameState.team_positions.size() else ""
 	if id.is_empty():
 		_detail.add_child(UIKit.label("CHỌN VỊ TRÍ", 16, GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 		_detail.add_child(UIKit.label("Chọn một thẻ trống để xem và gán thuyền viên.", 12, UIKit.MUTED_COLOR, HORIZONTAL_ALIGNMENT_CENTER))
 		return
-	_detail.add_child(UIKit.character_view(id, 126.0, Vector2(154, 168)))
-	_detail.add_child(UIKit.label(GameData.char_name(id), 18, Color("fff0d6"), HORIZONTAL_ALIGNMENT_CENTER))
-	_detail.add_child(UIKit.label("%s · Cấp %d · ★%d" % [GameData.char_tier(id), GameState.level_of(id), GameState.stars_of(id)], 11, UIKit.MUTED_COLOR, HORIZONTAL_ALIGNMENT_CENTER))
-	_detail.add_child(UIKit.label("⚔ CHIẾN LỰC %s" % _number(GameState.calcCharacterCP(id)), 15, GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	var character_center := CenterContainer.new()
+	character_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	character_center.add_child(UIKit.character_view(id, 70.0, Vector2(90, 108)))
+	_detail.add_child(character_center)
+	_detail.add_child(_detail_label(GameData.char_name(id), 18, Color("fff0d6")))
+	_detail.add_child(_detail_label("%s · Cấp %d · ★%d" % [GameData.char_tier(id), GameState.level_of(id), GameState.stars_of(id)], 11, UIKit.MUTED_COLOR))
+	_detail.add_child(_detail_label("⚔ CHIẾN LỰC %s" % _number(GameState.calcCharacterCP(id)), 15, GOLD))
 	var stats: Dictionary = _final_primary_stats(id)
 	for stat in ["hp", "atk", "mag", "def"]:
-		_detail.add_child(UIKit.label("%s   %s" % [_stat_name(stat), _number(int(stats[stat]))], 12, Color("ead5b5"), HORIZONTAL_ALIGNMENT_CENTER))
+		_detail.add_child(_detail_label("%s   %s" % [_stat_name(stat), _number(int(stats[stat]))], 12, Color("ead5b5")))
+	var secondary: Dictionary = GameData.SECONDARY_STATS.get(id, {})
+	var secondary_bonus: Dictionary = GameState.character_secondary_flat_bonus(id)
+	var percent_bonus: Dictionary = GameState.character_percent_bonus(id)
+	var crit := float(secondary.get("crit", 0.0)) * (1.0 + float(percent_bonus.get("crit", 0.0))) + float(secondary_bonus.get("crit", 0.0))
+	var crit_dmg := float(secondary.get("crit_dmg", 0.0)) * (1.0 + float(percent_bonus.get("crit_dmg", 0.0))) + float(secondary_bonus.get("crit_dmg", 0.0))
+	_detail.add_child(_detail_label("SPD   %s" % _number(roundi(float(secondary.get("spd", 0.0)) + float(secondary_bonus.get("spd", 0.0)))), 12, Color("ead5b5")))
+	_detail.add_child(_detail_label("CRIT   %.1f%%   ·   ST CRIT   %.1f%%" % [crit * 100.0, crit_dmg * 100.0], 12, Color("ead5b5")))
+	_detail.add_child(_detail_label("CHÍNH XÁC %.1f%%   ·   NÉ %.1f%%" % [(float(secondary.get("accuracy", 0.0)) + float(secondary_bonus.get("accuracy", 0.0))) * 100.0, (float(secondary.get("evasion", 0.0)) + float(secondary_bonus.get("evasion", 0.0))) * 100.0], 11, Color("ead5b5")))
 	var remove := _gold_button("BỎ KHỎI ĐỘI", Vector2(184, 34))
 	remove.pressed.connect(_remove_selected)
 	_detail.add_child(remove)
+
+
+func _detail_label(text: String, size: int, color: Color) -> Label:
+	var label := UIKit.label(text, size, color, HORIZONTAL_ALIGNMENT_CENTER)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return label
+
+
+func _show_resonance_detail(summary: Dictionary) -> void:
+	var tier := int(summary.get("tier", 0))
+	var count := int(summary.get("count", 0))
+	var bonus: Dictionary = summary.get("bonus", {})
+	if tier <= 0:
+		_resonance_detail.text = "%s · %d nhân vật. Cần thêm nhân vật cùng nhóm để kích hoạt." % [String(summary.get("name", "Cộng hưởng")), count]
+		return
+	var details: Array[String] = []
+	for stat in bonus:
+		var value := float(bonus[stat])
+		if stat in ["crit", "crit_dmg", "evasion", "accuracy", "effect_res"]:
+			details.append("%s +%.1f%%" % [String(stat).to_upper(), value * 100.0])
+		else:
+			details.append("%s +%.0f%%" % [String(stat).to_upper(), value * 100.0])
+	_resonance_detail.text = "%s · mốc %d (%d nhân vật): %s" % [String(summary.get("name", "Cộng hưởng")), tier, count, " · ".join(details)]
 
 
 func _select_slot(slot: int) -> void:
@@ -279,7 +354,7 @@ func _drop_to_slot(slot: int, id: String) -> void:
 
 
 func _remove_selected() -> void:
-	var id := String(GameState.team[_selected_slot]) if _selected_slot < GameState.team.size() else ""
+	var id := String(GameState.team_positions[_selected_slot]) if _selected_slot >= 0 and _selected_slot < GameState.team_positions.size() else ""
 	if id.is_empty():
 		return
 	GameState.toggle_team_member(id)
@@ -288,8 +363,8 @@ func _remove_selected() -> void:
 
 
 func _confirm_formation() -> void:
-	if GameState.team.size() != GameData.TEAM_SIZE_MAX:
-		_hint.text = "Đội hiện có %d/6 nhân vật. Hãy gán đủ sáu vị trí." % GameState.team.size()
+	if not GameState.has_valid_team():
+		_hint.text = "Đội hình cần ít nhất một nhân vật và tối đa sáu nhân vật khác nhau."
 		return
 	SceneManager.change_scene(GameData.SCENE_LOBBY)
 
@@ -311,7 +386,7 @@ func _face(id: String, size: Vector2) -> TextureRect:
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	var path := "res://assets/character_faces/%s.png" % id
+	var path := "res://assets/minifaces/%s.jpg" % id
 	if ResourceLoader.exists(path):
 		face.texture = load(path)
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -353,7 +428,7 @@ func _number(value: int) -> String:
 	var output := ""
 	for index in range(raw.length()):
 		if index > 0 and (raw.length() - index) % 3 == 0:
-			output += ","
+			output += "."
 		output += raw[index]
 	return output
 

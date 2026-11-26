@@ -6,30 +6,37 @@ extends Control
 ## scene = "" nghĩa là tính năng chưa làm (bấm hiện "Sắp ra mắt").
 ## Muốn icon thật: thả PNG vào res://assets/icons/<key>.png, nút sẽ tự dùng thay cho chữ cái.
 
+const BUTTON_DIR := "res://assets/ui_buttons/"
 const ICON_DIR := "res://assets/icons/"
+const ACTIVITY_BUTTON_SHEET := BUTTON_DIR + "activies_events_battle_button.png"
+const LOBBY_BACKGROUND := "res://assets/backgrounds/lobby_sunny_sea.png"
 const AL_BEGIN := Control.SIZE_SHRINK_BEGIN
 const AL_CENTER := Control.SIZE_SHRINK_CENTER
 const AL_END := Control.SIZE_SHRINK_END
+var _team_power_label: Label
+var _chat_panel: PanelContainer
 
 
 func _ready() -> void:
 	GameState.pending_battle = {}      # rời trận -> xóa cấu hình trận cũ
-	UIKit.add_background(self, 0.12)
+	_add_lobby_background()
 
 	# Thứ tự thêm = thứ tự chồng lớp: đội hình nằm dưới cùng, nút bấm nằm trên.
-	_place(_build_stage(), AL_CENTER, AL_END, 330, 0, 60, 118)
+	_place(_build_stage(), AL_CENTER, AL_END, 330, 0, 60, 174)
 	_place(_build_player_card(), AL_BEGIN, AL_BEGIN, 16, 12, 0, 0)
 	_place(_build_top_right(), AL_END, AL_BEGIN, 0, 12, 16, 0)
-	_place(_build_side_column(), AL_BEGIN, AL_BEGIN, 16, 150, 0, 0)
-	_place(_build_bottom_nav(), AL_BEGIN, AL_END, 16, 0, 0, 12)
-	_place(_build_sail_button(), AL_END, AL_END, 0, 0, 16, 14)
+	_place(_build_chat_button(), AL_BEGIN, AL_BEGIN, 18, 184, 0, 0)
+	# Chia thanh đáy thành menu chính và tiện ích, chừa một ô riêng cho Ra Khơi.
+	_place(_build_bottom_nav(), Control.SIZE_EXPAND_FILL, AL_END, 16, 0, 232, 12)
+	_place(_build_sail_button(), AL_END, AL_END, 0, 0, 12, 10)
 
 	# Lần đầu vào sảnh trong phiên mà còn quà chưa nhận -> mở màn điểm danh
-	if GameState.can_claim_login() and not GameState.login_popup_shown:
+	if GameState.is_feature_unlocked("login") and GameState.can_claim_login() and not GameState.login_popup_shown:
 		GameState.login_popup_shown = true
+		GameState.pending_activity_tab = "login"
 		await get_tree().create_timer(0.6).timeout
 		if is_inside_tree():
-			SceneManager.change_scene(GameData.SCENE_LOGIN)
+			SceneManager.change_scene(GameData.SCENE_ACTIVITIES)
 
 
 ## Đặt `child` vào một lớp phủ kín màn hình, canh theo h/v (AL_BEGIN/AL_CENTER/AL_END) với lề cho trước.
@@ -48,46 +55,108 @@ func _place(child: Control, h: int, v: int, ml: int, mt: int, mr: int, mb: int) 
 	add_child(layer)
 
 
+func _add_lobby_background() -> void:
+	var texture := TextureRect.new()
+	texture.texture = load(LOBBY_BACKGROUND)
+	texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	texture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(texture)
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.05, 0.09, 0.08)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+
+
 # ---------------------------------------------------------------- thẻ người chơi
 func _build_player_card() -> Control:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UIKit.style(Color(0.05, 0.07, 0.12, 0.82), 18, Color("ffc83d"), 2, 10.0))
+	var panel := Control.new()
+	panel.custom_minimum_size = Vector2(430, 160)
+	var frame := TextureRect.new()
+	frame.texture = load(BUTTON_DIR + "avatar_frame.png")
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(frame)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	panel.add_child(row)
-
-	# Avatar: chưa có ảnh đại diện nên dùng chữ cái đầu của nhân vật đầu đội
 	var leader: String = GameState.team[0] if GameState.team.size() > 0 else ""
-	var ring: Color = UIKit.tier_color(GameData.char_tier(leader)) if leader != "" else Color("ffc83d")
-	var avatar := Panel.new()
-	avatar.custom_minimum_size = Vector2(78, 78)
-	avatar.add_theme_stylebox_override("panel", UIKit.style(Color(0.12, 0.15, 0.25), 39, ring, 4, 0.0))
+	var avatar := TextureRect.new()
+	avatar.position = Vector2(53, 28)
+	avatar.size = Vector2(92, 82)
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	avatar.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if leader != "":
-		var initial := UIKit.label(GameData.char_name(leader).substr(0, 1), 42, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-		initial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		avatar.add_child(initial)
-	row.add_child(avatar)
+		avatar.texture = _character_face_texture(leader)
+	panel.add_child(avatar)
 
-	var info := VBoxContainer.new()
-	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_theme_constant_override("separation", 3)
-	row.add_child(info)
-	info.add_child(UIKit.label(GameState.player_name, 26))
-	info.add_child(UIKit.label("Sưu tầm nhân vật  %d/%d" % [GameState.owned.size(), GameData.CHARACTERS.size()], 15, UIKit.MUTED_COLOR))
-
-	var progress := ProgressBar.new()
-	progress.min_value = 0
-	progress.max_value = GameData.CHARACTERS.size()
-	progress.value = GameState.owned.size()
-	progress.show_percentage = false
-	progress.custom_minimum_size = Vector2(230, 14)
-	progress.add_theme_stylebox_override("background", UIKit.style(Color(0, 0, 0, 0.55), 7, Color(1, 1, 1, 0.25), 1, 0.0))
-	progress.add_theme_stylebox_override("fill", UIKit.style(Color("ffc83d"), 7, Color(0, 0, 0, 0), 0, 0.0))
-	info.add_child(progress)
-	info.add_child(UIKit.label("Hải trình 1-%02d  ·  Thắng %d trận" % [mini(GameState.campaign_stage, 10), GameState.total_wins], 14, UIKit.MUTED_COLOR))
+	var name_label := UIKit.label("THUYỀN TRƯỞNG", 21, Color("fff0be"), HORIZONTAL_ALIGNMENT_CENTER)
+	name_label.position = Vector2(164, 17)
+	name_label.size = Vector2(238, 40)
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_label.add_theme_color_override("font_outline_color", Color("4e210d"))
+	name_label.add_theme_constant_override("outline_size", 5)
+	panel.add_child(name_label)
+	var exp_next := GameState.exp_to_next_player_level(GameState.player_level)
+	var captain_label := UIKit.label("CẤP THUYỀN TRƯỞNG %d · %d/%d XP" % [GameState.player_level, GameState.player_exp, exp_next], 14, Color("fff0be"), HORIZONTAL_ALIGNMENT_CENTER)
+	captain_label.position = Vector2(164, 57)
+	captain_label.size = Vector2(238, 24)
+	panel.add_child(captain_label)
+	var exp_bar := ProgressBar.new()
+	exp_bar.position = Vector2(176, 86)
+	exp_bar.size = Vector2(214, 14)
+	exp_bar.min_value = 0
+	exp_bar.max_value = maxf(1.0, float(exp_next))
+	exp_bar.value = GameState.player_exp
+	exp_bar.show_percentage = false
+	panel.add_child(exp_bar)
+	var power_box := PanelContainer.new()
+	power_box.position = Vector2(145, 105)
+	power_box.size = Vector2(276, 40)
+	var power_style := StyleBoxFlat.new()
+	power_style.bg_color = Color("102b3d", 0.96)
+	power_style.border_color = Color("45e4f3")
+	power_style.set_border_width_all(2)
+	power_style.set_corner_radius_all(10)
+	power_style.set_content_margin_all(3)
+	power_style.shadow_color = Color(0.0, 0.5, 0.8, 0.5)
+	power_style.shadow_size = 5
+	power_box.add_theme_stylebox_override("panel", power_style)
+	_team_power_label = UIKit.label("⚔ LỰC CHIẾN ĐỘI  %s" % _format_number(GameState.calcTeamCP(GameState.team)), 17, Color("79f4ff"), HORIZONTAL_ALIGNMENT_CENTER)
+	_team_power_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_team_power_label.add_theme_color_override("font_outline_color", Color("08212d"))
+	_team_power_label.add_theme_constant_override("outline_size", 3)
+	power_box.add_child(_team_power_label)
+	panel.add_child(power_box)
+	GameState.power_changed.connect(_refresh_team_power_label)
+	GameState.team_changed.connect(_refresh_team_power_label)
 	return panel
+
+
+func _refresh_team_power_label(_character_id: String = "", _personal_before: int = 0, _personal_after: int = 0, _team_before: int = 0, _team_after: int = 0) -> void:
+	if is_instance_valid(_team_power_label):
+		_team_power_label.text = "⚔ LỰC CHIẾN ĐỘI  %s" % _format_number(GameState.calcTeamCP(GameState.team))
+
+
+func _format_number(value: int) -> String:
+	var text := str(maxi(0, value))
+	var result := ""
+	while text.length() > 3:
+		result = "." + text.substr(text.length() - 3) + result
+		text = text.substr(0, text.length() - 3)
+	return text + result
+
+
+func _character_face_texture(id: String) -> Texture2D:
+	for extension in ["jpg", "png"]:
+		var path := "res://assets/minifaces/%s.%s" % [id, extension]
+		if ResourceLoader.exists(path):
+			return load(path) as Texture2D
+	return null
 
 
 # ---------------------------------------------------------------- trên phải
@@ -100,14 +169,15 @@ func _build_top_right() -> Control:
 	col.add_child(coin)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 4)
 	row.size_flags_horizontal = AL_END
 	col.add_child(row)
 
 	var items := [
-		{"key": "login", "label": "Điểm danh", "color": Color("c98a1b"), "scene": GameData.SCENE_LOGIN, "dot": GameState.can_claim_login() or GameState.can_claim_sp_choice()},
-		{"key": "quest", "label": "Nhiệm vụ", "color": Color("2f6fed"), "scene": GameData.SCENE_ACTIVITIES},
-		{"key": "events", "label": "Sự kiện", "color": Color("8a4fd8"), "scene": GameData.SCENE_EVENTS, "dot": GameState.has_claimable_spend_event() or GameState.can_claim_sp_choice() or GameState.can_claim_login()},
+		{"key": "activities", "label": "Hoạt động", "color": Color("2f8fdd"), "scene": GameData.SCENE_ACTIVITIES, "sheet_region": 0, "button_size": Vector2(76, 76), "dot": GameState.can_claim_login() or GameState.can_claim_sp_choice()},
+		{"key": "missions", "label": "Nhiệm vụ", "color": Color("bd872e"), "scene": GameData.SCENE_ACTIVITIES, "unlock_level": 3, "texture": "missions_button_clean.png", "button_size": Vector2(104, 60)},
+		{"key": "events", "label": "Sự kiện", "color": Color("8a4fd8"), "scene": GameData.SCENE_EVENTS, "sheet_region": 724, "button_size": Vector2(76, 76), "dot": GameState.has_claimable_spend_event() or GameState.can_claim_sp_choice() or GameState.can_claim_login()},
+		{"key": "battle", "label": "Chiến đấu", "color": Color("bd3d35"), "scene": GameData.SCENE_ACTIVITIES, "sheet_region": 1448, "button_size": Vector2(76, 76)},
 	]
 	for it in items:
 		row.add_child(_icon_button(it))
@@ -117,50 +187,131 @@ func _build_top_right() -> Control:
 # ---------------------------------------------------------------- cột trái
 func _build_side_column() -> Control:
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
+	col.add_theme_constant_override("separation", 6)
 	var items := [
 		{"key": "training", "label": "Huấn luyện", "color": Color("bd7b34"), "scene": GameData.SCENE_TRAINING},
-		{"key": "rank", "label": "Xếp hạng", "color": Color("b8402f"), "scene": ""},
-		{"key": "news", "label": "Tin tức", "color": Color("2f8f9d"), "scene": ""},
-		{"key": "shop", "label": "Cửa hàng", "color": Color("3c8d5a"), "scene": GameData.SCENE_SHOP},
+		{"key": "inventory", "label": "Kho đồ", "color": Color("3d7895"), "scene": GameData.SCENE_INVENTORY},
+		{"key": "exit", "label": "Thoát", "color": Color("4a4f63"), "scene": GameData.SCENE_TITLE},
 	]
 	for it in items:
 		col.add_child(_icon_button(it))
 	return col
 
 
-# ---------------------------------------------------------------- hàng đáy
+# ---------------------------------------------------------------- thanh menu đáy
 func _build_bottom_nav() -> Control:
-	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", UIKit.style(Color(0.16, 0.09, 0.04, 0.88), 12, Color("bd9152"), 2, 8.0))
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	bar.add_child(row)
-
-	var items := [
-		{"key": "formation", "label": "Đội hình", "color": Color("3c8d5a"), "scene": GameData.SCENE_FORMATION},
-		{"key": "heroes", "label": "Nhân vật", "color": Color("b85242"), "scene": GameData.SCENE_ROSTER},
-		{"key": "equipment", "label": "Trang bị", "color": Color("b07a2a"), "scene": GameData.SCENE_EQUIPMENT},
-		{"key": "training", "label": "Huấn luyện", "color": Color("bd7b34"), "scene": GameData.SCENE_TRAINING},
-		{"key": "summon", "label": "Triệu hồi", "color": Color("8a4fd8"), "scene": GameData.SCENE_GACHA},
-		{"key": "pet", "label": "Thú cưng", "color": Color("347f9a"), "scene": GameData.SCENE_PETS},
-		{"key": "shop", "label": "Cửa hàng", "color": Color("3c8d5a"), "scene": GameData.SCENE_SHOP},
-		{"key": "exit", "label": "Thoát", "color": Color("4a4f63"), "scene": GameData.SCENE_TITLE},
+	var nav := HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 12)
+	var main_items := [
+		{"key": "formation", "label": "Đội hình", "color": Color("3c8d5a"), "scene": GameData.SCENE_FORMATION, "texture": "formation_button.png", "button_size": Vector2(72, 72)},
+		{"key": "heroes", "label": "Nhân vật", "color": Color("b85242"), "scene": GameData.SCENE_ROSTER, "texture": "heroes_button.png", "button_size": Vector2(72, 72)},
+		{"key": "equipment", "label": "Trang bị", "color": Color("b07a2a"), "scene": GameData.SCENE_EQUIPMENT, "unlock_level": 8, "texture": "equipment_button.png", "button_size": Vector2(72, 72)},
+		{"key": "inventory", "label": "Túi đồ", "color": Color("397995"), "scene": GameData.SCENE_INVENTORY, "texture": "inventory_bag_button.png", "button_size": Vector2(72, 72)},
+		{"key": "summon", "label": "Chiêu mộ", "color": Color("8a4fd8"), "scene": GameData.SCENE_GACHA, "texture": "summon_button.png", "button_size": Vector2(72, 72)},
+		{"key": "shop", "label": "Cửa hàng", "color": Color("3c8d5a"), "scene": GameData.SCENE_SHOP, "unlock_level": 10, "texture": "store_button_trimmed.png", "button_size": Vector2(104, 72)},
 	]
-	for it in items:
-		row.add_child(_icon_button(it))
-	return bar
+	var utility_items := [
+		{"key": "friends", "label": "Bạn bè", "color": Color("3988ad"), "scene": "", "texture": "friends_button.png", "button_size": Vector2(72, 72)},
+		{"key": "guild", "label": "Guild", "color": Color("287c91"), "scene": "", "texture": "guild_button.png", "button_size": Vector2(72, 72)},
+		{"key": "training", "label": "Huấn luyện", "color": Color("bd7b34"), "scene": GameData.SCENE_TRAINING, "texture": "training_button.png", "button_size": Vector2(72, 72)},
+	]
+	nav.add_child(_build_nav_group("THANH MENU CHÍNH", main_items, Color("c18b36")))
+	nav.add_child(_build_nav_group("TIỆN ÍCH", utility_items, Color("3789b2")))
+	return nav
+
+
+func _build_nav_group(title: String, items: Array, accent: Color) -> Control:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", UIKit.style(Color(0.12, 0.075, 0.045, 0.93), 12, accent, 2, 7.0))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	panel.add_child(col)
+	var heading := UIKit.label(title, 13, Color("fff0c0"), HORIZONTAL_ALIGNMENT_CENTER)
+	heading.add_theme_constant_override("outline_size", 3)
+	col.add_child(heading)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 2)
+	col.add_child(row)
+	for item in items:
+		row.add_child(_icon_button(item))
+	return panel
+
+
+func _build_chat_button() -> Control:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(58, 58)
+	button.tooltip_text = "Mở khung chat"
+	button.focus_mode = Control.FOCUS_NONE
+	button.text = "•••"
+	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_color_override("font_color", Color("fff5d8"))
+	button.add_theme_stylebox_override("normal", UIKit.style(Color("102d43", 0.94), 28, Color("e3b14f"), 3, 4.0))
+	button.add_theme_stylebox_override("hover", UIKit.style(Color("1b4e70"), 28, Color("ffe18a"), 3, 5.0))
+	button.add_theme_stylebox_override("pressed", UIKit.style(Color("0a2234"), 28, Color("e3b14f"), 3, 2.0))
+	button.pressed.connect(_toggle_chat_panel)
+	return button
+
+
+func _toggle_chat_panel() -> void:
+	if is_instance_valid(_chat_panel):
+		_chat_panel.queue_free()
+		_chat_panel = null
+		return
+	_chat_panel = PanelContainer.new()
+	_chat_panel.position = Vector2(88, 188)
+	_chat_panel.custom_minimum_size = Vector2(320, 250)
+	_chat_panel.z_index = 50
+	_chat_panel.add_theme_stylebox_override("panel", UIKit.style(Color("132d40", 0.97), 14, Color("e2b24e"), 2, 8.0))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	_chat_panel.add_child(col)
+	var header := HBoxContainer.new()
+	var title := UIKit.label("KHUNG CHAT", 18, Color("ffe08a"))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close := UIKit.button("×", Color("a73632"), 18, Vector2(34, 32))
+	close.pressed.connect(_close_chat_panel)
+	header.add_child(close)
+	col.add_child(header)
+	var message := UIKit.label("Kênh Thế giới\n\nChức năng chat sẽ khả dụng khi game có máy chủ và hệ thống bạn bè.", 14, Color("e4edf2"))
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(message)
+	add_child(_chat_panel)
+
+
+func _close_chat_panel() -> void:
+	if is_instance_valid(_chat_panel):
+		_chat_panel.queue_free()
+	_chat_panel = null
 
 
 # ---------------------------------------------------------------- RA KHƠI
 func _build_sail_button() -> Control:
-	var btn := UIKit.button("RA KHƠI", Color("d9392b"), 36, Vector2(230, 100))
-	btn.add_theme_stylebox_override("normal", UIKit.style(Color("d9392b"), 20, Color("ffd36a"), 4))
-	btn.add_theme_stylebox_override("hover", UIKit.style(Color("ec4a3b"), 20, Color("ffd36a"), 4))
-	btn.add_theme_stylebox_override("pressed", UIKit.style(Color("a82a1f"), 20, Color("ffd36a"), 4))
-	btn.pressed.connect(func(): GameState.open_activities())
+	var btn := TextureButton.new()
+	btn.texture_normal = load(BUTTON_DIR + "ra_khoi.png")
+	btn.texture_hover = btn.texture_normal
+	btn.texture_pressed = btn.texture_normal
+	btn.ignore_texture_size = true
+	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	btn.custom_minimum_size = Vector2(210, 160)
+	btn.modulate = Color.WHITE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.mouse_entered.connect(func(): btn.modulate = Color(1.08, 1.08, 1.08, 1.0))
+	btn.mouse_exited.connect(func(): btn.modulate = Color.WHITE)
+	btn.button_down.connect(func(): btn.modulate = Color(0.86, 0.92, 1.0, 1.0))
+	btn.button_up.connect(func(): btn.modulate = Color.WHITE)
+	btn.pressed.connect(_on_sail_pressed)
 	return btn
+
+
+func _on_sail_pressed() -> void:
+	if not GameState.has_valid_team():
+		UIKit.toast(self, "Hãy chọn ít nhất một nhân vật trong mục Đội hình trước khi ra khơi.")
+		return
+	GameState.open_activities()
 
 
 # ---------------------------------------------------------------- đội hình đứng trên bến
@@ -178,15 +329,11 @@ func _build_stage() -> Control:
 		col.add_theme_constant_override("separation", 2)
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-		# Thẻ tên phía trên đầu: [bậc] Tên
-		var tag := HBoxContainer.new()
-		tag.alignment = BoxContainer.ALIGNMENT_CENTER
-		tag.add_theme_constant_override("separation", 6)
-		tag.add_child(UIKit.tier_badge(GameData.char_tier(id), 14))
-		tag.add_child(UIKit.label(GameData.char_name(id), 15))
-		col.add_child(tag)
-
-		col.add_child(UIKit.character_view(id, 125.0, Vector2(125, 135)))
+		var character := UIKit.character_view(id, 125.0, Vector2(125, 135))
+		# Ảnh nhân vật mặc định quay sang phải; lật riêng ở sảnh để quay vào màn hình.
+		if character.get_child_count() > 0 and character.get_child(0) is Node2D:
+			(character.get_child(0) as Node2D).scale.x = -1.0
+		col.add_child(character)
 
 		# Nhân vật xen kẽ cao/thấp một chút
 		var lift := Control.new()
@@ -199,20 +346,40 @@ func _build_stage() -> Control:
 	return grid
 
 
-# ---------------------------------------------------------------- nút tròn dùng chung
-## it: {key, label, color, scene, dot?}
+# ---------------------------------------------------------------- nút hình ảnh và nút phụ
+## Nút tranh dùng chữ đã vẽ sẵn; các chức năng chưa có artwork tiếp tục dùng nút chữ tròn.
 func _icon_button(it: Dictionary) -> Control:
 	var scene: String = it["scene"]
-	var locked: bool = scene == ""
+	var unlock_level := int(it.get("unlock_level", 1))
+	var locked: bool = GameState.player_level < unlock_level
 	var base: Color = it["color"]
 	if locked:
 		base = base.darkened(0.45)
+
+	var texture: Texture2D = _button_texture(it)
+	if texture != null:
+		var art_button := TextureButton.new()
+		art_button.custom_minimum_size = it.get("button_size", Vector2(92, 92))
+		art_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		art_button.ignore_texture_size = true
+		art_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		art_button.texture_normal = texture
+		art_button.texture_hover = texture
+		art_button.texture_pressed = texture
+		art_button.modulate = Color(0.58, 0.58, 0.58, 1.0) if locked else Color.WHITE
+		art_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not locked else Control.CURSOR_ARROW
+		art_button.button_down.connect(func(): art_button.modulate = Color(0.82, 0.9, 1.0, 1.0) if not locked else Color(0.48, 0.48, 0.48, 1.0))
+		art_button.button_up.connect(func(): art_button.modulate = Color(0.58, 0.58, 0.58, 1.0) if locked else Color.WHITE)
+		art_button.pressed.connect(_on_item_pressed.bind(scene, unlock_level))
+		if it.get("dot", false):
+			_add_notification_dot(art_button)
+		return art_button
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
 
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(68, 68)
+	btn.custom_minimum_size = Vector2(54, 54)
 	btn.focus_mode = Control.FOCUS_NONE
 	var rim := Color("fff2c2") if not locked else Color(1, 1, 1, 0.35)
 	btn.add_theme_stylebox_override("normal", UIKit.style(base, 34, rim, 3, 0.0))
@@ -227,34 +394,50 @@ func _icon_button(it: Dictionary) -> Control:
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
 		btn.text = String(it["label"]).substr(0, 1).to_upper()
-		btn.add_theme_font_size_override("font_size", 30)
+		btn.add_theme_font_size_override("font_size", 24)
 		btn.add_theme_color_override("font_color", Color.WHITE)
 		btn.add_theme_color_override("font_hover_color", Color.WHITE)
 		btn.add_theme_color_override("font_pressed_color", Color.WHITE)
-	btn.pressed.connect(_on_item_pressed.bind(scene))
+	btn.pressed.connect(_on_item_pressed.bind(scene, unlock_level))
 	col.add_child(btn)
 
 	if it.get("dot", false):
-		var dot := Panel.new()
-		dot.add_theme_stylebox_override("panel", UIKit.style(Color("ff3b30"), 9, Color.WHITE, 2, 0.0))
-		dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		dot.offset_left = -22
-		dot.offset_right = -4
-		dot.offset_top = 4
-		dot.offset_bottom = 22
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		btn.add_child(dot)
+		_add_notification_dot(btn)
 
-	var name_label := UIKit.label(String(it["label"]), 15, UIKit.TEXT_COLOR if not locked else UIKit.MUTED_COLOR, HORIZONTAL_ALIGNMENT_CENTER)
+	var name_label := UIKit.label(String(it["label"]), 12, UIKit.TEXT_COLOR if not locked else UIKit.MUTED_COLOR, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(name_label)
 	return col
 
 
-func _on_item_pressed(scene: String) -> void:
+func _button_texture(it: Dictionary) -> Texture2D:
+	if it.has("texture"):
+		var path := BUTTON_DIR + String(it["texture"])
+		return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if it.has("sheet_region") and ResourceLoader.exists(ACTIVITY_BUTTON_SHEET):
+		var atlas := AtlasTexture.new()
+		atlas.atlas = load(ACTIVITY_BUTTON_SHEET)
+		atlas.region = Rect2(float(it["sheet_region"]), 0.0, 724.0, 724.0)
+		return atlas
+	return null
+
+
+func _add_notification_dot(button: Control) -> void:
+	var dot := Panel.new()
+	dot.add_theme_stylebox_override("panel", UIKit.style(Color("ff3b30"), 9, Color.WHITE, 2, 0.0))
+	dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	dot.offset_left = -22
+	dot.offset_right = -4
+	dot.offset_top = 4
+	dot.offset_bottom = 22
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(dot)
+
+
+func _on_item_pressed(scene: String, unlock_level: int = 1) -> void:
+	if GameState.player_level < unlock_level:
+		UIKit.toast(self, "Mở khóa ở Cấp Thuyền Trưởng %d." % unlock_level)
+		return
 	if scene == "":
 		UIKit.toast(self, "Tính năng này sắp ra mắt")
 		return
 	SceneManager.change_scene(scene)
-
-
-
