@@ -254,7 +254,7 @@ func _campaign_panel() -> Control:
 	var next_stage := GameState.campaign_stage
 	var recommended := GameState.recommended_campaign_cp(next_stage, "campaign")
 	var personal_power := GameState.calcTeamCP(GameState.team)
-	var info := UIKit.label("Đội hình: %d/6   ·   Lực chiến đội: %s\nẢi kế tiếp %02d · Đề xuất %s lực chiến · Kẻ địch tăng 7%% mỗi ải." % [GameState.team.size(), _format_number(personal_power), next_stage, _format_number(recommended)], 14, GameState.campaign_difficulty_color(next_stage, "campaign"))
+	var info := UIKit.label("Đội hình: %d/6   ·   Lực chiến đội: %s\nẢi kế tiếp %02d · Đề xuất %s lực chiến · Quái bắt đầu ở 32%% sức mạnh, tăng 3,5%% mỗi ải (tối đa 130%%)." % [GameState.team.size(), _format_number(personal_power), next_stage, _format_number(recommended)], 14, GameState.campaign_difficulty_color(next_stage, "campaign"))
 	col.add_child(info)
 	return panel
 

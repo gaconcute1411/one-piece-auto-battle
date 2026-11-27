@@ -1244,8 +1244,8 @@ func calcTeamCP(characters: Array) -> int:
 
 
 func campaign_enemy_scale(stage: int) -> float:
-	# PvE mở đầu cần nhẹ để người chơi làm quen; tăng đều 5% mỗi ải thay vì 7%.
-	return 0.50 + float(maxi(0, stage - 1)) * 0.05
+	# Giảm mạnh độ khó ải đầu; chỉ số quái tăng chậm và có trần cho chiến dịch.
+	return clampf(0.32 + float(maxi(0, stage - 1)) * 0.035, 0.32, 1.30)
 
 
 func recommended_campaign_cp(stage: int, mode: String = "campaign") -> int:

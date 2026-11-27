@@ -18,7 +18,7 @@ const IDLE_PIVOTS := {
 	"ace": Vector2(183, 350), "akainu": Vector2(181, 395), "aokiji": Vector2(181, 393), "chopper": Vector2(183, 364),
 	"doflamingo": Vector2(178, 387), "enel": Vector2(183, 356), "garp": Vector2(182, 395), "jinbei": Vector2(183, 371),
 	"jozu": Vector2(176, 387), "kaido": Vector2(183, 389), "kizaru": Vector2(224, 448), "kuma": Vector2(179, 390),
-	"law": Vector2(177, 387), "magellan": Vector2(183, 376), "marco": Vector2(183, 388), "rayleigh": Vector2(180, 387),
+	"law": Vector2(224, 429), "magellan": Vector2(224, 429), "marco": Vector2(183, 388), "rayleigh": Vector2(180, 387),
 	"reiju": Vector2(182, 395), "sabo": Vector2(181, 388), "sengoku": Vector2(182, 395), "shanks": Vector2(183, 361),
 	"shirahoshi": Vector2(181, 376), "teach": Vector2(183, 347), "whitebeard": Vector2(183, 395), "zoro": Vector2(183, 384),
 }
