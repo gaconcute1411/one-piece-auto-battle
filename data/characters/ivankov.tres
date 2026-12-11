@@ -79,23 +79,23 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Chưa có mô tả.",
-"title": "Hell Wink"
+"description": "Ivankov nháy mắt tạo luồng gió mạnh tấn công một mục tiêu gây 75% MAG, đồng thời hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 45% MAG.",
+"title": "Hell Wink - Nháy Mắt Địa Ngục"
 },
 "passive": {
-"description": "Chưa có mô tả.",
-"title": "Nội tại"
+"description": "Ivankov tăng 15% hiệu quả hồi phục. Mỗi lần Ivankov tự hồi HP cho bản thân, Ivankov nhận 1 tầng Hormone (tối đa 3 tầng, mỗi tầng tăng 4% ATK).",
+"title": "Hormone Master - Bậc Thầy Hormone"
 },
 "s1": {
-"description": "Chưa có mô tả.",
-"title": "Tension Hormone"
+"description": "Ivankov tiêm hormone cho 2 đồng đội có tỷ lệ HP thấp nhất, hồi HP bằng 110% MAG và tăng 15% ATK cho toàn đội trong 2 lượt.",
+"title": "Tension Hormone - Hormone Phấn Khích"
 },
 "s2": {
-"description": "Chưa có mô tả.",
-"title": "Emporio Recovery"
+"description": "Ivankov hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 220% MAG, giải 2 hiệu ứng xấu và 1 hiệu ứng khống chế cứng.",
+"title": "Emporio Recovery - Hồi Phục Emporio"
 },
 "ult": {
-"description": "Chưa có mô tả.",
-"title": "Tension Hormone Max"
+"description": "Ivankov hồi HP cho toàn đội bằng 250% MAG, tăng 20% ATK và 20% Sát thương chí mạng cho toàn đội trong 2 lượt.",
+"title": "Tension Hormone Max - Hormone Cực Đại"
 }
 }

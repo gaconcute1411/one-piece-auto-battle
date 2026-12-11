@@ -83,23 +83,24 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Chưa có mô tả.",
-"title": "Wind Blade"
+"description": "Dragon phóng lưỡi gió vào một mục tiêu gây 80% MAG và truyền 10 nộ cho đồng đội có ATK cao nhất.",
+"title": "Wind Blade - Phong Nhận"
 },
 "passive": {
-"description": "Chưa có mô tả.",
-"title": "Nội tại"
+"description": "Toàn đội tăng 8% ATK và 8% SPD suốt trận. Đầu mỗi hiệp, Dragon truyền 35 nộ cho đồng đội có ATK cao nhất.
+Dragon miễn nhiễm Chill và các hiệu ứng giảm SPD.",
+"title": "Revolutionary Army - Quân Cách Mạng"
 },
 "s1": {
-"description": "Chưa có mô tả.",
-"title": "Gale Command"
+"description": "Dragon tăng 18% SPD cho toàn đội trong 2 lượt và truyền 10 nộ cho 2 đồng đội có ATK cao nhất.",
+"title": "Gale Command - Hiệu Lệnh Cuồng Phong"
 },
 "s2": {
-"description": "Chưa có mô tả.",
-"title": "Storm Wall"
+"description": "Dragon dựng bức tường bão đánh vào một hàng kẻ địch (hàng của kẻ địch có HP thấp nhất), gây 120% MAG lên mỗi mục tiêu và giảm 12% SPD của chúng trong 2 lượt.",
+"title": "Storm Wall - Tường Bão"
 },
 "ult": {
-"description": "Chưa có mô tả.",
-"title": "Storm of the Revolution"
+"description": "Dragon gây 175% MAG lên toàn bộ kẻ địch và giảm 15% SPD của chúng trong 2 lượt. Toàn đội tăng 15% ATK và 15% SPD trong 2 lượt, đồng thời nhận 10 nộ.",
+"title": "Storm of the Revolution - Bão Táp Cách Mạng"
 }
 }

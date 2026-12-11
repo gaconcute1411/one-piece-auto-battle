@@ -79,23 +79,24 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Chưa có mô tả.",
-"title": "Mero Mero Mellow"
+"description": "Boa Hancock tấn công một mục tiêu gây 85% MAG, có 15% tỷ lệ Hóa đá mục tiêu trong 1 lượt.",
+"title": "Mero Mero Mellow - Ánh Mắt Mê Hoặc"
 },
 "passive": {
-"description": "Chưa có mô tả.",
-"title": "Nội tại"
+"description": "Mỗi lần Hóa đá thành công, Boa Hancock nhận 1 tầng Petrification Mastery (tối đa 4 tầng, mỗi tầng tăng 3% MAG) và hồi 10 nộ (tối đa 1 lần mỗi hiệp).
+Boa Hancock gây thêm 15% sát thương lên kẻ địch đang bị khống chế (Choáng hoặc Hóa đá).",
+"title": "Love-Love Fruit - Trái Mero Mero"
 },
 "s1": {
-"description": "Chưa có mô tả.",
-"title": "Slave Arrow"
+"description": "Boa Hancock bắn mũi tên tình yêu vào hàng trước của kẻ địch, gây 110% MAG lên mỗi mục tiêu, mỗi mục tiêu có 35% tỷ lệ bị Hóa đá trong 1 lượt.",
+"title": "Slave Arrow - Mũi Tên Nô Lệ"
 },
 "s2": {
-"description": "Chưa có mô tả.",
-"title": "Perfume Femur"
+"description": "Boa Hancock tung cú đá vào kẻ địch có ATK cao nhất, gây 200% MAG và giảm 15% DEF của mục tiêu trong 2 lượt. Sát thương tăng 25% nếu mục tiêu đang bị khống chế.",
+"title": "Perfume Femur - Cú Đá Hương Thơm"
 },
 "ult": {
-"description": "Chưa có mô tả.",
-"title": "Empress' Gaze"
+"description": "Boa Hancock gây 150% MAG lên toàn bộ kẻ địch, mỗi mục tiêu có 40% tỷ lệ bị Hóa đá trong 1 lượt. Kẻ địch có tỷ lệ HP thấp nhất chắc chắn bị Hóa đá.",
+"title": "Empress' Gaze - Ánh Nhìn Nữ Hoàng"
 }
 }

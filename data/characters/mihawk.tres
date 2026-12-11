@@ -69,23 +69,24 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Chưa có mô tả.",
-"title": "Kokuto Yoru"
+"description": "Mihawk vung Yoru chém một mục tiêu gây 100% ATK, có 20% tỷ lệ giảm 10% DEF của mục tiêu trong 2 lượt.",
+"title": "Kokuto Yoru - Hắc Đao Dạ"
 },
 "passive": {
-"description": "Chưa có mô tả.",
-"title": "Nội tại"
+"description": "Mihawk tăng 15% Tỷ lệ chí mạng suốt trận.",
+"title": "Greatest Swordsman - Đệ Nhất Kiếm Sĩ"
 },
 "s1": {
-"description": "Chưa có mô tả.",
-"title": "Yoru Slash"
+"description": "Mihawk tung một nhát chém gây 125% ATK lên một mục tiêu (bỏ qua 25% DEF), cộng thêm sát thương bằng 4% HP tối đa của mục tiêu (tối đa 70% ATK). Kiếm khí lan sang các kẻ địch còn lại, gây 70% ATK lên mỗi kẻ địch.",
+"title": "Yoru Slash - Dạ Trảm"
 },
 "s2": {
-"description": "Chưa có mô tả.",
-"title": "Duelist's Focus"
+"description": "Mihawk tập trung tăng thêm 20% Tỷ lệ chí mạng cho đòn này, chém một mục tiêu gây 155% ATK (bỏ qua 35% DEF), cộng thêm sát thương bằng 4% HP tối đa của mục tiêu (tối đa 70% ATK).",
+"title": "Duelist's Focus - Tập Trung Quyết Đấu"
 },
 "ult": {
-"description": "Chưa có mô tả.",
-"title": "Hawk Eye's Judgement"
+"description": "Mihawk nhắm vào kẻ địch có HP cao nhất, tung một nhát chém chắc chắn chí mạng gây 320% ATK (bỏ qua 40% DEF), cộng thêm sát thương bằng 4% HP tối đa của mục tiêu (tối đa 70% ATK) và phá vỡ Lá Chắn của mục tiêu.
+Nếu hạ gục mục tiêu, Mihawk hồi ngay 50 nộ.",
+"title": "Hawk Eye's Judgement - Phán Quyết Ưng Nhãn"
 }
 }

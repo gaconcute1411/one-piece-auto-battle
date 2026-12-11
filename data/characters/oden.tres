@@ -74,23 +74,24 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Chưa có mô tả.",
-"title": "Ame no Habakiri"
+"description": "Oden chém một mục tiêu gây 85% ATK.",
+"title": "Ame no Habakiri - Thiên Vũ Kiếm"
 },
 "passive": {
-"description": "Chưa có mô tả.",
-"title": "Nội tại"
+"description": "Oden tăng 10% ATK suốt trận. Cứ mỗi 10% HP đã mất (tối đa 6 lần), Oden tăng thêm 4% ATK, 3% Tỷ lệ chí mạng và 6% Sát thương chí mạng.",
+"title": "Kozuki Resolve - Ý Chí Kozuki"
 },
 "s1": {
-"description": "Chưa có mô tả.",
-"title": "Enma Slash"
+"description": "Oden dồn sức vào thanh Enma, chém một mục tiêu gây 145% ATK (bỏ qua 15% DEF), có 30% tỷ lệ gây Bleed (mất 5% HP) trong 2 lượt.
+Oden tự mất HP bằng 5% HP tối đa (tối đa 110% ATK, không thể tự hạ gục).",
+"title": "Enma Slash - Diêm Ma Trảm"
 },
 "s2": {
-"description": "Chưa có mô tả.",
-"title": "Nitoryu: Heaven and Hell"
+"description": "Oden chém quét một hàng kẻ địch (hàng của kẻ địch có HP thấp nhất), gây 140% ATK lên mỗi mục tiêu và giảm 10% DEF của chúng trong 2 lượt.",
+"title": "Nitoryu: Heaven and Hell - Nhị Đao Lưu: Thiên Đường và Địa Ngục"
 },
 "ult": {
-"description": "Chưa có mô tả.",
-"title": "Togen Totsuka"
+"description": "Oden nhắm vào kẻ địch có HP cao nhất, chém gây 300% ATK (bỏ qua 25% DEF); dư chấn lan sang các kẻ địch còn lại gây 120% ATK. Mục tiêu trúng đòn có 40% tỷ lệ bị Bleed (mất 4% HP) trong 2 lượt.",
+"title": "Togen Totsuka - Đào Nguyên Thập Quyền"
 }
 }

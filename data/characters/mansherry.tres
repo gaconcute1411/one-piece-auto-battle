@@ -87,23 +87,24 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Chưa có mô tả.",
-"title": "Watering Can"
+"description": "Mansherry tấn công một mục tiêu gây 50% MAG, đồng thời hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 80% MAG.",
+"title": "Watering Can - Bình Tưới"
 },
 "passive": {
-"description": "Chưa có mô tả.",
-"title": "Nội tại"
+"description": "Mansherry tăng 25% hiệu quả hồi phục. Mỗi lần Mansherry hồi HP cho đồng đội, đồng đội đó nhận Giọt Lệ Tiên: hồi thêm HP bằng 10% MAG ở lượt kế tiếp.",
+"title": "Healing Tears - Giọt Lệ Tiên"
 },
 "s1": {
-"description": "Chưa có mô tả.",
-"title": "Dandelion Seeds"
+"description": "Mansherry thả hạt bồ công anh, hồi HP cho toàn đội bằng 95% MAG và hồi thêm mỗi lượt 30% MAG trong 2 lượt.",
+"title": "Dandelion Seeds - Hạt Bồ Công Anh"
 },
 "s2": {
-"description": "Chưa có mô tả.",
-"title": "Tears of Healing"
+"description": "Mansherry hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 100% MAG, giải toàn bộ hiệu ứng xấu và 1 hiệu ứng khống chế cứng, đồng thời tạo Lá Chắn bằng 40% MAG.",
+"title": "Tears of Healing - Nước Mắt Chữa Lành"
 },
 "ult": {
-"description": "Chưa có mô tả.",
-"title": "Garden of Hope"
+"description": "Mansherry hồi HP cho toàn đội bằng 260% MAG, giải 1 hiệu ứng xấu và toàn bộ hiệu ứng khống chế cứng, hồi thêm mỗi lượt 35% MAG trong 3 lượt.
+Sau đó Mansherry bị Kiệt sức trong 1 lượt (không nhận nộ từ đồng đội).",
+"title": "Garden of Hope - Khu Vườn Hy Vọng"
 }
 }

@@ -62,23 +62,24 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Chưa có mô tả.",
-"title": "Bara Bara Hands"
+"description": "Buggy phóng bàn tay rời ra tấn công một mục tiêu gây 80% ATK.",
+"title": "Bara Bara Hands - Tay Phân Mảnh"
 },
 "passive": {
-"description": "Chưa có mô tả.",
-"title": "Nội tại"
+"description": "Buggy được cộng thêm 22% Né tránh và giảm 15% sát thương nhận vào từ các đòn đánh đơn mục tiêu.
+Khi né được đòn, Buggy hồi 10 nộ và phản kích kẻ tấn công gây 90% ATK (mỗi hiệu ứng tối đa 1 lần mỗi hiệp).",
+"title": "Bara Bara Body - Cơ Thể Phân Mảnh"
 },
 "s1": {
-"description": "Chưa có mô tả.",
-"title": "Bara Bara Festival"
+"description": "Buggy tách cơ thể thành nhiều mảnh, tấn công 2 kẻ địch có tỷ lệ HP thấp nhất, gây 115% ATK lên mỗi mục tiêu.",
+"title": "Bara Bara Festival - Lễ Hội Phân Mảnh"
 },
 "s2": {
-"description": "Chưa có mô tả.",
-"title": "Bara Bara Cannon"
+"description": "Buggy bắn pháo vào một mục tiêu gây 160% ATK, vụ nổ lan sang các kẻ địch còn lại gây 70% ATK.",
+"title": "Bara Bara Cannon - Đại Pháo Phân Mảnh"
 },
 "ult": {
-"description": "Chưa có mô tả.",
-"title": "Muggy Ball: Great Chaos"
+"description": "Buggy bắn quả đạn đặc biệt vào một cột kẻ địch (cột của kẻ địch có HP thấp nhất), gây 190% ATK lên mỗi mục tiêu, giảm 15% Chính xác và khiến chúng nhận thêm 10% sát thương trong 2 lượt.",
+"title": "Muggy Ball: Great Chaos - Đạn Buggy: Đại Hỗn Loạn"
 }
 }

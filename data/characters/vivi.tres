@@ -82,23 +82,23 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Chưa có mô tả.",
-"title": "Peacock Slashers"
+"description": "Vivi vung lưỡi công tấn công một mục tiêu gây 70% MAG, đồng thời hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 45% MAG.",
+"title": "Peacock Slashers - Lưỡi Công"
 },
 "passive": {
-"description": "Chưa có mô tả.",
-"title": "Nội tại"
+"description": "Vivi tăng 12% hiệu quả hồi phục. Khi Vivi hồi HP cho đồng đội đang dưới 40% HP, đồng đội đó nhận thêm Lá Chắn bằng 30% MAG (tối đa 1 lần mỗi hiệp).",
+"title": "Princess of Alabasta - Công Chúa Alabasta"
 },
 "s1": {
-"description": "Chưa có mô tả.",
-"title": "Carue Dash"
+"description": "Vivi cưỡi Karoo lao tới hồi HP cho 2 đồng đội có tỷ lệ HP thấp nhất bằng 100% MAG và tăng 15% SPD cho họ trong 2 lượt.",
+"title": "Carue Dash - Karoo Phi Nước Đại"
 },
 "s2": {
-"description": "Chưa có mô tả.",
-"title": "Rain Prayer"
+"description": "Vivi cầu mưa cho Alabasta, toàn đội được hồi HP mỗi lượt bằng 30% MAG trong 2 lượt và nhận 15 nộ.",
+"title": "Rain Prayer - Lời Cầu Mưa"
 },
 "ult": {
-"description": "Chưa có mô tả.",
-"title": "Alabasta Peace Song"
+"description": "Vivi cất lên khúc ca hòa bình, hồi HP cho toàn đội bằng 210% MAG, giải 1 hiệu ứng xấu, tăng 20% SPD và 15% Kháng hiệu ứng cho toàn đội trong 2 lượt.",
+"title": "Alabasta Peace Song - Khúc Ca Hòa Bình"
 }
 }

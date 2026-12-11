@@ -79,23 +79,24 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Chưa có mô tả.",
-"title": "Napoleon Slash"
+"description": "Big Mom vung thanh kiếm Napoleon chém một mục tiêu gây 90% MAG.",
+"title": "Napoleon Slash - Napoleon Trảm"
 },
 "passive": {
-"description": "Chưa có mô tả.",
-"title": "Nội tại"
+"description": "Big Mom tăng 15% HP tối đa khi vào trận và hồi HP bằng 8% sát thương gây ra.
+Lần đầu tiên HP xuống dưới 40%, Big Mom nổi giận (Soul Rage), tăng 25% MAG và 15% DEF đến hết trận.",
+"title": "Soul Queen - Nữ Hoàng Linh Hồn"
 },
 "s1": {
-"description": "Chưa có mô tả.",
-"title": "Soul Pocus"
+"description": "Big Mom tấn công kẻ địch có tỷ lệ HP thấp nhất gây 125% MAG, hút 45% sát thương gây ra thành HP, có 40% tỷ lệ giảm 15% ATK của mục tiêu trong 2 lượt.",
+"title": "Soul Pocus - Đoạt Hồn"
 },
 "s2": {
-"description": "Chưa có mô tả.",
-"title": "Zeus: Thunder Bolt"
+"description": "Zeus giáng sét xuống một hàng kẻ địch (hàng của kẻ địch có HP thấp nhất), gây 150% MAG lên mỗi mục tiêu, có 40% tỷ lệ giảm 15% SPD trong 2 lượt.",
+"title": "Zeus: Thunder Bolt - Zeus: Lôi Kích"
 },
 "ult": {
-"description": "Chưa có mô tả.",
-"title": "Prometheus: Heavenly Fire"
+"description": "Prometheus thiêu đốt chiến trường, gây 170% MAG lên toàn bộ kẻ địch và gây Burn trong 2 lượt. Big Mom nhận Lá Chắn bằng 20% HP tối đa.",
+"title": "Prometheus: Heavenly Fire - Prometheus: Thiên Hỏa"
 }
 }
