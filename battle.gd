@@ -79,6 +79,21 @@ var stats_layer: CanvasLayer = null
 var speed_button: Button
 var skip_button: Button
 var skip_mode: bool = false
+## Chế độ tức thì: logic trận chạy liền một mạch, không chờ hoạt ảnh và không tạo
+## hiệu ứng hình ảnh. Bật khi bấm "Bỏ qua" hoặc khi chạy bằng BattleSimulator.
+var instant: bool = false
+## true khi trận do BattleSimulator chạy: không giao diện, không trao thưởng, không ghi save.
+var simulating: bool = false
+## Thông tin trận (đội hình, chế độ, seed...). Trận thường lấy từ GameState.pending_battle.
+var battle_context: Dictionary = {}
+## Bộ sinh số ngẫu nhiên riêng của trận: cùng seed + cùng đội hình = cùng diễn biến.
+var rng := RandomNumberGenerator.new()
+var battle_seed: int = 0
+## Toàn bộ nhật ký trận (log_lines chỉ giữ 3 dòng cuối để hiển thị).
+var battle_log: PackedStringArray = []
+## Kết quả: -1 chưa xong, 0 đội trái thắng, 1 đội phải thắng, 2 hòa.
+var winner_team: int = -1
+var rounds_played: int = 0
 var next_uid: int = 0
 var current_uid: int = -1
 var action_id: int = 0
@@ -102,22 +117,34 @@ const ULT_CUTIN_HOLD_TIME := 0.62
 const ULT_CUTIN_OUT_TIME := 0.20
 
 func _ready() -> void:
-	initialize_character_roster()
-	# [META] Nhận đội hình từ sảnh. Nếu chạy battle.tscn trực tiếp (F6) thì dùng đội mặc định ở trên.
-	if GameState.pending_battle.has("team_a"):
-		team_a_ids = GameState.pending_battle["team_a"].duplicate()
-		team_b_ids = GameState.pending_battle["team_b"].duplicate()
-		var saved_positions: Array = GameState.pending_battle.get("team_a_positions", [])
-		for id in team_a_ids:
-			var saved_slot: int = saved_positions.find(String(id))
-			team_a_position_by_id[String(id)] = saved_slot if saved_slot >= 0 else team_a_position_by_id.size()
-
+	battle_context = GameState.pending_battle
 	# Giữ tốc độ đã chọn nếu vào từ trận trước; time_scale lỡ kẹt ở mức hit-stop thì về x1
 	game_speed = clampi(int(round(Engine.time_scale)), 1, 3)
 	Engine.time_scale = float(game_speed)
 
 	build_background()
 	build_ui()
+	if not setup_battle():
+		return
+
+	await _pause(1.0)
+	await run_battle()
+
+
+## Nạp đội hình, tạo nhân vật và kích hoạt nội tại đầu trận.
+## Dùng chung cho trận thường và BattleSimulator; gọi sau khi đã đặt battle_context.
+func setup_battle() -> bool:
+	initialize_character_roster()
+	battle_seed = int(battle_context["seed"]) if battle_context.has("seed") else int(randi())
+	rng.seed = battle_seed
+	# [META] Nhận đội hình từ sảnh. Nếu chạy battle.tscn trực tiếp (F6) thì dùng đội mặc định ở trên.
+	if battle_context.has("team_a"):
+		team_a_ids = battle_context["team_a"].duplicate()
+		team_b_ids = battle_context["team_b"].duplicate()
+		var saved_positions: Array = battle_context.get("team_a_positions", [])
+		for id in team_a_ids:
+			var saved_slot: int = saved_positions.find(String(id))
+			team_a_position_by_id[String(id)] = saved_slot if saved_slot >= 0 else team_a_position_by_id.size()
 
 	# So nhan vat thuc su tham chien
 	var count_a: int = team_a_ids.size()
@@ -125,7 +152,7 @@ func _ready() -> void:
 
 	if count_a < 1 or count_b < 1:
 		push_error("Moi doi phai co it nhat 1 nhan vat!")
-		return
+		return false
 
 	# Tạo đội hình linh hoạt đến 6v6
 	for i in range(maxi(count_a, count_b)):
@@ -146,11 +173,73 @@ func _ready() -> void:
 		refresh_unit(u)
 
 	add_log("Tran dau sap bat dau...")
-
-	await get_tree().create_timer(1.0).timeout
-	await run_battle()
+	return true
 
 
+## Chờ `seconds` giây theo thời gian trận; trả về ngay trong chế độ tức thì.
+func _pause(seconds: float) -> void:
+	if instant:
+		return
+	await get_tree().create_timer(seconds).timeout
+
+
+## Chọn ngẫu nhiên một phần tử bằng bộ sinh số của trận.
+func _pick(list: Array) -> Variant:
+	return list[rng.randi_range(0, list.size() - 1)]
+
+
+## Trận này có trao thưởng / ghi kết quả vào GameState không.
+func _awards_rewards() -> bool:
+	return battle_context.has("team_a") and not _is_training() and not simulating
+
+
+## Sau khi "Bỏ qua" chạy xong: đưa hình ảnh về đúng trạng thái cuối trận, vì các
+## hoạt ảnh và hiệu ứng (kể cả hoạt ảnh ngã xuống) đã bị bỏ qua.
+func _finish_instant_skip() -> void:
+	if not instant or simulating:
+		return
+	Engine.time_scale = float(game_speed)
+	hit_stop_active = false
+	if ulti_cutin_layer != null:
+		ulti_cutin_layer.visible = false
+	if marco_ult_backdrop != null:
+		marco_ult_backdrop.visible = false
+	for u in units:
+		for tween_key in ["hit_recoil_tween", "strike_tween", "death_tween"]:
+			var tween = u.get(tween_key)
+			if tween is Tween and tween.is_valid():
+				tween.kill()
+		var node: Node2D = u["node"]
+		node.position = u["home"]
+		node.rotation = 0.0
+		node.scale = Vector2.ONE
+		node.modulate.a = 1.0
+		node.z_index = 1 if node.position.y > 400.0 else 0
+		node.visible = bool(u["alive"])
+		if u["body"] is Node2D:
+			u["body"].position = u["body_base"]
+		refresh_unit(u)
+
+
+## Kết quả gọn của trận (dùng cho BattleSimulator và test).
+func simulation_result() -> Dictionary:
+	var unit_results: Array = []
+	for u in units:
+		unit_results.append({
+			"id": u["id"], "team": int(u["team"]), "slot": int(u["slot"]),
+			"alive": bool(u["alive"]), "hp": int(u["hp"]), "max_hp": int(u["max_hp"]),
+			"damage_dealt": int(u["combat_stats"].get("damage_dealt", 0)),
+			"healing": int(u["combat_stats"].get("healing", 0)),
+			"damage_taken": int(u["combat_stats"].get("damage_taken", 0)),
+		})
+	return {
+		"seed": battle_seed,
+		"finished": winner_team != -1,
+		"winner": winner_team,
+		"rounds": rounds_played,
+		"units": unit_results,
+		"log": battle_log,
+	}
 
 # ======================================================================
 #  GIAO DIỆN
@@ -296,8 +385,10 @@ func _skip_battle() -> void:
 	skip_button.text = "ĐANG BỎ QUA…"
 	skip_button.add_theme_stylebox_override("disabled", UIKit.style(Color("285b3c"), 8, Color("82c991"), 1, 4.0))
 	speed_button.disabled = true
-	Engine.time_scale = 20.0
 	add_log("Đang mô phỏng nhanh trận đấu…")
+	# Phần còn lại của trận chạy tức thì. Hoạt ảnh đang dở (nếu có) được tua nhanh để kết thúc ngay.
+	instant = true
+	Engine.time_scale = 20.0
 
 
 func _exit_tree() -> void:
@@ -305,6 +396,7 @@ func _exit_tree() -> void:
 
 
 func add_log(text: String) -> void:
+	battle_log.append(text)
 	log_lines.append(text)
 	if log_lines.size() > 3:
 		log_lines.pop_front()
@@ -426,6 +518,8 @@ func _format_combat_number(value: int) -> String:
 
 
 func show_banner(u: Dictionary, sk: Dictionary, is_ult: bool) -> void:
+	if instant:
+		return
 	banner_label.text = "%s - %s" % [u["name"], sk["name"]]
 	banner_label.add_theme_font_size_override("font_size", 36 if is_ult else 26)
 	banner_label.add_theme_color_override("font_color", Color(1, 0.85, 0.2) if is_ult else Color.WHITE)
@@ -436,6 +530,8 @@ func show_banner(u: Dictionary, sk: Dictionary, is_ult: bool) -> void:
 
 
 func float_text(pos: Vector2, text: String, color: Color, size: int = 24) -> void:
+	if instant:
+		return
 	var lbl = Label.new()
 	lbl.text = text
 	lbl.position = pos
@@ -450,6 +546,8 @@ func float_text(pos: Vector2, text: String, color: Color, size: int = 24) -> voi
 	tw.chain().tween_callback(lbl.queue_free)
 
 func show_slash(a: Dictionary, dir: int, crit: bool) -> void:
+	if instant:
+		return
 	var slash = Line2D.new()
 
 	slash.width = 9.0 if crit else 5.0
@@ -473,6 +571,8 @@ func show_slash(a: Dictionary, dir: int, crit: bool) -> void:
 	tw.tween_callback(slash.queue_free)
 	
 func start_hit_recoil(t: Dictionary, dir: int, crit: bool) -> void:
+	if instant:
+		return
 	if not t["alive"]:
 		return
 
@@ -557,6 +657,8 @@ func popup_pos(u: Dictionary) -> Vector2:
 
 
 func spawn_burst(pos: Vector2, color: Color, radius: float) -> void:
+	if instant:
+		return
 	var b = Burst.new()
 	b.position = pos
 	b.tint = color
@@ -569,16 +671,22 @@ func spawn_burst(pos: Vector2, color: Color, radius: float) -> void:
 
 
 func burst_on(u: Dictionary, color: Color, radius: float = 60.0) -> void:
+	if instant:
+		return
 	spawn_burst(u["node"].position + Vector2(0, -float(u["h"]) * 0.5), color, radius)
 
 
 func flash(u: Dictionary, color: Color = Color(1, 0.4, 0.4)) -> void:
+	if instant:
+		return
 	u["body"].modulate = color
 	var tw = create_tween()
 	tw.tween_property(u["body"], "modulate", Color.WHITE, 0.25)
 
 
 func shake(u: Dictionary) -> void:
+	if instant:
+		return
 	var base: Vector2 = u["body_base"]
 	var tw = create_tween()
 	tw.tween_property(u["body"], "position:x", base.x + 10, 0.04)
@@ -715,7 +823,7 @@ func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 	if id == "training_dummy":
 		u["name"] = "Hình nộm %d" % (slot + 1)
 	# [META] Cộng chỉ số theo số sao (chỉ đội người chơi, chỉ khi vào trận từ sảnh)
-	if team == 0 and GameState.pending_battle.has("team_a"):
+	if team == 0 and battle_context.has("team_a"):
 		var bonus: Dictionary = GameState.character_flat_bonus(id)
 		var percent_bonus: Dictionary = GameState.character_percent_bonus(id)
 		var support_bonus: Dictionary = GameState.support_team_bonus()
@@ -727,8 +835,8 @@ func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 		for stat in ["spd", "accuracy", "evasion", "effect_res"]:
 			u[stat] = float(u.get(stat, 0.0)) + float(secondary_flat.get(stat, 0.0))
 		u["evasion"] = clampf(float(u["evasion"]), 0.0, float(GameData.CHARACTER_CP_CONFIG["evasion_cap"]))
-	elif team == 1 and GameState.pending_battle.has("enemy_scale"):
-		var enemy_scale: float = float(GameState.pending_battle.get("enemy_scale", 1.0))
+	elif team == 1 and battle_context.has("enemy_scale"):
+		var enemy_scale: float = float(battle_context.get("enemy_scale", 1.0))
 		for k in ["hp", "atk", "mag", "def"]:
 			u[k] = int(round(float(d[k]) * enemy_scale))
 	u["h"] = battle_display_height(id)
@@ -784,7 +892,8 @@ func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 	root.z_index = 1 if root.position.y > 400.0 else 0
 	add_child(root)
 
-	var body = make_visual(id, u, team)
+	# Mô phỏng không cần hình: dùng node rỗng để không phải nạp hoạt ảnh.
+	var body = Node2D.new() if simulating else make_visual(id, u, team)
 	root.add_child(body)
 
 	var name_label = Label.new()
@@ -993,11 +1102,13 @@ func lowest_ratio(list: Array) -> Dictionary:
 
 func pick_enemy(enemies: Array, random_pick: bool) -> Dictionary:
 	if random_pick:
-		return enemies.pick_random()
+		return _pick(enemies)
 	return lowest_hp(enemies)
 
 
 func move_to(u: Dictionary, pos: Vector2, t: float) -> void:
+	if instant:
+		return
 	var tw = create_tween()
 	tw.tween_property(u["node"], "position", pos, t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
@@ -1081,6 +1192,8 @@ func cast_motion_profile(u: Dictionary, sk: Dictionary, key: String, targets: Ar
 
 
 func cast_windup(u: Dictionary, motion: Dictionary) -> void:
+	if instant:
+		return
 	if not u["alive"]:
 		return
 	var body: Node2D = u["body"] as Node2D
@@ -1098,6 +1211,8 @@ func cast_windup(u: Dictionary, motion: Dictionary) -> void:
 
 
 func cast_dash_afterimage(u: Dictionary) -> void:
+	if instant:
+		return
 	var sprite: AnimatedSprite2D = u["body"] as AnimatedSprite2D
 	if sprite == null or sprite.sprite_frames == null:
 		return
@@ -1118,6 +1233,8 @@ func cast_dash_afterimage(u: Dictionary) -> void:
 
 
 func cast_approach(u: Dictionary, destination: Vector2, motion: Dictionary) -> void:
+	if instant:
+		return
 	if not u["alive"]:
 		return
 	# A previous hit may still be finishing its short recoil tween.
@@ -1154,6 +1271,8 @@ func cast_approach(u: Dictionary, destination: Vector2, motion: Dictionary) -> v
 
 
 func cast_strike_motion(u: Dictionary, motion: Dictionary) -> void:
+	if instant:
+		return
 	if not u["alive"]:
 		return
 	var body: Node2D = u["body"] as Node2D
@@ -1178,6 +1297,8 @@ func cast_strike_motion(u: Dictionary, motion: Dictionary) -> void:
 
 
 func cast_recover(u: Dictionary, home: Vector2, motion: Dictionary) -> void:
+	if instant:
+		return
 	if not u["alive"]:
 		return
 	var node: Node2D = u["node"]
@@ -1249,7 +1370,7 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 		# Skill descriptions give the base proc chance; accuracy/effect resistance
 		# adjust it as modifiers instead of treating baseline accuracy as +100%.
 		var hit_chance: float = clampf(float(st["chance"]) + get_stat(a, "accuracy") - get_stat(t, "effect_res"), 0.05, 0.95)
-		if randf() > hit_chance:
+		if rng.randf() > hit_chance:
 			return
 	var kind = st["t"]
 	if kind == "absorb_hits":
@@ -1480,6 +1601,8 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 
 
 func animate_death(t: Dictionary) -> void:
+	if instant:
+		return
 	var node = t["node"]
 
 	var tw = create_tween()
@@ -1627,7 +1750,7 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 	# Né tránh
 	if not is_extra:
 		var ev: float = clampf(get_stat(t, "evasion") - get_stat(a, "accuracy"), 0.0, 0.8)
-		if ev > 0.0 and randf() < ev:
+		if ev > 0.0 and rng.randf() < ev:
 			float_text(popup_pos(t), "NÉ!", Color(0.6, 0.9, 1.0), 26)
 			try_dodge_counter(t, a)
 			return 0
@@ -1643,7 +1766,7 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 
 	var crit = false
 	var crit_chance: float = clampf(get_stat(a, "crit") + float(opts.get("crit_chance_bonus", 0.0)), 0.0, 1.0)
-	if bool(opts.get("force_crit", false)) or randf() < crit_chance:
+	if bool(opts.get("force_crit", false)) or rng.randf() < crit_chance:
 		crit = true
 		dmg *= maxf(1.0, get_stat(a, "crit_dmg") + float(opts.get("crit_dmg_bonus", 0.0)))
 		on_crit(a)
@@ -1652,7 +1775,7 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 	if not is_extra and a["main"] == "atk" and not a.get("casting_animation", false):
 		var dir = 1 if a["team"] == 0 else -1
 		show_slash(a, dir, crit)
-	dmg *= randf_range(0.95, 1.05)
+	dmg *= rng.randf_range(0.95, 1.05)
 	var final_dmg = maxi(1, int(dmg))
 	for incoming_fx in t["fx"].duplicate():
 		if incoming_fx["t"] != "absorb_hits" or (bool(incoming_fx.get("ignore_ult", true)) and bool(opts.get("is_ultimate", false))):
@@ -1745,12 +1868,12 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 # Phản ứng sau khi t bị a đánh trúng
 func react_to_hit(a: Dictionary, t: Dictionary, dmg: int) -> void:
 	# Reiju: 25% gây độc khi đánh trúng
-	if a["id"] == "reiju" and t["alive"] and randf() < 0.25:
+	if a["id"] == "reiju" and t["alive"] and rng.randf() < 0.25:
 		apply_poison(a, t, 1)
 	if not t["alive"]:
 		return
 	# Jinbei: 20% nhận 1 tầng Water Guard khi bị đánh
-	if t["id"] == "jinbei" and randf() < 0.2:
+	if t["id"] == "jinbei" and rng.randf() < 0.2:
 		t["stacks"]["water"] = mini(3, stack(t, "water") + 1)
 		float_text(popup_pos(t), "Water Guard x%d" % stack(t, "water"), Color(0.4, 0.8, 1.0), 16)
 	for f in t["fx"].duplicate():
@@ -1868,8 +1991,14 @@ func run_battle() -> void:
 			if unit["id"] == "kuma" and round_num > 1 and round_num % 2 == 1:
 				unit["paw_pad"] = 1
 		add_log("--- Lượt %d ---" % round_num)
+		rounds_played = round_num
 		var order = units.filter(func(x): return x["alive"])
-		order.sort_custom(func(a, b): return a["spd"] > b["spd"])
+		# Nhanh hơn đi trước; cùng tốc độ thì theo thứ tự vào trận (uid) để luôn cố định.
+		order.sort_custom(func(a, b):
+			if a["spd"] != b["spd"]:
+				return a["spd"] > b["spd"]
+			return int(a["uid"]) < int(b["uid"])
+		)
 		for u in order:
 			if not u["alive"]:
 				continue
@@ -1879,6 +2008,8 @@ func run_battle() -> void:
 			if check_end():
 				return
 		round_num += 1
+	winner_team = 2
+	_finish_instant_skip()
 	result_label.text = "HÒA!"
 	result_label.visible = true
 	if skip_button != null:
@@ -1887,13 +2018,13 @@ func run_battle() -> void:
 		speed_button.hide()
 	restart_button.visible = true
 	stats_button.visible = true
-	if GameState.pending_battle.has("team_a"):
+	if _awards_rewards():
 		show_battle_rewards("draw")
 
 
 func take_turn(u: Dictionary) -> void:
 	if _is_training() and int(u["team"]) == 1:
-		await get_tree().create_timer(0.2).timeout
+		await _pause(0.2)
 		return
 	current_uid = u["uid"]
 	if team_alive(1 - u["team"]) == 0:
@@ -1912,7 +2043,7 @@ func take_turn(u: Dictionary) -> void:
 		float_text(popup_pos(u), "Choáng!", Color(1, 1, 0.3), 28)
 		add_log("%s bị choáng, mất lượt!" % u["name"])
 		trigger_doflamingo_thread(1 - int(u["team"]))
-		await get_tree().create_timer(0.6).timeout
+		await _pause(0.6)
 		end_turn(u)
 		return
 
@@ -1920,7 +2051,7 @@ func take_turn(u: Dictionary) -> void:
 	if u["alive"] and u["extra_turn"] and team_alive(1 - u["team"]) > 0:
 		u["extra_turn"] = false
 		add_log("%s nhận thêm một lượt!" % u["name"])
-		await get_tree().create_timer(0.4).timeout
+		await _pause(0.4)
 		if u.get("repeat_ult", false):
 			await perform(u, "ult")
 		else:
@@ -2069,7 +2200,7 @@ func perform(u: Dictionary, key: String) -> void:
 	if key != "basic":
 		show_banner(u, sk, key == "ult")
 		add_log("%s dùng %s" % [u["name"], sk["name"]])
-		await get_tree().create_timer(0.8 if key == "ult" else 0.5).timeout
+		await _pause(0.8 if key == "ult" else 0.5)
 	await cast(u, key)
 	passive_checks()
 	refresh_all()
@@ -2185,7 +2316,7 @@ func cast(u: Dictionary, key: String) -> void:
 		mistaken_targets.erase(u)
 		if not mistaken_targets.is_empty():
 			enemies = mistaken_targets
-			main = mistaken_targets.pick_random()
+			main = _pick(mistaken_targets)
 			targets = [main]
 			tgt = "enemy"
 			add_log("%s bị Hỗn Loạn và đánh nhầm đồng đội %s!" % [u["name"], main["name"]])
@@ -2409,7 +2540,7 @@ func cast(u: Dictionary, key: String) -> void:
 				break
 
 			if not has_character_animation(u, key):
-				await get_tree().create_timer(0.15).timeout
+				await _pause(0.15)
 
 		var highest_attack_enemy: Dictionary = {}
 		var stun_applied := 0
@@ -2475,11 +2606,11 @@ func cast(u: Dictionary, key: String) -> void:
 		# S1: the blue flame field opens first, then feather-light pulses land on the team.
 		spawn_marco_team_heal_vfx(u, true)
 		spawn_marco_bluebird_threads(u, targets)
-		await get_tree().create_timer(marco_healing_travel_time(targets)).timeout
+		await _pause(marco_healing_travel_time(targets))
 	elif marco_s2_heal and u["alive"]:
 		# S2: Phoenix light travels only to its two selected allies before the ward forms.
 		spawn_marco_bluebird_threads(u, targets)
-		await get_tree().create_timer(marco_healing_travel_time(targets)).timeout
+		await _pause(marco_healing_travel_time(targets))
 	if marco_ult_heal and u["alive"]:
 		# Frame 18 is the healing release: phoenix light reaches the allies here.
 		await wait_for_character_frame(u, key, 17)
@@ -2502,7 +2633,7 @@ func cast(u: Dictionary, key: String) -> void:
 				u["pain_bubble"] = mini(pain_cap, int(u.get("pain_bubble", 0)) + int(round(float(healing) * float(sk["pain_store_from_heal"]))))
 			cleanse(t, int(hl.get("cleanse", 0)))
 			if marco_ult_heal:
-				await get_tree().create_timer(0.045).timeout
+				await _pause(0.045)
 	if sk.has("revive_ally") and u["alive"]:
 		var revive: Dictionary = sk["revive_ally"]
 		revive_ally(u, float(revive.get("pct", 0.35)), bool(revive.get("once", true)))
@@ -2617,7 +2748,7 @@ func cast(u: Dictionary, key: String) -> void:
 	if has_character_animation(u, key):
 		await finish_character_animation(u, key)
 	else:
-		await get_tree().create_timer(0.2).timeout
+		await _pause(0.2)
 	u["casting_animation"] = false
 	if u["alive"]:
 		await cast_recover(u, home, motion)
@@ -2632,6 +2763,8 @@ func unit_center(u: Dictionary) -> Vector2:
 
 
 func attach_kaido_aura(u: Dictionary, kind: String, layer_order: int = 6) -> void:
+	if instant:
+		return
 	if not u.has("node") or not is_instance_valid(u["node"]):
 		return
 	var ref_key: String = "kaido_guard_fx" if kind == "kaido_guard" else "kaido_burn_fx" if kind == "kaido_burn" else "kaido_passive_fx"
@@ -2649,6 +2782,8 @@ func attach_kaido_aura(u: Dictionary, kind: String, layer_order: int = 6) -> voi
 
 
 func spawn_kaido_vfx(kind: String, pos: Vector2, radius: float, duration: float, from_pos: Vector2 = Vector2.ZERO, to_pos: Vector2 = Vector2.ZERO) -> void:
+	if instant:
+		return
 	var fx := BattleVFX.new()
 	fx.kind = kind
 	fx.tint = Color(0.10, 0.72, 1.0, 0.92)
@@ -2665,6 +2800,8 @@ func spawn_kaido_vfx(kind: String, pos: Vector2, radius: float, duration: float,
 
 
 func play_kaido_action_vfx(u: Dictionary, key: String, targets: Array) -> void:
+	if instant:
+		return
 	var destination: Vector2 = ARENA_CAST_CENTER
 	if not targets.is_empty():
 		destination = Vector2.ZERO
@@ -2752,6 +2889,8 @@ func character_display_name(uid: String) -> String:
 
 
 func play_ultimate_cutin(u: Dictionary) -> void:
+	if instant:
+		return
 	ensure_ultimate_cutin_layer()
 
 	var view_size: Vector2 = get_viewport_rect().size
@@ -2925,6 +3064,8 @@ func has_projectile(u: Dictionary, key: String) -> bool:
 
 
 func spawn_skill_vfx(pos: Vector2, kind: String, color: Color, radius: float = 65.0, duration: float = 0.32) -> void:
+	if instant:
+		return
 	var fx = BattleVFX.new()
 	fx.kind = kind
 	fx.tint = color
@@ -2939,6 +3080,8 @@ func spawn_skill_vfx(pos: Vector2, kind: String, color: Color, radius: float = 6
 
 
 func spawn_marco_team_heal_vfx(src: Dictionary, is_skill: bool = false) -> void:
+	if instant:
+		return
 	var team_units: Array = alive_units(int(src["team"]))
 	if team_units.is_empty():
 		return
@@ -2985,6 +3128,8 @@ func spawn_marco_team_heal_vfx(src: Dictionary, is_skill: bool = false) -> void:
 
 
 func spawn_marco_ally_pulse(ally: Dictionary) -> void:
+	if instant:
+		return
 	if not is_instance_valid(ally.get("node")):
 		return
 	var pulse := Sprite2D.new()
@@ -3010,6 +3155,8 @@ func spawn_marco_ally_pulse(ally: Dictionary) -> void:
 
 
 func spawn_marco_guard_spark(ally: Dictionary) -> void:
+	if instant:
+		return
 	if not is_instance_valid(ally.get("node")):
 		return
 	var ring := Line2D.new()
@@ -3038,6 +3185,8 @@ func spawn_marco_guard_spark(ally: Dictionary) -> void:
 
 
 func spawn_marco_bluebird_threads(src: Dictionary, recipients: Array) -> void:
+	if instant:
+		return
 	var start: Vector2 = unit_center(src) + Vector2(0.0, -8.0)
 	for index in range(recipients.size()):
 		var ally: Dictionary = recipients[index]
@@ -3070,6 +3219,8 @@ func marco_healing_travel_time(recipients: Array) -> float:
 
 
 func spawn_marco_shield_ward(target: Dictionary) -> void:
+	if instant:
+		return
 	if not is_instance_valid(target.get("node")):
 		return
 	var pulse := Sprite2D.new()
@@ -3111,6 +3262,8 @@ func spawn_marco_shield_ward(target: Dictionary) -> void:
 
 
 func show_marco_ult_backdrop() -> void:
+	if instant:
+		return
 	if is_instance_valid(marco_ult_backdrop_tween) and marco_ult_backdrop_tween.is_running():
 		marco_ult_backdrop_tween.kill()
 	if is_instance_valid(marco_ult_backdrop):
@@ -3128,6 +3281,8 @@ func show_marco_ult_backdrop() -> void:
 
 
 func hide_marco_ult_backdrop() -> void:
+	if instant:
+		return
 	if not is_instance_valid(marco_ult_backdrop):
 		return
 	if is_instance_valid(marco_ult_backdrop_tween) and marco_ult_backdrop_tween.is_running():
@@ -3145,6 +3300,8 @@ func has_character_animation(u: Dictionary, key: String) -> bool:
 
 
 func wait_for_character_frame(u: Dictionary, key: String, frame_number: int) -> void:
+	if instant:
+		return
 	if not has_character_animation(u, key):
 		return
 	var spr: AnimatedSprite2D = u["body"]
@@ -3154,6 +3311,8 @@ func wait_for_character_frame(u: Dictionary, key: String, frame_number: int) -> 
 
 
 func wait_for_hit_frame(u: Dictionary, key: String, hit_index: int, hit_count: int) -> void:
+	if instant:
+		return
 	if not has_character_animation(u, key):
 		return
 	var begin: int = 4 if key == "ult" else 2
@@ -3174,6 +3333,8 @@ func wait_for_hit_frame(u: Dictionary, key: String, hit_index: int, hit_count: i
 
 
 func finish_character_animation(u: Dictionary, key: String) -> void:
+	if instant:
+		return
 	if not has_character_animation(u, key):
 		return
 
@@ -3196,6 +3357,8 @@ func finish_character_animation(u: Dictionary, key: String) -> void:
 				spr.play(standing_clip)
 
 func play_skill_charge(u: Dictionary, key: String, sk: Dictionary) -> void:
+	if instant:
+		return
 	if key == "basic":
 		return
 
@@ -3271,6 +3434,8 @@ func play_skill_charge(u: Dictionary, key: String, sk: Dictionary) -> void:
 
 
 func play_marco_support_windup(u: Dictionary, key: String, tint: Color) -> void:
+	if instant:
+		return
 	var body: Node2D = u.get("body") as Node2D
 	if body == null or not is_instance_valid(body):
 		await get_tree().create_timer(0.16).timeout
@@ -3293,6 +3458,8 @@ func play_marco_support_windup(u: Dictionary, key: String, tint: Color) -> void:
 
 
 func fly_skill_orb(from_pos: Vector2, to_pos: Vector2, col: Color, time: float) -> void:
+	if instant:
+		return
 	var ball = BattleVFX.new()
 	ball.kind = "orb"
 	ball.tint = col
@@ -3308,6 +3475,8 @@ func fly_skill_orb(from_pos: Vector2, to_pos: Vector2, col: Color, time: float) 
 
 
 func play_skill_impact(u: Dictionary, t: Dictionary, key: String, sk: Dictionary, hit_index: int) -> void:
+	if instant:
+		return
 	var col: Color = sk.get("color", Color(1.0, 0.95, 0.7, 0.9))
 	if has_character_animation(u, key):
 		# The full slash/fire/water/poison effect is already baked into the actor's frames.
@@ -3333,6 +3502,8 @@ var hit_stop_active: bool = false
 
 
 func play_hit_stop(duration: float = 0.07, slow_scale: float = 0.08) -> void:
+	if instant:
+		return
 	if skip_mode:
 		return
 	if hit_stop_active:
@@ -3359,6 +3530,8 @@ var screen_shake_tween: Tween
 
 
 func shake_screen(strength: float = 6.0) -> void:
+	if instant:
+		return
 	# Hủy rung cũ để tránh nhiều Tween điều khiển cùng vị trí.
 	if screen_shake_tween != null:
 		if screen_shake_tween.is_running():
@@ -3529,7 +3702,8 @@ class BattleVFX extends Node2D:
 				draw_polyline(coil, Color(0.08, 0.72, 1.0, 0.95 * (1.0 - p)), r * 0.14, true)
 				draw_polyline(coil, Color(1.0, 0.83, 0.36, 0.9 * (1.0 - p)), r * 0.04, true)
 				var head_pos := Vector2(r * 0.45, -r * (0.45 + 0.14 * p))
-				var head := PackedVector2Array([head_pos + Vector2(r * 0.25, 0), head_pos + Vector2(r * 0.08, r * 0.17), head_pos - Vector2(r * 0.20, r * 0.10), head_pos - Vector2(r * 0.08, -r * 0.17), head_pos + Vector2(r * 0.25, 0)])
+				# Các điểm đi vòng quanh đầu rồng (thứ tự sai làm đa giác tự cắt và không vẽ được).
+				var head := PackedVector2Array([head_pos + Vector2(r * 0.25, 0), head_pos + Vector2(r * 0.08, r * 0.17), head_pos + Vector2(-r * 0.08, r * 0.17), head_pos - Vector2(r * 0.20, r * 0.10)])
 				draw_colored_polygon(head, Color(0.06, 0.48, 0.97, 0.94 * (1.0 - p)))
 				draw_line(head_pos + Vector2(-r * 0.06, -r * 0.08), head_pos + Vector2(-r * 0.18, -r * 0.29), Color(1.0, 0.86, 0.43, 0.95 * (1.0 - p)), 3.0, true)
 				draw_line(head_pos + Vector2(r * 0.02, -r * 0.08), head_pos + Vector2(r * 0.12, -r * 0.28), Color(1.0, 0.86, 0.43, 0.95 * (1.0 - p)), 3.0, true)
@@ -3643,8 +3817,14 @@ func check_end() -> bool:
 	var alive_b = team_alive(1)
 	if alive_a > 0 and alive_b > 0:
 		return false
-	var from_lobby: bool = GameState.pending_battle.has("team_a") and not _is_training()
+	var from_lobby: bool = _awards_rewards()
 	var outcome := "draw"
+	winner_team = 2
+	if alive_b == 0 and alive_a > 0:
+		winner_team = 0
+	elif alive_a == 0 and alive_b > 0:
+		winner_team = 1
+	_finish_instant_skip()
 	if alive_a == 0 and alive_b == 0:
 		result_label.text = "HÒA!"
 	elif alive_b == 0:
@@ -3669,7 +3849,7 @@ func check_end() -> bool:
 var battle_over: bool = false
 
 func _is_training() -> bool:
-	return String(GameState.pending_battle.get("mode", "")) == "training"
+	return String(battle_context.get("mode", "")) == "training"
 
 
 func _open_formation() -> void:

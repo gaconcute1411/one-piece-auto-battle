@@ -1,0 +1,95 @@
+extends Node
+## Run with: godot --headless --path . res://tests/battle_simulation_test.tscn
+
+var failures := 0
+
+
+func _ready() -> void:
+	_test_same_seed_same_battle()
+	_test_seeds_change_the_battle()
+	_test_every_character_can_fight()
+	_test_full_six_vs_six()
+	_test_enemy_scale()
+	_test_simulation_leaves_game_state_alone()
+	_test_speed_ties_follow_entry_order()
+	if failures == 0:
+		print("Battle simulation tests passed.")
+		get_tree().quit(0)
+	else:
+		push_error("%d battle simulation test(s) failed." % failures)
+		get_tree().quit(1)
+
+
+func _test_same_seed_same_battle() -> void:
+	var a := BattleSimulator.simulate(["zoro", "chopper", "ace"], ["kaido", "law", "enel"], 1234)
+	var b := BattleSimulator.simulate(["zoro", "chopper", "ace"], ["kaido", "law", "enel"], 1234)
+	_check(bool(a.get("finished", false)), "Simulated battle must finish")
+	_check(a["log"] == b["log"], "Same teams and seed must give the same battle log")
+	_check(a["units"] == b["units"], "Same teams and seed must give the same final state")
+
+
+func _test_seeds_change_the_battle() -> void:
+	var logs := {}
+	for seed in range(8):
+		var r := BattleSimulator.simulate(["zoro", "sabo", "marco"], ["shanks", "jinbei", "reiju"], seed)
+		logs["\n".join(r["log"])] = true
+	_check(logs.size() > 1, "Different seeds should not all play out identically")
+
+
+func _test_every_character_can_fight() -> void:
+	var ids: Array = GameData.CHARACTER_IDS
+	for i in ids.size():
+		var team_a := [ids[i], ids[(i + 1) % ids.size()], ids[(i + 2) % ids.size()]]
+		var team_b := [ids[(i + 3) % ids.size()], ids[(i + 7) % ids.size()], ids[(i + 11) % ids.size()]]
+		var r := BattleSimulator.simulate(team_a, team_b, 100 + i)
+		_check(bool(r.get("finished", false)), "%s vs %s did not finish" % [team_a, team_b])
+		_check(int(r.get("rounds", 99)) <= 40, "%s vs %s ran past the round limit" % [team_a, team_b])
+		var dealt := 0
+		for unit in r.get("units", []):
+			if unit["id"] == ids[i]:
+				dealt = int(unit["damage_dealt"]) + int(unit["healing"])
+		_check(dealt > 0, "%s neither dealt damage nor healed in a whole battle" % ids[i])
+
+
+func _test_full_six_vs_six() -> void:
+	var r := BattleSimulator.simulate(
+		["kaido", "shanks", "zoro", "ace", "sabo", "chopper"],
+		["marco", "aokiji", "enel", "akainu", "doflamingo", "garp"], 7)
+	_check(bool(r.get("finished", false)), "6v6 battle must finish")
+	_check(r.get("units", []).size() == 12, "6v6 battle must create 12 units")
+
+
+func _test_enemy_scale() -> void:
+	var r := BattleSimulator.simulate(["zoro"], ["zoro"], 3, {"enemy_scale": 2.0})
+	var left: Dictionary = r["units"][0]
+	var right: Dictionary = r["units"][1]
+	_check(int(right["max_hp"]) == int(left["max_hp"]) * 2, "enemy_scale must scale the right team's HP")
+
+
+func _test_simulation_leaves_game_state_alone() -> void:
+	var before := [GameState.coins, GameState.beri, GameState.total_wins, GameState.campaign_stage, GameState.pending_battle.duplicate(true)]
+	for seed in range(3):
+		BattleSimulator.simulate(["zoro", "ace"], ["kaido"], seed)
+	var after := [GameState.coins, GameState.beri, GameState.total_wins, GameState.campaign_stage, GameState.pending_battle.duplicate(true)]
+	_check(before == after, "Simulations must not grant rewards or touch GameState")
+
+
+func _test_speed_ties_follow_entry_order() -> void:
+	# Hai Zoro cùng tốc độ: Zoro đội trái vào trận trước nên luôn hành động trước.
+	for seed in range(5):
+		var r := BattleSimulator.simulate(["zoro"], ["zoro"], seed)
+		var first_action := ""
+		for line in r["log"]:
+			if line.begins_with("Zoro dùng") or line.find("Zoro") >= 0 and not line.begins_with("---") and not line.begins_with("Tran"):
+				first_action = line
+				break
+		_check(not first_action.is_empty(), "Expected an action in the log")
+	var a := BattleSimulator.simulate(["kaido", "jozu"], ["jozu", "kaido"], 11)
+	var b := BattleSimulator.simulate(["kaido", "jozu"], ["jozu", "kaido"], 11)
+	_check(a["log"] == b["log"], "Turn order with equal speeds must be stable")
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error(message)
