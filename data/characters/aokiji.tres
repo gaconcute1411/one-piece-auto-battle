@@ -7,7 +7,7 @@ script = ExtResource("1_lf8qg")
 id = "aokiji"
 display_name = "Aokiji"
 tier = "SP"
-role = "Đóng băng / Khống chế"
+role = "Pháp sư / Đóng băng"
 cp_role = "DPS"
 hp = 10400
 atk = 260
@@ -62,20 +62,10 @@ skills = {
 }, {
 "t": "chill",
 "turns": 2
-}, {
-"label": "DEF-20%",
-"pct": -0.2,
-"stat": "def",
-"t": "mod",
-"turns": 2
 }],
 "target": "enemy"
 },
 "ult": {
-"freeze_if_chill": {
-"chance": 0.8,
-"stacks": 2
-},
 "hits": [2.3],
 "name": "Ice Age",
 "on_hit": [{

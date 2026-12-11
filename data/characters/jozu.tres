@@ -29,7 +29,7 @@ skills = {
 "pct": 0.15,
 "stat": "def"
 },
-"hits": [0.7],
+"hits": [0.65],
 "name": "Diamond Punch",
 "self_fx": [{
 "label": "DEF+12%",
@@ -76,7 +76,7 @@ skills = {
 "pct": 0.25,
 "stat": "def"
 },
-"hits": [1.65],
+"hits": [1.2],
 "name": "Glacier Toss",
 "on_hit": [{
 "label": "Crit Rate-15%",

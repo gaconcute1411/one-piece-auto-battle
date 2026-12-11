@@ -1,0 +1,395 @@
+{
+  "archive": "D:\\Godot\\ulti_marco&sub_animation\\one_piece_idle_spritesheets.zip",
+  "characters": {
+    "rayleigh": 471.0,
+    "mihawk": 473.0,
+    "garp": 430.0,
+    "whitebeard": 473.0,
+    "akainu": 449.0,
+    "aokiji": 409.5,
+    "kizaru": 411.5,
+    "dragon": 446.0,
+    "big_mom": 337.0,
+    "buggy": 413.5,
+    "sengoku": 402.5,
+    "teach": 357.5,
+    "marco": 396.5,
+    "zoro": 399.5,
+    "ace": 380.5,
+    "chopper": 370.0,
+    "doflamingo": 402.5,
+    "enel": 415.5,
+    "jinbei": 365.5,
+    "jozu": 400.0,
+    "kaido": 405.0,
+    "kuma": 411.0,
+    "law": 423.5,
+    "magellan": 411.5,
+    "reiju": 443.0,
+    "sabo": 406.0,
+    "shirahoshi": 418.0,
+    "boa_hancock": 406.0,
+    "mansherry": 399.0,
+    "ivankov": 411.0,
+    "vivi": 410.0,
+    "oden": 388.0
+  },
+  "anchors": {
+    "rayleigh": {
+      "source_cell_anchor_px": [
+        204.25,
+        481.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 471.0
+    },
+    "mihawk": {
+      "source_cell_anchor_px": [
+        191.0,
+        481.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 473.0
+    },
+    "garp": {
+      "source_cell_anchor_px": [
+        185.25,
+        469.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 430.0
+    },
+    "whitebeard": {
+      "source_cell_anchor_px": [
+        189.5,
+        488.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 473.0
+    },
+    "akainu": {
+      "source_cell_anchor_px": [
+        189.5,
+        473.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 449.0
+    },
+    "aokiji": {
+      "source_cell_anchor_px": [
+        219.0,
+        419.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 409.5
+    },
+    "kizaru": {
+      "source_cell_anchor_px": [
+        216.0,
+        422.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 411.5
+    },
+    "dragon": {
+      "source_cell_anchor_px": [
+        186.75,
+        462.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 446.0
+    },
+    "big_mom": {
+      "source_cell_anchor_px": [
+        177.75,
+        420.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 337.0
+    },
+    "buggy": {
+      "source_cell_anchor_px": [
+        219.0,
+        424.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 413.5
+    },
+    "sengoku": {
+      "source_cell_anchor_px": [
+        212.0,
+        416.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 402.5
+    },
+    "teach": {
+      "source_cell_anchor_px": [
+        182.0,
+        438.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 357.5
+    },
+    "marco": {
+      "source_cell_anchor_px": [
+        213.5,
+        409.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 396.5
+    },
+    "zoro": {
+      "source_cell_anchor_px": [
+        222.0,
+        409.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 399.5
+    },
+    "ace": {
+      "source_cell_anchor_px": [
+        223.5,
+        394.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 380.5
+    },
+    "chopper": {
+      "source_cell_anchor_px": [
+        224.5,
+        388.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 370.0
+    },
+    "doflamingo": {
+      "source_cell_anchor_px": [
+        219.25,
+        418.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 402.5
+    },
+    "enel": {
+      "source_cell_anchor_px": [
+        188.0,
+        450.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 415.5
+    },
+    "jinbei": {
+      "source_cell_anchor_px": [
+        223.75,
+        409.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 365.5
+    },
+    "jozu": {
+      "source_cell_anchor_px": [
+        225.0,
+        413.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 400.0
+    },
+    "kaido": {
+      "source_cell_anchor_px": [
+        223.25,
+        418.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 405.0
+    },
+    "kuma": {
+      "source_cell_anchor_px": [
+        228.5,
+        420.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 411.0
+    },
+    "law": {
+      "source_cell_anchor_px": [
+        221.5,
+        428.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 423.5
+    },
+    "magellan": {
+      "source_cell_anchor_px": [
+        221.75,
+        426.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 411.5
+    },
+    "reiju": {
+      "source_cell_anchor_px": [
+        220.25,
+        443.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 443.0
+    },
+    "sabo": {
+      "source_cell_anchor_px": [
+        227.0,
+        418.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 406.0
+    },
+    "shirahoshi": {
+      "source_cell_anchor_px": [
+        219.25,
+        424.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 418.0
+    },
+    "boa_hancock": {
+      "source_cell_anchor_px": [
+        223.0,
+        418.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 406.0
+    },
+    "mansherry": {
+      "source_cell_anchor_px": [
+        216.0,
+        408.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 399.0
+    },
+    "ivankov": {
+      "source_cell_anchor_px": [
+        221.75,
+        414.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 411.0
+    },
+    "vivi": {
+      "source_cell_anchor_px": [
+        214.5,
+        422.0
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 410.0
+    },
+    "oden": {
+      "source_cell_anchor_px": [
+        219.75,
+        399.5
+      ],
+      "output_anchor_px": [
+        224,
+        520
+      ],
+      "median_body_height_px": 388.0
+    }
+  },
+  "missing_sheets": [
+    "shanks"
+  ],
+  "contact_sheet": "qa_idle_redesign\\idle_contact.jpg"
+}

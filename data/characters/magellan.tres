@@ -7,7 +7,7 @@ script = ExtResource("1_2dfux")
 id = "magellan"
 display_name = "Magellan"
 tier = "SP"
-role = "Độc / Diện rộng"
+role = "Pháp sư / Độc / Chống hồi phục"
 cp_role = "DPS"
 hp = 11200
 atk = 260
@@ -55,7 +55,7 @@ skills = {
 "name": "Chloro Ball",
 "on_hit_if": {
 "effects": [{
-"chance": 0.55,
+"chance": 0.4,
 "t": "stun",
 "turns": 1
 }, {
@@ -70,7 +70,7 @@ skills = {
 "target": "enemy_poisoned_or_low"
 },
 "ult": {
-"hits": [2.15],
+"hits": [1.7],
 "name": "Venom Demon: Hydra's Wrath",
 "on_hit": [{
 "cap_pct": 0.6,

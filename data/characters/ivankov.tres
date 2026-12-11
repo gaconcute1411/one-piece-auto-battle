@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_mwkro"]
+
+[resource]
+script = ExtResource("1_mwkro")
+id = "ivankov"
+display_name = "Ivankov"
+tier = "SP"
+role = "Hồi máu / Giải khống chế / Tăng sức mạnh"
+cp_role = "Healer"
+hp = 10300
+atk = 280
+mag = 1430
+def = 490
+spd = 105
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.1
+evasion = 0.05
+effect_res = 0.14
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"heal_lowest_ally": 0.45,
+"heal_lowest_ally_scale": "mag",
+"hits": [0.75],
+"name": "Hell Wink",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"heal": {
+"pct": 1.1,
+"scale": "mag"
+},
+"name": "Tension Hormone",
+"target": "ally_low_two",
+"team_fx": [{
+"pct": 0.15,
+"stat": "atk",
+"t": "mod",
+"turns": 2
+}]
+},
+"s2": {
+"cd": 3,
+"cleanse_lowest": 2,
+"hard_cc_cleanse_lowest": 1,
+"heal": {
+"pct": 2.2,
+"scale": "mag"
+},
+"name": "Emporio Recovery",
+"target": "ally_low"
+},
+"ult": {
+"heal": {
+"pct": 2.5,
+"scale": "mag"
+},
+"name": "Tension Hormone Max",
+"target": "ally_all",
+"team_fx": [{
+"pct": 0.2,
+"stat": "atk",
+"t": "mod",
+"turns": 2
+}, {
+"pct": 0.2,
+"stat": "crit_dmg",
+"t": "mod",
+"turns": 2
+}]
+}
+}
+profile = {
+"basic": {
+"description": "Chưa có mô tả.",
+"title": "Hell Wink"
+},
+"passive": {
+"description": "Chưa có mô tả.",
+"title": "Nội tại"
+},
+"s1": {
+"description": "Chưa có mô tả.",
+"title": "Tension Hormone"
+},
+"s2": {
+"description": "Chưa có mô tả.",
+"title": "Emporio Recovery"
+},
+"ult": {
+"description": "Chưa có mô tả.",
+"title": "Tension Hormone Max"
+}
+}

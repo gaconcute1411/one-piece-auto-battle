@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_h0v13"]
+
+[resource]
+script = ExtResource("1_h0v13")
+id = "buggy"
+display_name = "Buggy"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Đấu sĩ / Né tránh / Phản kích"
+cp_role = "DPS"
+hp = 11200
+atk = 1510
+mag = 300
+def = 520
+spd = 112
+crit = 0.17
+crit_dmg = 1.5
+accuracy = 0.11
+evasion = 0.12
+effect_res = 0.08
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.125
+skills = {
+"basic": {
+"hits": [0.8],
+"name": "Bara Bara Hands",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.15],
+"name": "Bara Bara Festival",
+"target": "enemy_low_two"
+},
+"s2": {
+"cd": 3,
+"hits": [1.6],
+"name": "Bara Bara Cannon",
+"splash": 0.7,
+"target": "enemy"
+},
+"ult": {
+"hits": [1.9],
+"name": "Muggy Ball: Great Chaos",
+"on_hit": [{
+"pct": -0.15,
+"stat": "accuracy",
+"t": "mod",
+"turns": 2
+}, {
+"pct": 0.1,
+"stat": "taken",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_column"
+}
+}
+profile = {
+"basic": {
+"description": "Chưa có mô tả.",
+"title": "Bara Bara Hands"
+},
+"passive": {
+"description": "Chưa có mô tả.",
+"title": "Nội tại"
+},
+"s1": {
+"description": "Chưa có mô tả.",
+"title": "Bara Bara Festival"
+},
+"s2": {
+"description": "Chưa có mô tả.",
+"title": "Bara Bara Cannon"
+},
+"ult": {
+"description": "Chưa có mô tả.",
+"title": "Muggy Ball: Great Chaos"
+}
+}

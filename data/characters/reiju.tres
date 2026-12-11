@@ -7,8 +7,8 @@ script = ExtResource("1_284ev")
 id = "reiju"
 display_name = "Reiju"
 tier = "SSR"
-role = "Độc / Giảm hồi máu"
-cp_role = "DPS"
+role = "Hỗ trợ / Kháng độc"
+cp_role = "Healer"
 hp = 8800
 atk = 200
 mag = 1220
@@ -25,10 +25,12 @@ pixel = true
 art_scale = 1.0
 skills = {
 "basic": {
-"hits": [0.8],
+"heal_lowest_ally": 0.4,
+"heal_lowest_ally_scale": "mag",
+"hits": [0.7],
 "name": "Pink Hornet",
 "on_hit": [{
-"chance": 0.5,
+"chance": 0.4,
 "stacks": 1,
 "t": "poison",
 "turns": 2
@@ -37,49 +39,61 @@ skills = {
 },
 "s1": {
 "cd": 2,
-"hits": [1.2],
-"name": "Venom Breath",
-"on_hit": [{
-"chance": 0.7,
-"stacks": 1,
-"t": "poison",
+"heal": {
+"cleanse": 1,
+"pct": 1.1,
+"scale": "mag"
+},
+"name": "Antidote Mist",
+"target": "ally_low_two",
+"target_fx": [{
+"t": "poison_immune",
 "turns": 2
-}, {
-"label": "DEF-12%",
-"pct": -0.12,
-"stat": "def",
-"t": "mod",
-"turns": 2
-}],
-"target": "enemy_front"
+}]
 },
 "s2": {
-"bonus_if": {
-"if": "poison",
-"pct": 0.2
-},
 "cd": 3,
-"cond": "need_poison",
-"detonate_poison": true,
-"hits": [2.1],
-"name": "Toxic Sting",
-"target": "enemy_poisoned"
+"name": "Poison Mirror",
+"shield": {
+"pct": 0.8,
+"scale": "mag",
+"to": "targets"
+},
+"target": "ally_high_atk_and_low_hp",
+"target_fx": [{
+"t": "poison_mirror",
+"turns": 2
+}]
 },
 "ult": {
-"hits": [2.1],
-"name": "Vinsmoke Venom Storm",
-"on_hit": [{
+"enemy_fx": [{
+"cap_pct": 0.75,
+"dmg_pct": 0.04,
+"scale": "mag",
 "stacks": 1,
 "t": "poison",
 "turns": 2
 }, {
-"label": "Giảm hồi phục",
-"pct": -0.2,
+"label": "Hồi phục nhận vào-15%",
+"pct": -0.15,
 "stat": "heal_in",
 "t": "mod",
 "turns": 2
 }],
-"target": "enemy_all"
+"heal": {
+"cleanse": 1,
+"pct": 1.9,
+"scale": "mag"
+},
+"hits": [1.7],
+"name": "Vinsmoke Antidote Storm",
+"target": "ally_all",
+"team_fx": [{
+"pct": 0.3,
+"scale": "mag",
+"t": "heal_over_time",
+"turns": 2
+}]
 }
 }
 profile = {

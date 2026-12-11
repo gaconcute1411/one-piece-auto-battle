@@ -5,7 +5,7 @@ dữ liệu của nhân vật; `GameData`, `battle.gd` và các màn hình đề
 
 | Nhóm | Trường | Ý nghĩa |
 |---|---|---|
-| Thông tin | `display_name`, `tier` (UR/SP/SSR), `role`, `cp_role` (Tank/DPS/Healer) | Hiển thị, gacha, công thức lực chiến |
+| Thông tin | `display_name`, `tier` (UR/SP/SSR), `tier_variant` (ví dụ "Tier 2", có thể để trống), `role`, `cp_role` (Tank/DPS/Healer) | Hiển thị, gacha, công thức lực chiến |
 | Chỉ số gốc | `hp`, `atk`, `mag`, `def`, `spd`, `crit`, `crit_dmg`, `accuracy`, `evasion`, `effect_res` | Chỉ số cấp 1, chưa tính trang bị/sao/cấp |
 | Trong trận | `battle_color`, `faces_right`, `pixel`, `art_scale` | Màu hiệu ứng, hướng nhìn, tỉ lệ kích thước hình |
 | Kỹ năng | `skills` = `basic`, `s1`, `s2`, `ult` | Hệ số sát thương, hồi chiêu, hiệu ứng mà trận đấu dùng |

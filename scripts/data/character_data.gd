@@ -12,6 +12,8 @@ extends Resource
 @export var display_name: String = ""
 ## UR / SP / SSR
 @export var tier: String = ""
+## Biến thể trong cùng bậc, ví dụ "Tier 2" (để trống nếu không có).
+@export var tier_variant: String = ""
 @export var role: String = ""
 ## Tank / DPS / Healer – dùng cho công thức lực chiến.
 @export var cp_role: String = ""

@@ -7,7 +7,7 @@ script = ExtResource("1_u0iwk")
 id = "kizaru"
 display_name = "Kizaru"
 tier = "SP"
-role = "Tốc độ / Ám sát"
+role = "Sát thủ / Đánh hàng sau"
 cp_role = "DPS"
 hp = 8800
 atk = 1240
@@ -38,7 +38,7 @@ skills = {
 },
 "s1": {
 "cd": 2,
-"hits": [1.95],
+"hits": [1.8],
 "name": "Yata no Kagami",
 "on_hit": [{
 "label": "Chính xác-20%",
@@ -47,7 +47,7 @@ skills = {
 "t": "mod",
 "turns": 1
 }],
-"target": "enemy_high_atk"
+"target": "enemy_high_atk_back"
 },
 "s2": {
 "cd": 3,
@@ -61,10 +61,17 @@ skills = {
 },
 "ult": {
 "bonus_lowest": 1.2,
-"hits": [2.3],
+"hits": [1.9],
 "ignore_def": 0.2,
 "name": "Yasakani no Magatama",
-"target": "enemy_all"
+"on_hit": [{
+"label": "Chính xác-15%",
+"pct": -0.15,
+"stat": "accuracy",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_high_atk"
 }
 }
 profile = {

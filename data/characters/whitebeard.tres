@@ -7,7 +7,7 @@ script = ExtResource("1_3hsei")
 id = "whitebeard"
 display_name = "Whitebeard"
 tier = "UR"
-role = "Chấn động / Đấu sĩ"
+role = "Đấu sĩ / Chấn động"
 cp_role = "DPS"
 hp = 13800
 atk = 1480
@@ -22,7 +22,7 @@ effect_res = 0.15
 battle_color = Color(0.45, 0.68, 0.88, 1)
 faces_right = true
 pixel = true
-art_scale = 1.4
+art_scale = 1.4000000000000001
 skills = {
 "basic": {
 "hits": [0.9],
@@ -33,14 +33,8 @@ skills = {
 },
 "s1": {
 "cd": 2,
-"hits": [1.45],
-"ignore_def": 0.2,
+"hits": [1.15],
 "name": "Gekishin",
-"on_hit": [{
-"chance": 0.25,
-"t": "stun",
-"turns": 1
-}],
 "target": "enemy_all"
 },
 "s2": {
@@ -58,9 +52,9 @@ skills = {
 "target": "enemy"
 },
 "ult": {
-"energy_drain": 20,
-"hits": [2.8],
-"missing_hp_bonus": 0.03,
+"energy_on_cast": 20,
+"hits": [2.6],
+"missing_hp_bonus": 0.018,
 "name": "Seaquake",
 "target": "enemy_all"
 }

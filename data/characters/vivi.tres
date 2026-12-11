@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_0tv0s"]
+
+[resource]
+script = ExtResource("1_0tv0s")
+id = "vivi"
+display_name = "Vivi"
+tier = "SP"
+role = "Hồi máu / Nạp nộ / Tăng tốc"
+cp_role = "Healer"
+hp = 10100
+atk = 420
+mag = 1320
+def = 480
+spd = 108
+crit = 0.07
+crit_dmg = 1.35
+accuracy = 0.1
+evasion = 0.08
+effect_res = 0.12
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.125
+skills = {
+"basic": {
+"heal_lowest_ally": 0.45,
+"heal_lowest_ally_scale": "mag",
+"hits": [0.7],
+"name": "Peacock Slashers",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"heal": {
+"pct": 1.0,
+"scale": "mag"
+},
+"name": "Carue Dash",
+"target": "ally_low_two",
+"target_fx": [{
+"pct": 0.15,
+"stat": "spd",
+"t": "mod",
+"turns": 2
+}]
+},
+"s2": {
+"cd": 3,
+"energy_to_all": 15,
+"name": "Rain Prayer",
+"target": "ally_all",
+"team_fx": [{
+"pct": 0.3,
+"scale": "mag",
+"t": "heal_over_time",
+"turns": 2
+}]
+},
+"ult": {
+"enemy_fx": [],
+"heal": {
+"cleanse": 1,
+"pct": 2.1,
+"scale": "mag"
+},
+"name": "Alabasta Peace Song",
+"target": "ally_all",
+"team_fx": [{
+"pct": 0.2,
+"stat": "spd",
+"t": "mod",
+"turns": 2
+}, {
+"pct": 0.15,
+"stat": "effect_res",
+"t": "mod",
+"turns": 2
+}]
+}
+}
+profile = {
+"basic": {
+"description": "Chưa có mô tả.",
+"title": "Peacock Slashers"
+},
+"passive": {
+"description": "Chưa có mô tả.",
+"title": "Nội tại"
+},
+"s1": {
+"description": "Chưa có mô tả.",
+"title": "Carue Dash"
+},
+"s2": {
+"description": "Chưa có mô tả.",
+"title": "Rain Prayer"
+},
+"ult": {
+"description": "Chưa có mô tả.",
+"title": "Alabasta Peace Song"
+}
+}

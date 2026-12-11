@@ -1,0 +1,76 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://animations/dragon/idle_loop/f01.png" id="1_lxog4"]
+[ext_resource type="Texture2D" path="res://animations/dragon/idle_loop/f02.png" id="2_wll1d"]
+[ext_resource type="Texture2D" path="res://animations/dragon/idle_loop/f03.png" id="3_37ben"]
+[ext_resource type="Texture2D" path="res://animations/dragon/idle_loop/f04.png" id="4_x7w0q"]
+[ext_resource type="Texture2D" path="res://animations/dragon/idle_loop/f05.png" id="5_t7coi"]
+[ext_resource type="Texture2D" path="res://animations/dragon/idle_loop/f06.png" id="6_yjqd1"]
+[ext_resource type="Texture2D" path="res://animations/dragon/idle_loop/f07.png" id="7_cj30c"]
+[ext_resource type="Texture2D" path="res://animations/dragon/idle_loop/f08.png" id="8_r0jcp"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_lxog4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_wll1d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_37ben")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_x7w0q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_t7coi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_yjqd1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_cj30c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_r0jcp")
+}],
+"loop": 1,
+"name": &"battle_loop",
+"speed": 6.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_lxog4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_wll1d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_37ben")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_x7w0q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_t7coi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_yjqd1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_cj30c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_r0jcp")
+}],
+"loop": 1,
+"name": &"idle_loop",
+"speed": 6.0
+}]

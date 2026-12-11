@@ -6,8 +6,9 @@
 script = ExtResource("1_ed2ju")
 id = "shirahoshi"
 display_name = "Shirahoshi"
-tier = "SP"
-role = "Hồi máu / Hải Vương"
+tier = "UR"
+tier_variant = "Tier 1"
+role = "Hồi máu / Thanh tẩy khống chế"
 cp_role = "Healer"
 hp = 11000
 atk = 200
@@ -22,12 +23,12 @@ effect_res = 0.16
 battle_color = Color(0.45, 0.68, 0.88, 1)
 faces_right = true
 pixel = true
-art_scale = 1.4
+art_scale = 1.4000000000000001
 skills = {
 "basic": {
 "cleanse_lowest": 1,
 "heal": {
-"pct": 0.45,
+"pct": 0.55,
 "scale": "mag"
 },
 "name": "Tidal Blessing",
@@ -36,14 +37,13 @@ skills = {
 "s1": {
 "cd": 2,
 "heal": {
-"pct": 0.9,
+"pct": 1.0,
 "scale": "mag"
 },
 "name": "Ocean's Embrace",
 "target": "ally_all",
 "team_fx": [{
-"label": "Hồi phục liên tục",
-"pct": 0.3,
+"pct": 0.35,
 "scale": "mag",
 "t": "heal_over_time",
 "turns": 2
@@ -52,8 +52,7 @@ skills = {
 "s2": {
 "cd": 3,
 "enemy_fx": [{
-"label": "ATK-10%",
-"pct": -0.1,
+"pct": -0.12,
 "stat": "atk",
 "t": "mod",
 "turns": 1
@@ -61,27 +60,27 @@ skills = {
 "name": "Sea King's Roar",
 "target": "enemy_all",
 "team_shield": {
-"pct": 0.75,
+"pct": 0.85,
 "scale": "mag"
 }
 },
 "ult": {
+"energy_to_all": 20,
+"hard_cc_cleanse": 99,
 "heal": {
-"cleanse": 1,
-"pct": 2.15,
+"cleanse": 99,
+"pct": 3.4,
 "scale": "mag"
 },
 "name": "Awakening of Poseidon",
 "target": "ally_all",
 "team_fx": [{
-"label": "DEF+15%",
-"pct": 0.15,
+"pct": 0.2,
 "stat": "def",
 "t": "mod",
 "turns": 2
 }, {
-"label": "Kháng hiệu ứng+15%",
-"pct": 0.15,
+"pct": 0.2,
 "stat": "effect_res",
 "t": "mod",
 "turns": 2

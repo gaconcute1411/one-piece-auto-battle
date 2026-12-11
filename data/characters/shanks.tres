@@ -7,7 +7,7 @@ script = ExtResource("1_g3oeo")
 id = "shanks"
 display_name = "Shanks"
 tier = "UR"
-role = "Sát thương / Chí mạng"
+role = "Sát thủ / Haki Bá Vương"
 cp_role = "DPS"
 hp = 11500
 atk = 1700
@@ -22,10 +22,10 @@ effect_res = 0.14
 battle_color = Color(0.8, 0.2, 0.2, 1)
 faces_right = true
 pixel = true
-art_scale = 1.0
+art_scale = 1.125
 skills = {
 "basic": {
-"hits": [0.9],
+"hits": [0.8],
 "name": "Gryphon Slash",
 "self_fx": [{
 "label": "Crit Rate+15%",
@@ -63,11 +63,10 @@ skills = {
 "target": "enemy_column"
 },
 "ult": {
-"energy_if_splash_kill": 30,
-"hits": [5.1],
-"ignore_def": 0.3,
+"hits": [3.2],
+"ignore_def": 0.25,
 "name": "Divine Departure",
-"splash": 1.4,
+"splash": 1.1,
 "splash_if_kill": true,
 "target": "enemy"
 }

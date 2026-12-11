@@ -1,0 +1,41 @@
+{
+  "archive": "D:\\Godot\\ulti_marco&sub_animation\\one_piece_idle_spritesheets.zip",
+  "characters": {
+    "rayleigh": 471.0,
+    "mihawk": 473.0,
+    "garp": 430.0,
+    "whitebeard": 473.0,
+    "akainu": 449.0,
+    "aokiji": 409.5,
+    "kizaru": 411.5,
+    "dragon": 446.0,
+    "big_mom": 337.0,
+    "buggy": 413.5,
+    "sengoku": 402.5,
+    "teach": 357.5,
+    "marco": 396.5,
+    "zoro": 399.5,
+    "ace": 380.5,
+    "chopper": 370.0,
+    "doflamingo": 402.5,
+    "enel": 415.5,
+    "jinbei": 365.5,
+    "jozu": 400.0,
+    "kaido": 405.0,
+    "kuma": 411.0,
+    "law": 423.5,
+    "magellan": 411.5,
+    "reiju": 443.0,
+    "sabo": 406.0,
+    "shirahoshi": 418.0,
+    "boa_hancock": 406.0,
+    "mansherry": 399.0,
+    "ivankov": 411.0,
+    "vivi": 410.0,
+    "oden": 388.0
+  },
+  "missing_sheets": [
+    "shanks"
+  ],
+  "contact_sheet": "qa_idle_anchor_check\\idle_contact.jpg"
+}

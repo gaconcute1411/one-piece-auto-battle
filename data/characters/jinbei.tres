@@ -7,7 +7,7 @@ script = ExtResource("1_b5hrn")
 id = "jinbei"
 display_name = "Jinbei"
 tier = "SSR"
-role = "Đỡ đòn / Phản công"
+role = "Đỡ đòn / Chia sẻ sát thương"
 cp_role = "Tank"
 hp = 12400
 atk = 950
@@ -67,14 +67,10 @@ skills = {
 "pct": 0.1,
 "stat": "max_hp"
 },
-"hits": [1.55],
+"hits": [1.2],
 "max_stun_targets": 2,
 "name": "Ocean Current Shoulder Throw",
-"on_hit": [{
-"chance": 0.5,
-"t": "stun",
-"turns": 1
-}],
+"on_hit": [],
 "self_heal": 0.15,
 "target": "enemy_all"
 }

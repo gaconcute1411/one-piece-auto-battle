@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=35 format=3]
+[gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://animations/marco/idle_loop/f01.png" id="1_tex"]
 [ext_resource type="Texture2D" path="res://animations/marco/idle_loop/f02.png" id="2_tex"]
@@ -36,70 +36,145 @@
 [ext_resource type="Texture2D" path="res://animations/marco/idle_loop/f08.png" id="41_tex"]
 
 [resource]
-animations = [
-{
-"frames": [
-{"duration": 1.0, "texture": ExtResource("1_tex")},
-{"duration": 1.0, "texture": ExtResource("2_tex")},
-{"duration": 1.0, "texture": ExtResource("3_tex")},
-{"duration": 1.0, "texture": ExtResource("4_tex")},
-{"duration": 1.0, "texture": ExtResource("5_tex")},
-{"duration": 1.0, "texture": ExtResource("6_tex")},
-{"duration": 1.0, "texture": ExtResource("7_tex")},
-{"duration": 1.0, "texture": ExtResource("41_tex")}
-
-],
-"loop": true,
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_tex")
+}],
+"loop": 1,
 "name": &"battle_loop",
-"speed": 6.00000
-},
-{
-"frames": [
-{"duration": 1.0, "texture": ExtResource("1_tex")},
-{"duration": 1.0, "texture": ExtResource("2_tex")},
-{"duration": 1.0, "texture": ExtResource("3_tex")},
-{"duration": 1.0, "texture": ExtResource("4_tex")},
-{"duration": 1.0, "texture": ExtResource("5_tex")},
-{"duration": 1.0, "texture": ExtResource("6_tex")},
-{"duration": 1.0, "texture": ExtResource("7_tex")},
-{"duration": 1.0, "texture": ExtResource("41_tex")}
-
-],
-"loop": true,
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_tex")
+}],
+"loop": 1,
 "name": &"idle_loop",
-"speed": 6.00000
-},
-{
-"frames": [
-{"duration": 1.00, "texture": ExtResource("15_tex")},
-{"duration": 1.00, "texture": ExtResource("16_tex")},
-{"duration": 1.00, "texture": ExtResource("17_tex")},
-{"duration": 1.00, "texture": ExtResource("18_tex")},
-{"duration": 1.20, "texture": ExtResource("19_tex")},
-{"duration": 1.00, "texture": ExtResource("20_tex")},
-{"duration": 1.00, "texture": ExtResource("21_tex")},
-{"duration": 1.00, "texture": ExtResource("22_tex")},
-{"duration": 1.00, "texture": ExtResource("23_tex")},
-{"duration": 1.00, "texture": ExtResource("24_tex")},
-{"duration": 1.00, "texture": ExtResource("25_tex")},
-{"duration": 1.00, "texture": ExtResource("26_tex")},
-{"duration": 1.00, "texture": ExtResource("27_tex")},
-{"duration": 1.00, "texture": ExtResource("28_tex")},
-{"duration": 1.25, "texture": ExtResource("29_tex")},
-{"duration": 1.00, "texture": ExtResource("30_tex")},
-{"duration": 1.00, "texture": ExtResource("31_tex")},
-{"duration": 4.50, "texture": ExtResource("32_tex")},
-{"duration": 1.00, "texture": ExtResource("33_tex")},
-{"duration": 1.15, "texture": ExtResource("34_tex")},
-{"duration": 1.00, "texture": ExtResource("35_tex")},
-{"duration": 1.00, "texture": ExtResource("36_tex")},
-{"duration": 1.00, "texture": ExtResource("37_tex")},
-{"duration": 1.00, "texture": ExtResource("38_tex")},
-{"duration": 1.35, "texture": ExtResource("39_tex")},
-{"duration": 1.25, "texture": ExtResource("40_tex")}
-],
-"loop": false,
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_tex")
+}, {
+"duration": 1.2,
+"texture": ExtResource("19_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_tex")
+}, {
+"duration": 1.25,
+"texture": ExtResource("29_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_tex")
+}, {
+"duration": 4.5,
+"texture": ExtResource("32_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_tex")
+}, {
+"duration": 1.15,
+"texture": ExtResource("34_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_tex")
+}, {
+"duration": 1.35,
+"texture": ExtResource("39_tex")
+}, {
+"duration": 1.25,
+"texture": ExtResource("40_tex")
+}],
+"loop": 0,
 "name": &"ult",
-"speed": 5.29310
-}
-]
+"speed": 5.2931
+}]

@@ -7,7 +7,7 @@ script = ExtResource("1_gekwc")
 id = "law"
 display_name = "Law"
 tier = "SP"
-role = "Hồi máu / Lá chắn"
+role = "Hỗ trợ / Giải khống chế / Tạo khiên"
 cp_role = "Healer"
 hp = 10200
 atk = 240
@@ -33,6 +33,7 @@ skills = {
 },
 "s1": {
 "cd": 2,
+"hard_cc_cleanse_highest_atk": 1,
 "heal": {
 "cleanse": 1,
 "pct": 0.3,

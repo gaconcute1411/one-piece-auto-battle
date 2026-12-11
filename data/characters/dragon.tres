@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_1ve2g"]
+
+[resource]
+script = ExtResource("1_1ve2g")
+id = "dragon"
+display_name = "Dragon"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Hỗ trợ / Nạp nộ và tăng tốc"
+cp_role = "Healer"
+hp = 12800
+atk = 300
+mag = 1500
+def = 620
+spd = 110
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.12
+evasion = 0.05
+effect_res = 0.18
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"energy_to_highest_atk": 10,
+"hits": [0.8],
+"name": "Wind Blade",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"energy_to_top_two": 10,
+"name": "Gale Command",
+"target": "ally_all",
+"team_fx": [{
+"pct": 0.18,
+"stat": "spd",
+"t": "mod",
+"turns": 2
+}]
+},
+"s2": {
+"cd": 3,
+"hits": [1.2],
+"name": "Storm Wall",
+"on_hit": [{
+"label": "SPD-12%",
+"pct": -0.12,
+"stat": "spd",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_row"
+},
+"ult": {
+"energy_to_all": 10,
+"hits": [1.75],
+"name": "Storm of the Revolution",
+"on_hit": [{
+"label": "SPD-15%",
+"pct": -0.15,
+"stat": "spd",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_all",
+"team_fx": [{
+"pct": 0.15,
+"stat": "atk",
+"t": "mod",
+"turns": 2
+}, {
+"pct": 0.15,
+"stat": "spd",
+"t": "mod",
+"turns": 2
+}]
+}
+}
+profile = {
+"basic": {
+"description": "Chưa có mô tả.",
+"title": "Wind Blade"
+},
+"passive": {
+"description": "Chưa có mô tả.",
+"title": "Nội tại"
+},
+"s1": {
+"description": "Chưa có mô tả.",
+"title": "Gale Command"
+},
+"s2": {
+"description": "Chưa có mô tả.",
+"title": "Storm Wall"
+},
+"ult": {
+"description": "Chưa có mô tả.",
+"title": "Storm of the Revolution"
+}
+}

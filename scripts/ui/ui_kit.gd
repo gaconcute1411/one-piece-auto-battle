@@ -137,7 +137,12 @@ static func character_view(id: String, body_height: float, view_size: Vector2, s
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# The refreshed idle auras extend beyond their body-sized preview box.
 	# Let those sprites render outside the box so Godot does not cut them into rectangles.
-	var has_wide_idle_aura: bool = id in ["marco", "kaido", "aokiji", "ace", "akainu", "chopper", "enel", "doflamingo", "garp", "jinbei", "jozu"]
+	var has_wide_idle_aura: bool = id in [
+		"marco", "kaido", "aokiji", "ace", "akainu", "chopper", "enel", "doflamingo", "garp", "jinbei", "jozu",
+		"sengoku", "whitebeard", "teach", "shirahoshi", "magellan", "law", "shanks", "sabo", "kizaru", "kuma",
+		"rayleigh", "reiju", "zoro", "mansherry", "mihawk", "oden", "dragon", "big_mom", "buggy", "boa_hancock",
+		"ivankov", "vivi",
+	]
 	holder.clip_contents = not has_wide_idle_aura
 	var anchor := Node2D.new()
 	anchor.position = Vector2(view_size.x * 0.5, view_size.y - 4.0)

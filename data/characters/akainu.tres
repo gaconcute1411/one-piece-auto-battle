@@ -7,7 +7,7 @@ script = ExtResource("1_sp7vv")
 id = "akainu"
 display_name = "Akainu"
 tier = "UR"
-role = "Dung nham / Sát thương diện rộng"
+role = "Pháp sư / Thiêu đốt / Kết liễu"
 cp_role = "DPS"
 hp = 11200
 atk = 300
@@ -28,7 +28,6 @@ skills = {
 "hits": [0.9],
 "name": "Magma Fist",
 "on_hit": [{
-"chance": 0.6,
 "t": "magma_scorch",
 "turns": 2
 }],
@@ -37,6 +36,7 @@ skills = {
 "s1": {
 "cd": 2,
 "hits": [1.45],
+"ignore_def": 0.12,
 "name": "Inugami Guren",
 "on_hit": [{
 "t": "magma_scorch",
@@ -58,8 +58,8 @@ skills = {
 "effects": ["magma_scorch", "burn"]
 },
 "cd": 3,
-"hits": [2.65],
-"ignore_def": 0.25,
+"hits": [2.0],
+"ignore_def": 0.12,
 "name": "Meigo",
 "on_hit": [{
 "t": "magma_scorch",
@@ -69,7 +69,8 @@ skills = {
 },
 "ult": {
 "break_shield": true,
-"hits": [3.0],
+"hits": [1.7],
+"ignore_def": 0.12,
 "name": "Ryusei Kazan",
 "on_hit": [{
 "t": "magma_scorch",

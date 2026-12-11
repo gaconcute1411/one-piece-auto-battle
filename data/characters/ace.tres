@@ -7,7 +7,7 @@ script = ExtResource("1_8tbkr")
 id = "ace"
 display_name = "Ace"
 tier = "SP"
-role = "Phép lửa / Phản đòn"
+role = "Pháp sư / Thiêu đốt"
 cp_role = "DPS"
 hp = 9800
 atk = 260
@@ -36,6 +36,7 @@ skills = {
 "s1": {
 "cd": 2,
 "color": Color(1, 0.5, 0.1, 0.6),
+"detonate_burn": true,
 "hits": [1.8],
 "name": "Hotarubi: Hidaruma",
 "on_hit": [{

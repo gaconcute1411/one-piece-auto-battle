@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_3b68p")
 id = "teach"
-display_name = "Teach"
+display_name = "Blackbeard"
 tier = "SP"
-role = "Hắc ám / Phá buff"
+role = "Pháp sư / Phá khiên"
 cp_role = "DPS"
 hp = 10200
 atk = 260
@@ -51,8 +51,9 @@ skills = {
 },
 "s2": {
 "bonus_if_shielded": 0.2,
+"break_shield_all": true,
 "cd": 3,
-"hits": [1.3],
+"hits": [1.15],
 "name": "Black Hole",
 "on_hit": [{
 "label": "Khiên-20%",
@@ -62,17 +63,18 @@ skills = {
 "turns": 2
 }],
 "target": "enemy_all",
-"weaken_shield_pct": 0.2
+"weaken_shield_pct": 0.18
 },
 "ult": {
+"break_shield_all": true,
 "dispel": 1,
-"hits": [2.5],
+"hits": [2.2],
 "name": "Gura Gura no Mi: Shima Yurashi",
 "on_hit": [{
 "count": 2,
 "ignore_ult": true,
 "label": "Hắc Ám Hấp Thụ",
-"reflect": 0.3,
+"reflect": 0.25,
 "t": "absorb_hits",
 "turns": 2
 }],

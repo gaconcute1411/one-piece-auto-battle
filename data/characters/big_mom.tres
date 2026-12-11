@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_resnd"]
+
+[resource]
+script = ExtResource("1_resnd")
+id = "big_mom"
+display_name = "Big Mom"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Đỡ đòn / Hút sinh lực"
+cp_role = "Tank"
+hp = 17200
+atk = 420
+mag = 1450
+def = 850
+spd = 88
+crit = 0.08
+crit_dmg = 1.4
+accuracy = 0.1
+evasion = 0.01
+effect_res = 0.18
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.4375
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Napoleon Slash",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.25],
+"lifesteal": 0.45,
+"name": "Soul Pocus",
+"on_hit": [{
+"chance": 0.4,
+"label": "ATK-15%",
+"pct": -0.15,
+"stat": "atk",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_low"
+},
+"s2": {
+"cd": 3,
+"hits": [1.5],
+"name": "Zeus: Thunder Bolt",
+"on_hit": [{
+"chance": 0.4,
+"label": "SPD-15%",
+"pct": -0.15,
+"stat": "spd",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_row"
+},
+"ult": {
+"hits": [1.7],
+"name": "Prometheus: Heavenly Fire",
+"on_hit": [{
+"cap_pct": 0.6,
+"dmg_pct": 0.04,
+"scale": "mag",
+"t": "burn",
+"turns": 2
+}],
+"shield": {
+"pct": 0.2,
+"scale": "max_hp",
+"to": "self"
+},
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Chưa có mô tả.",
+"title": "Napoleon Slash"
+},
+"passive": {
+"description": "Chưa có mô tả.",
+"title": "Nội tại"
+},
+"s1": {
+"description": "Chưa có mô tả.",
+"title": "Soul Pocus"
+},
+"s2": {
+"description": "Chưa có mô tả.",
+"title": "Zeus: Thunder Bolt"
+},
+"ult": {
+"description": "Chưa có mô tả.",
+"title": "Prometheus: Heavenly Fire"
+}
+}

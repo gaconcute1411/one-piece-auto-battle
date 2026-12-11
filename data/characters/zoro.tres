@@ -7,7 +7,7 @@ script = ExtResource("1_pe8im")
 id = "zoro"
 display_name = "Zoro"
 tier = "SP"
-role = "Sát thương đơn mục tiêu"
+role = "Sát thủ / Kết liễu"
 cp_role = "DPS"
 hp = 10400
 atk = 1480
@@ -22,7 +22,7 @@ effect_res = 0.1
 battle_color = Color(0.3, 0.7, 0.3, 1)
 faces_right = true
 pixel = true
-art_scale = 1.0
+art_scale = 1.1875
 skills = {
 "basic": {
 "hits": [0.9],
@@ -69,9 +69,9 @@ skills = {
 },
 "ult": {
 "color": Color(0.7, 1, 0.4, 0.7),
-"extra_turn_on_kill": true,
+"energy_on_kill": 50,
 "force_crit_last": true,
-"hits": [1.1, 1.1, 1.1, 1.1, 1.1, 1.1],
+"hits": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
 "last_crit_dmg_bonus": 2.5,
 "name": "Three Thousand Worlds",
 "target": "enemy_low"

@@ -21,7 +21,7 @@ func _ready() -> void:
 
 
 func _test_all_characters_have_descriptions_and_runtime_kits(battle: Node) -> void:
-	_check(GameData.CHARACTERS.size() == 24, "Expected 24 characters, got %d" % GameData.CHARACTERS.size())
+	_check(GameData.CHARACTERS.size() == 33, "Expected 33 characters, got %d" % GameData.CHARACTERS.size())
 	battle.initialize_character_roster()
 	for id in GameData.CHARACTERS:
 		var data: CharacterData = GameData.character(String(id))
@@ -64,9 +64,11 @@ func _test_non_stacking_buffs(battle: Node) -> void:
 
 func _test_zoro_and_marco_rules(_battle: Node) -> void:
 	var zoro: Dictionary = GameData.battle_definition("zoro")
-	_check(bool(zoro["skills"]["ult"].get("extra_turn_on_kill", false)), "Zoro ultimate must grant its one repeat on a kill")
+	# Bản v3.1: Ultimate của Zoro không còn thêm lượt khi hạ gục, thay bằng +50 năng lượng.
+	_check(not zoro["skills"]["ult"].has("extra_turn_on_kill"), "Zoro ultimate must no longer grant a repeat on a kill")
+	_check(int(zoro["skills"]["ult"].get("energy_on_kill", 0)) == 50, "Zoro ultimate must grant 50 energy on a kill")
 	var marco: Dictionary = GameData.battle_definition("marco")
-	_check(float(marco["skills"]["ult"]["revive_ally"].get("pct", 0.0)) == 0.35, "Marco ultimate must revive at 35% max HP")
+	_check(is_equal_approx(float(marco["skills"]["ult"]["revive_ally"].get("pct", 0.0)), 0.4), "Marco ultimate must revive at 40% max HP")
 	_check(bool(marco["skills"]["ult"]["revive_ally"].get("once", false)), "Marco revive must be limited to once per battle")
 
 

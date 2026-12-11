@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_5i8es"]
+
+[resource]
+script = ExtResource("1_5i8es")
+id = "mihawk"
+display_name = "Mihawk"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Đấu sĩ / Xuyên giáp / Phá khiên"
+cp_role = "DPS"
+hp = 12000
+atk = 1820
+mag = 320
+def = 590
+spd = 104
+crit = 0.2
+crit_dmg = 1.6
+accuracy = 0.14
+evasion = 0.05
+effect_res = 0.12
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [1.0],
+"name": "Kokuto Yoru",
+"on_hit": [{
+"chance": 0.2,
+"label": "DEF-10%",
+"pct": -0.1,
+"stat": "def",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s1": {
+"bonus_target_max_hp_pct": 0.04,
+"cd": 2,
+"hits": [1.25],
+"ignore_def": 0.25,
+"name": "Yoru Slash",
+"splash": 0.7,
+"target": "enemy"
+},
+"s2": {
+"bonus_target_max_hp_pct": 0.04,
+"cd": 3,
+"crit_chance_bonus": 0.2,
+"hits": [1.55],
+"ignore_def": 0.35,
+"name": "Duelist's Focus",
+"target": "enemy"
+},
+"ult": {
+"bonus_target_max_hp_pct": 0.04,
+"break_shield": true,
+"energy_on_kill": 50,
+"force_crit": true,
+"hits": [3.2],
+"ignore_def": 0.4,
+"name": "Hawk Eye's Judgement",
+"target": "enemy_high_hp"
+}
+}
+profile = {
+"basic": {
+"description": "Chưa có mô tả.",
+"title": "Kokuto Yoru"
+},
+"passive": {
+"description": "Chưa có mô tả.",
+"title": "Nội tại"
+},
+"s1": {
+"description": "Chưa có mô tả.",
+"title": "Yoru Slash"
+},
+"s2": {
+"description": "Chưa có mô tả.",
+"title": "Duelist's Focus"
+},
+"ult": {
+"description": "Chưa có mô tả.",
+"title": "Hawk Eye's Judgement"
+}
+}

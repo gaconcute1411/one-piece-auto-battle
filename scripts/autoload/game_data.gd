@@ -316,6 +316,7 @@ const CHARACTER_IDS := [
 	"kaido", "shanks", "zoro", "ace", "sabo", "chopper", "jinbei", "reiju",
 	"marco", "aokiji", "enel", "akainu", "doflamingo", "garp", "jozu", "rayleigh",
 	"kizaru", "law", "sengoku", "whitebeard", "shirahoshi", "magellan", "kuma", "teach",
+	"mansherry", "mihawk", "oden", "dragon", "big_mom", "buggy", "boa_hancock", "ivankov", "vivi",
 ]
 const CHARACTER_DATA_DIR := "res://data/characters"
 
@@ -325,7 +326,7 @@ var character_data: Dictionary = {}
 # Các bảng dưới đây được dựng lại từ file .tres khi game khởi động, giữ nguyên
 # tên và cấu trúc cũ để các màn hình khác không phải thay đổi. Chỉ đọc, đừng sửa
 # trực tiếp: muốn đổi chỉ số hãy sửa file .tres của nhân vật.
-## id -> {name, tier, role, cp_role}
+## id -> {name, tier, role, cp_role} (+ tier_variant nếu có)
 var CHARACTERS: Dictionary = {}
 ## id -> {hp, atk, mag, def}
 var BASE_STATS: Dictionary = {}
@@ -352,6 +353,8 @@ func _load_characters() -> void:
 			push_error("Dữ liệu nhân vật lỗi: %s" % problem)
 		character_data[id] = data
 		CHARACTERS[id] = {"name": data.display_name, "tier": data.tier, "role": data.role, "cp_role": data.cp_role}
+		if not data.tier_variant.is_empty():
+			CHARACTERS[id]["tier_variant"] = data.tier_variant
 		BASE_STATS[id] = {"hp": data.hp, "atk": data.atk, "mag": data.mag, "def": data.def}
 		SECONDARY_STATS[id] = {
 			"spd": data.spd, "crit": data.crit, "crit_dmg": data.crit_dmg,

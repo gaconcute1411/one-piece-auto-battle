@@ -7,7 +7,7 @@ script = ExtResource("1_sxcdd")
 id = "sengoku"
 display_name = "Sengoku"
 tier = "UR"
-role = "Đỡ đòn / Hỗ trợ đội"
+role = "Đỡ đòn / Tăng phòng thủ đội"
 cp_role = "Tank"
 hp = 15000
 atk = 1250
@@ -42,6 +42,7 @@ skills = {
 },
 "s1": {
 "cd": 2,
+"hits": [1.2],
 "name": "Golden Guard",
 "self_fx": [{
 "label": "DEF+15%",
@@ -64,7 +65,7 @@ skills = {
 },
 "cd": 3,
 "dispel": 1,
-"hits": [1.4],
+"hits": [1.35],
 "name": "Buddha's Judgment",
 "on_hit": [{
 "chance": 0.5,
@@ -78,7 +79,9 @@ skills = {
 "pct": 0.1,
 "stat": "max_hp"
 },
-"hits": [2.1],
+"bonus_target_max_hp_pct": 0.3,
+"hits": [1.65],
+"max_hp_bonus_cap_atk": 0.7,
 "name": "Infinite Shockwave",
 "on_hit": [{
 "chance": 0.4,

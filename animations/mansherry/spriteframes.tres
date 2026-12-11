@@ -1,0 +1,76 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://animations/mansherry/idle_loop/f01.png" id="1_bmgdi"]
+[ext_resource type="Texture2D" path="res://animations/mansherry/idle_loop/f02.png" id="2_3ao6u"]
+[ext_resource type="Texture2D" path="res://animations/mansherry/idle_loop/f03.png" id="3_gxhow"]
+[ext_resource type="Texture2D" path="res://animations/mansherry/idle_loop/f04.png" id="4_c12p7"]
+[ext_resource type="Texture2D" path="res://animations/mansherry/idle_loop/f05.png" id="5_thhfn"]
+[ext_resource type="Texture2D" path="res://animations/mansherry/idle_loop/f06.png" id="6_087qv"]
+[ext_resource type="Texture2D" path="res://animations/mansherry/idle_loop/f07.png" id="7_c5h1y"]
+[ext_resource type="Texture2D" path="res://animations/mansherry/idle_loop/f08.png" id="8_8pvya"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_bmgdi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_3ao6u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_gxhow")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_c12p7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_thhfn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_087qv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_c5h1y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_8pvya")
+}],
+"loop": 1,
+"name": &"battle_loop",
+"speed": 6.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_bmgdi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_3ao6u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_gxhow")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_c12p7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_thhfn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_087qv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_c5h1y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_8pvya")
+}],
+"loop": 1,
+"name": &"idle_loop",
+"speed": 6.0
+}]

@@ -7,7 +7,7 @@ script = ExtResource("1_vj4oo")
 id = "sabo"
 display_name = "Sabo"
 tier = "SP"
-role = "Phép lửa diện rộng"
+role = "Pháp sư / Phá giáp"
 cp_role = "DPS"
 hp = 10000
 atk = 260
@@ -36,7 +36,7 @@ skills = {
 },
 "s1": {
 "cd": 2,
-"hits": [1.1],
+"hits": [1.15],
 "name": "Hiken",
 "on_hit": [{
 "chance": 0.7,
@@ -51,19 +51,19 @@ skills = {
 "pct": 0.2
 },
 "cd": 3,
-"hits": [1.2],
+"hits": [0.85],
 "name": "Dragon's Breath",
 "target": "enemy_all"
 },
 "ult": {
-"hits": [2.4],
+"hits": [1.7],
 "name": "Flaming Dragon King",
 "on_hit": [{
 "t": "burn",
 "turns": 2
 }, {
 "label": "DEF-15%",
-"pct": -0.15,
+"pct": -0.2,
 "stat": "def",
 "t": "mod",
 "turns": 2

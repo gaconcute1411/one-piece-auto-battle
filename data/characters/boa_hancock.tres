@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_l04mo"]
+
+[resource]
+script = ExtResource("1_l04mo")
+id = "boa_hancock"
+display_name = "Boa Hancock"
+tier = "SP"
+role = "Pháp sư / Hóa đá"
+cp_role = "DPS"
+hp = 9800
+atk = 220
+mag = 1470
+def = 450
+spd = 108
+crit = 0.12
+crit_dmg = 1.45
+accuracy = 0.13
+evasion = 0.06
+effect_res = 0.1
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.85],
+"name": "Mero Mero Mellow",
+"on_hit": [{
+"chance": 0.15,
+"t": "petrify",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.1],
+"name": "Slave Arrow",
+"on_hit": [{
+"chance": 0.35,
+"t": "petrify",
+"turns": 1
+}],
+"target": "enemy_front"
+},
+"s2": {
+"bonus_if": {
+"if": "stun",
+"pct": 0.25
+},
+"cd": 3,
+"hits": [2.0],
+"name": "Perfume Femur",
+"on_hit": [{
+"pct": -0.15,
+"stat": "def",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_high_atk"
+},
+"ult": {
+"hits": [1.5],
+"name": "Empress' Gaze",
+"on_hit": [{
+"chance": 0.4,
+"t": "petrify",
+"turns": 1
+}],
+"special_target_lowest_hard_cc": {
+"guaranteed": true,
+"t": "petrify",
+"turns": 1
+},
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Chưa có mô tả.",
+"title": "Mero Mero Mellow"
+},
+"passive": {
+"description": "Chưa có mô tả.",
+"title": "Nội tại"
+},
+"s1": {
+"description": "Chưa có mô tả.",
+"title": "Slave Arrow"
+},
+"s2": {
+"description": "Chưa có mô tả.",
+"title": "Perfume Femur"
+},
+"ult": {
+"description": "Chưa có mô tả.",
+"title": "Empress' Gaze"
+}
+}

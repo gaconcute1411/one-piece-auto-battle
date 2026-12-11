@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_boaoo")
 id = "chopper"
-display_name = "Chopper"
-tier = "SSR"
-role = "Hồi máu / Hỗ trợ"
+display_name = "Chopper · Monster Point"
+tier = "SP"
+role = "Hồi máu / Lá chắn"
 cp_role = "Healer"
 hp = 8800
 atk = 180
@@ -24,7 +24,7 @@ pixel = true
 art_scale = 0.6
 skills = {
 "basic": {
-"heal_lowest_ally": 0.4,
+"heal_lowest_ally": 0.5,
 "heal_lowest_ally_scale": "mag",
 "hits": [0.7],
 "name": "Hoof Roseo",
@@ -35,7 +35,8 @@ skills = {
 "cond": "need_hurt",
 "energy_to_highest_atk": 30,
 "heal": {
-"pct": 1.2,
+"cleanse": 1,
+"pct": 1.3,
 "scale": "mag"
 },
 "name": "Injection Shot",
@@ -45,29 +46,33 @@ skills = {
 "cd": 3,
 "name": "Guard Point",
 "shield": {
-"pct": 0.7,
+"pct": 0.8,
 "scale": "mag",
 "to": "allies"
 },
 "target": "ally_all",
 "team_fx": [{
-"label": "DEF+10%",
 "pct": 0.1,
 "stat": "def",
 "t": "mod",
-"turns": 1
+"turns": 2
 }]
 },
 "ult": {
 "heal": {
 "cleanse": 1,
-"pct": 2.3,
+"pct": 2.6,
 "scale": "mag"
 },
-"name": "Cherry Blossom Miracle",
+"name": "Monster Point",
+"self_fx": [{
+"pct": 0.25,
+"stat": "mag",
+"t": "mod",
+"turns": 2
+}],
 "target": "ally_all",
 "team_fx": [{
-"label": "Hồi phục liên tục",
 "pct": 0.35,
 "scale": "mag",
 "t": "heal_over_time",

@@ -1,0 +1,76 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://animations/boa_hancock/idle_loop/f01.png" id="1_ton8e"]
+[ext_resource type="Texture2D" path="res://animations/boa_hancock/idle_loop/f02.png" id="2_2jyga"]
+[ext_resource type="Texture2D" path="res://animations/boa_hancock/idle_loop/f03.png" id="3_dhm5y"]
+[ext_resource type="Texture2D" path="res://animations/boa_hancock/idle_loop/f04.png" id="4_2hqr6"]
+[ext_resource type="Texture2D" path="res://animations/boa_hancock/idle_loop/f05.png" id="5_6bl8i"]
+[ext_resource type="Texture2D" path="res://animations/boa_hancock/idle_loop/f06.png" id="6_vwir3"]
+[ext_resource type="Texture2D" path="res://animations/boa_hancock/idle_loop/f07.png" id="7_c681t"]
+[ext_resource type="Texture2D" path="res://animations/boa_hancock/idle_loop/f08.png" id="8_mt42u"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ton8e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_2jyga")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_dhm5y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_2hqr6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_6bl8i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_vwir3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_c681t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_mt42u")
+}],
+"loop": 1,
+"name": &"battle_loop",
+"speed": 6.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ton8e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_2jyga")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_dhm5y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_2hqr6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_6bl8i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_vwir3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_c681t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_mt42u")
+}],
+"loop": 1,
+"name": &"idle_loop",
+"speed": 6.0
+}]

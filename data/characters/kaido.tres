@@ -7,7 +7,7 @@ script = ExtResource("1_p037g")
 id = "kaido"
 display_name = "Kaido"
 tier = "UR"
-role = "Đỡ đòn / Diện rộng"
+role = "Đỡ đòn / Chống chịu tăng dần"
 cp_role = "Tank"
 hp = 15500
 atk = 1350
@@ -22,7 +22,7 @@ effect_res = 0.18
 battle_color = Color(0.5, 0.3, 0.7, 1)
 faces_right = true
 pixel = true
-art_scale = 1.4
+art_scale = 1.4000000000000001
 skills = {
 "basic": {
 "bonus_stat": {
@@ -53,6 +53,7 @@ skills = {
 },
 "s2": {
 "cd": 3,
+"max_hp_increase_pct_once": 0.15,
 "name": "Dragon Scales",
 "shield": {
 "pct": 0.1,
@@ -62,16 +63,14 @@ skills = {
 "target": "self"
 },
 "ult": {
-"bonus_stat": {
-"pct": 0.1,
-"stat": "max_hp"
-},
-"hits": [2.0],
+"bonus_target_max_hp_pct": 0.04,
+"hits": [0.6],
+"max_hp_bonus_cap_atk": 0.5,
 "name": "Flame Dragon Torch",
-"shield": {
-"pct": 0.15,
-"to": "self"
-},
+"on_hit": [{
+"t": "burn",
+"turns": 2
+}],
 "target": "enemy_all"
 }
 }

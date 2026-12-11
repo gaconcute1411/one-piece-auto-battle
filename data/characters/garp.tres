@@ -7,7 +7,7 @@ script = ExtResource("1_4fan2")
 id = "garp"
 display_name = "Garp"
 tier = "UR"
-role = "Phá giáp / Đơn mục tiêu"
+role = "Đấu sĩ / Choáng / Phá giáp"
 cp_role = "DPS"
 hp = 13200
 atk = 1560
@@ -45,15 +45,15 @@ skills = {
 },
 "s2": {
 "cd": 3,
-"hits": [2.85],
+"hits": [2.25],
 "name": "Blue Hole",
 "on_hit": [{
-"chance": 0.65,
+"chance": 0.4,
 "t": "stun",
 "turns": 1
 }, {
 "label": "Nhận thêm sát thương",
-"pct": 0.15,
+"pct": 0.12,
 "stat": "taken",
 "t": "mod",
 "turns": 2
@@ -61,11 +61,10 @@ skills = {
 "target": "enemy"
 },
 "ult": {
-"force_crit": true,
-"hits": [4.2],
-"ignore_def": 0.3,
+"hits": [3.8],
+"ignore_def": 0.25,
 "name": "Galaxy Impact",
-"splash": 1.5,
+"splash": 1.3,
 "target": "enemy"
 }
 }

@@ -7,7 +7,8 @@ script = ExtResource("1_ct1yy")
 id = "marco"
 display_name = "Marco"
 tier = "UR"
-role = "Hồi máu / Hộ vệ"
+tier_variant = "Tier 2"
+role = "Hồi máu / Hộ vệ / Hồi sinh"
 cp_role = "Healer"
 hp = 13500
 atk = 260
@@ -25,28 +26,27 @@ pixel = true
 art_scale = 1.0
 skills = {
 "basic": {
-"heal_lowest_ally": 0.7,
+"heal_lowest_ally": 0.9,
 "heal_lowest_ally_scale": "mag",
-"hits": [0.7],
+"hits": [0.6],
 "name": "Phoenix Brand",
 "target": "enemy"
 },
 "s1": {
 "cd": 2,
 "heal": {
-"pct": 1.2,
+"cleanse_lowest": 1,
+"pct": 1.3,
 "scale": "mag"
 },
 "name": "Blue Bird",
 "target": "ally_all",
 "team_fx": [{
-"label": "DEF+15%",
 "pct": 0.15,
 "stat": "def",
 "t": "mod",
 "turns": 2
 }, {
-"label": "Kháng hiệu ứng+10%",
 "pct": 0.1,
 "stat": "effect_res",
 "t": "mod",
@@ -56,30 +56,31 @@ skills = {
 "s2": {
 "cd": 3,
 "heal": {
-"pct": 0.8,
+"pct": 1.0,
 "scale": "mag"
 },
 "name": "Blue Flame Regeneration",
 "shield": {
-"pct": 0.15,
+"pct": 0.18,
+"scale": "max_hp",
 "to": "targets"
 },
 "target": "ally_high_atk_and_low_hp"
 },
 "ult": {
+"hard_cc_cleanse": 99,
 "heal": {
 "cleanse": 99,
-"pct": 3.8,
+"pct": 1.9,
 "scale": "mag"
 },
 "name": "Phoenix Rebirth",
 "revive_ally": {
 "once": true,
-"pct": 0.35
+"pct": 0.4
 },
 "target": "ally_all",
 "team_fx": [{
-"label": "DEF+10%",
 "pct": 0.1,
 "stat": "def",
 "t": "mod",
