@@ -52,9 +52,8 @@ Nếu bạn đã sửa `battle.gd` sau bản mình đọc, đừng ghi đè mà 
 - Điểm danh dựa vào đồng hồ máy: đổi ngày hệ thống là nhận được thêm. Ổn cho game offline,
   nếu có online/PvP thì phải kiểm tra phía server.
 - File save là JSON thường, người chơi sửa được. Cùng lý do như trên.
-- Chỉ số chiến đấu vẫn nằm trong `roster` của battle.gd; GameData chỉ giữ bậc và tên hiển thị.
-  Thêm nhân vật mới = thêm vào cả `roster` (battle.gd), `BODY_REFERENCE_PX` (character_animations.gd)
-  và `CHARACTERS` (game_data.gd).
+- Thêm nhân vật mới: xem `data/characters/README.md` (tạo file `.tres` + thêm id vào
+  `GameData.CHARACTER_IDS`), sau đó thêm hoạt ảnh và `BODY_REFERENCE_PX` (character_animations.gd).
 - Số sao dùng ô vuông nhỏ thay vì ký tự ★ để không phụ thuộc font.
 - Chưa có âm thanh, ảnh chân dung riêng (đang dùng animation idle), cài đặt, hay màn chọn màn chơi.
 

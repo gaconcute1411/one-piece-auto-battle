@@ -1,7 +1,7 @@
 extends Node
 ## Dữ liệu tĩnh của game (autoload: GameData).
 ## Muốn cân bằng kinh tế / tỉ lệ gacha / phần thưởng thì chỉ cần sửa file này.
-## Chỉ số chiến đấu của nhân vật vẫn nằm trong `roster` của battle.gd.
+## Dữ liệu nhân vật (chỉ số, kỹ năng, mô tả) nằm trong `res://data/characters/<id>.tres`.
 
 const GAME_TITLE := "ONE PIECE AUTO BATTLE"
 const GAME_VERSION := "0.7.0"
@@ -29,15 +29,8 @@ const SCENE_BATTLE := "res://battle.tscn"
 const TIER_ORDER := ["UR", "SP", "SSR"]
 const TIER_RANK := {"UR": 3, "SP": 2, "SSR": 1}
 
-# Kích thước ảnh theo bảng tham khảo, quy đổi theo Zoro = 1.00 (~230 px).
-const CHARACTER_ART_SCALE := {
-	"chopper": 0.60,
-	"zoro": 1.00, "reiju": 1.00, "ace": 1.00, "sabo": 1.00, "rayleigh": 1.00,
-	"law": 1.00, "shanks": 1.00, "marco": 1.00, "teach": 1.00, "enel": 1.00,
-	"sengoku": 1.25, "garp": 1.25, "aokiji": 1.25, "jinbei": 1.25, "kizaru": 1.25,
-	"doflamingo": 1.25, "akainu": 1.25, "jozu": 1.25, "kuma": 1.25, "magellan": 1.25,
-	"whitebeard": 1.40, "kaido": 1.40, "shirahoshi": 1.40,
-}
+# Chiều cao chuẩn của ảnh nhân vật (Zoro = 1.00, ~230 px). Tỉ lệ riêng của
+# từng nhân vật là `art_scale` trong file .tres của nhân vật đó.
 const CHARACTER_ART_REFERENCE_HEIGHT := 230.0
 
 # Tỉ lệ ra mỗi bậc (tổng = 1.0)
@@ -314,20 +307,86 @@ const PETS := {
 	"chouchou": {"name": "Chouchou", "tier": "B", "role": "Tăng phòng thủ · Kháng khống chế", "description": "Chú chó trung thành canh giữ cửa hàng của người chủ cũ.", "per_level": {"hp": 120, "def": 18, "effect_res": 0.01}},
 	"papagu": {"name": "Papagu", "tier": "B", "role": "Hỗ trợ · Tăng tài nguyên rơi ra", "description": "Sao biển biết nói, nhà thiết kế thời trang và bạn của Camie.", "per_level": {"atk": 15}},
 }
-const BASE_STATS := {
-	"zoro": {"hp": 10400, "atk": 1480, "mag": 260, "def": 500}, "marco": {"hp": 13500, "atk": 260, "mag": 1720, "def": 600},
-	"chopper": {"hp": 8800, "atk": 180, "mag": 1180, "def": 380}, "reiju": {"hp": 8800, "atk": 200, "mag": 1220, "def": 400},
-	"shanks": {"hp": 11500, "atk": 1700, "mag": 320, "def": 560}, "sabo": {"hp": 10000, "atk": 260, "mag": 1460, "def": 470},
-	"jinbei": {"hp": 12400, "atk": 950, "mag": 200, "def": 640}, "ace": {"hp": 9800, "atk": 260, "mag": 1480, "def": 450},
-	"kaido": {"hp": 15500, "atk": 1350, "mag": 260, "def": 760}, "aokiji": {"hp": 10400, "atk": 260, "mag": 1350, "def": 500},
-	"enel": {"hp": 9400, "atk": 250, "mag": 1440, "def": 420}, "akainu": {"hp": 11200, "atk": 300, "mag": 1680, "def": 520},
-	"doflamingo": {"hp": 8900, "atk": 210, "mag": 1240, "def": 410}, "garp": {"hp": 13200, "atk": 1560, "mag": 280, "def": 700},
-	"jozu": {"hp": 12200, "atk": 900, "mag": 180, "def": 700}, "rayleigh": {"hp": 11600, "atk": 1640, "mag": 320, "def": 570},
-	"kizaru": {"hp": 8800, "atk": 1240, "mag": 200, "def": 400}, "law": {"hp": 10200, "atk": 240, "mag": 1340, "def": 480},
-	"sengoku": {"hp": 15000, "atk": 1250, "mag": 280, "def": 800}, "whitebeard": {"hp": 13800, "atk": 1480, "mag": 280, "def": 700},
-	"shirahoshi": {"hp": 11000, "atk": 200, "mag": 1380, "def": 460}, "magellan": {"hp": 11200, "atk": 260, "mag": 1380, "def": 520},
-	"kuma": {"hp": 12000, "atk": 1000, "mag": 200, "def": 600}, "teach": {"hp": 10200, "atk": 260, "mag": 1480, "def": 480},
-}
+
+# ---- Nhân vật ----
+# Mỗi nhân vật là một file `res://data/characters/<id>.tres` (CharacterData).
+# Danh sách dưới đây quyết định nhân vật nào có trong game và thứ tự hiển thị.
+# Thêm nhân vật mới: tạo file .tres (nhân bản từ một nhân vật có sẵn) rồi thêm id vào đây.
+const CHARACTER_IDS := [
+	"kaido", "shanks", "zoro", "ace", "sabo", "chopper", "jinbei", "reiju",
+	"marco", "aokiji", "enel", "akainu", "doflamingo", "garp", "jozu", "rayleigh",
+	"kizaru", "law", "sengoku", "whitebeard", "shirahoshi", "magellan", "kuma", "teach",
+]
+const CHARACTER_DATA_DIR := "res://data/characters"
+
+## id -> CharacterData
+var character_data: Dictionary = {}
+
+# Các bảng dưới đây được dựng lại từ file .tres khi game khởi động, giữ nguyên
+# tên và cấu trúc cũ để các màn hình khác không phải thay đổi. Chỉ đọc, đừng sửa
+# trực tiếp: muốn đổi chỉ số hãy sửa file .tres của nhân vật.
+## id -> {name, tier, role, cp_role}
+var CHARACTERS: Dictionary = {}
+## id -> {hp, atk, mag, def}
+var BASE_STATS: Dictionary = {}
+## id -> {spd, crit, crit_dmg, accuracy, evasion, effect_res}
+var SECONDARY_STATS: Dictionary = {}
+## id -> [tên đánh thường, tên S1, tên S2, tên Ultimate]
+var SKILL_NAMES: Dictionary = {}
+
+
+func _init() -> void:
+	_load_characters()
+
+
+func _load_characters() -> void:
+	for id in CHARACTER_IDS:
+		var path := "%s/%s.tres" % [CHARACTER_DATA_DIR, id]
+		var data := load(path) as CharacterData
+		if data == null:
+			push_error("Không đọc được dữ liệu nhân vật: %s" % path)
+			continue
+		if data.id != id:
+			push_error("%s: id trong file là '%s', phải là '%s'" % [path, data.id, id])
+		for problem in data.validate():
+			push_error("Dữ liệu nhân vật lỗi: %s" % problem)
+		character_data[id] = data
+		CHARACTERS[id] = {"name": data.display_name, "tier": data.tier, "role": data.role, "cp_role": data.cp_role}
+		BASE_STATS[id] = {"hp": data.hp, "atk": data.atk, "mag": data.mag, "def": data.def}
+		SECONDARY_STATS[id] = {
+			"spd": data.spd, "crit": data.crit, "crit_dmg": data.crit_dmg,
+			"accuracy": data.accuracy, "evasion": data.evasion, "effect_res": data.effect_res,
+		}
+		SKILL_NAMES[id] = data.skill_names()
+
+
+func character(id: String) -> CharacterData:
+	return character_data.get(id) as CharacterData
+
+
+## Mô tả nội tại và kỹ năng để hiển thị (bản sao, sửa thoải mái).
+func character_profile(id: String) -> Dictionary:
+	var data := character(id)
+	return data.profile.duplicate(true) if data != null else {}
+
+
+## Thông số trận đấu của một nhân vật, ở dạng Dictionary mà battle.gd dùng.
+## Trả về bản sao sâu nên trận đấu có thể sửa tùy ý mà không ảnh hưởng dữ liệu gốc.
+func battle_definition(id: String) -> Dictionary:
+	var data := character(id)
+	if data == null:
+		return {}
+	return {
+		"name": data.display_name,
+		"hp": data.hp, "atk": data.atk, "mag": data.mag, "def": data.def,
+		"spd": data.spd, "crit": data.crit, "crit_dmg": data.crit_dmg,
+		"accuracy": data.accuracy, "evasion": data.evasion, "effect_res": data.effect_res,
+		"main": data.main_stat(),
+		"h": character_display_height(id),
+		"color": data.battle_color, "faces_right": data.faces_right, "pixel": data.pixel,
+		"skills": data.skills.duplicate(true),
+	}
+
 
 # ---- Kinh tế khởi đầu & chiến đấu ----
 const STARTING_COINS := 1600          # vừa đủ 1 lần x10
@@ -345,70 +404,8 @@ const LOGIN_REWARDS := [
 	500, 2000,                              # ngày 29-30
 ]
 
-# ---- Danh sách nhân vật: bậc + thông tin hiển thị ----
-# Phân bậc dưới đây là GỢI Ý tạm, bạn đổi tùy ý.
-const CHARACTERS := {
-	"kaido":   {"name": "Kaido",   "tier": "UR",  "role": "Đỡ đòn / Diện rộng", "cp_role": "Tank"},
-	"shanks":  {"name": "Shanks",  "tier": "UR",  "role": "Sát thương / Chí mạng", "cp_role": "DPS"},
-	"zoro":    {"name": "Zoro",    "tier": "SP",  "role": "Sát thương đơn mục tiêu", "cp_role": "DPS"},
-	"ace":     {"name": "Ace",     "tier": "SP",  "role": "Phép lửa / Phản đòn", "cp_role": "DPS"},
-	"sabo":    {"name": "Sabo",    "tier": "SP",  "role": "Phép lửa diện rộng", "cp_role": "DPS"},
-	"chopper": {"name": "Chopper", "tier": "SSR", "role": "Hồi máu / Hỗ trợ", "cp_role": "Healer"},
-	"jinbei":  {"name": "Jinbei",  "tier": "SSR", "role": "Đỡ đòn / Phản công", "cp_role": "Tank"},
-	"reiju":   {"name": "Reiju",   "tier": "SSR", "role": "Độc / Giảm hồi máu", "cp_role": "DPS"},
-	"marco": {"name": "Marco", "tier": "UR", "role": "Hồi máu / Hộ vệ", "cp_role": "Healer"},
-	"aokiji": {"name": "Aokiji", "tier": "SP", "role": "Đóng băng / Khống chế", "cp_role": "DPS"},
-	"enel": {"name": "Enel", "tier": "SP", "role": "Điện / Tốc độ", "cp_role": "DPS"},
-	"akainu": {"name": "Akainu", "tier": "UR", "role": "Dung nham / Sát thương diện rộng", "cp_role": "DPS"},
-	"doflamingo": {"name": "Doflamingo", "tier": "SSR", "role": "Điều khiển / Chảy máu", "cp_role": "DPS"},
-	"garp": {"name": "Garp", "tier": "UR", "role": "Phá giáp / Đơn mục tiêu", "cp_role": "DPS"},
-	"jozu": {"name": "Jozu", "tier": "SSR", "role": "Đỡ đòn / Phản sát thương", "cp_role": "Tank"},
-	"rayleigh": {"name": "Rayleigh", "tier": "UR", "role": "Haki / Đấu sĩ", "cp_role": "DPS"},
-	"kizaru": {"name": "Kizaru", "tier": "SP", "role": "Tốc độ / Ám sát", "cp_role": "DPS"},
-	"law": {"name": "Law", "tier": "SP", "role": "Hồi máu / Lá chắn", "cp_role": "Healer"},
-	"sengoku": {"name": "Sengoku", "tier": "UR", "role": "Đỡ đòn / Hỗ trợ đội", "cp_role": "Tank"},
-	"whitebeard": {"name": "Whitebeard", "tier": "UR", "role": "Chấn động / Đấu sĩ", "cp_role": "DPS"},
-	"shirahoshi": {"name": "Shirahoshi", "tier": "SP", "role": "Hồi máu / Hải Vương", "cp_role": "Healer"},
-	"magellan": {"name": "Magellan", "tier": "SP", "role": "Độc / Diện rộng", "cp_role": "DPS"},
-	"kuma": {"name": "Kuma", "tier": "SSR", "role": "Đỡ đòn / Khống chế", "cp_role": "Tank"},
-	"teach": {"name": "Teach", "tier": "SP", "role": "Hắc ám / Phá buff", "cp_role": "DPS"},
-}
 
-const SKILL_NAMES := {
-	"zoro": ["Oni Giri", "Tatsu Maki", "Shishi Sonson", "Three Thousand Worlds"],
-	"chopper": ["Hoof Roseo", "Injection Shot", "Guard Point", "Cherry Blossom Miracle"],
-	"reiju": ["Pink Hornet", "Venom Breath", "Toxic Sting", "Vinsmoke Venom Storm"],
-	"shanks": ["Gryphon Slash", "Conqueror's Pressure", "Haki Flash", "Divine Departure"],
-	"sabo": ["Dragon Claw Fist", "Hiken", "Dragon's Breath", "Flaming Dragon King"],
-	"jinbei": ["Five Thousand Tile True Punch", "Vagabond Drill", "Shark Brick Fist", "Ocean Current Shoulder Throw"],
-	"ace": ["Higan", "Hotarubi: Hidaruma", "Cross Fire", "Great Flame Commandment: Flame Emperor"],
-	"kaido": ["Kanabo Smash", "Bolo Breath", "Dragon Scales", "Flame Dragon Torch"],
-	"marco": ["Phoenix Brand", "Blue Bird", "Blue Flame Regeneration", "Phoenix Rebirth"],
-	"aokiji": ["Ice Saber", "Ice Block: Partisan", "Ice Ball", "Ice Age"],
-	"enel": ["30 Million Volt: Hino", "El Thor", "60 Million Volt: Jamboule", "200 Million Volt: Amaru"],
-	"akainu": ["Magma Fist", "Inugami Guren", "Meigo", "Ryusei Kazan"],
-	"doflamingo": ["Five Color Strings", "Parasite", "Overheat", "Divine String Execution"],
-	"garp": ["Iron Fist Smash", "Meteor Fist Shower", "Blue Hole", "Galaxy Impact"],
-	"jozu": ["Diamond Punch", "Brilliant Punk", "Diamond Bastion", "Glacier Toss"],
-	"rayleigh": ["Sword of the Dark King", "Advanced Armament Haki", "Conqueror's Haki", "Dark King: Haki Severance"],
-	"kizaru": ["Laser Beam", "Yata no Kagami", "Ama no Murakumo", "Yasakani no Magatama"],
-	"law": ["Scalpel", "Shambles", "Injection Shot", "Gamma Knife & Curtain"],
-	"sengoku": ["Palm Thrust", "Golden Guard", "Buddha's Judgment", "Infinite Shockwave"],
-	"whitebeard": ["Murakumogiri Slash", "Gekishin", "Kabutowari", "Seaquake"],
-	"shirahoshi": ["Tidal Blessing", "Ocean's Embrace", "Sea King's Roar", "Awakening of Poseidon"],
-	"magellan": ["Hydra", "Venom Road", "Chloro Ball", "Venom Demon: Hydra's Wrath"],
-	"kuma": ["Pad Cannon", "Tsuppari Pad Cannon", "Pain Extraction", "Ursus Shock"],
-	"teach": ["Black Vortex", "Kurouzu", "Black Hole", "Gura Gura no Mi: Shima Yurashi"],
-}
 
-const SECONDARY_STATS := {
-	"zoro": {"spd":110,"crit":0.17,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.06,"effect_res":0.10}, "marco":{"spd":106,"crit":0.05,"crit_dmg":1.30,"accuracy":0.10,"evasion":0.05,"effect_res":0.18}, "chopper":{"spd":104,"crit":0.05,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.06,"effect_res":0.12}, "reiju":{"spd":100,"crit":0.12,"crit_dmg":1.40,"accuracy":0.12,"evasion":0.05,"effect_res":0.10},
-	"shanks":{"spd":110,"crit":0.16,"crit_dmg":1.50,"accuracy":0.12,"evasion":0.06,"effect_res":0.14}, "sabo":{"spd":102,"crit":0.15,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.05,"effect_res":0.10}, "jinbei":{"spd":90,"crit":0.05,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.02,"effect_res":0.15}, "ace":{"spd":106,"crit":0.16,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.06,"effect_res":0.10},
-	"kaido":{"spd":96,"crit":0.10,"crit_dmg":1.40,"accuracy":0.08,"evasion":0.02,"effect_res":0.18}, "aokiji":{"spd":100,"crit":0.10,"crit_dmg":1.40,"accuracy":0.14,"evasion":0.05,"effect_res":0.14}, "enel":{"spd":113,"crit":0.14,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.08,"effect_res":0.10}, "akainu":{"spd":100,"crit":0.15,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.04,"effect_res":0.10},
-	"doflamingo":{"spd":104,"crit":0.14,"crit_dmg":1.45,"accuracy":0.12,"evasion":0.06,"effect_res":0.10}, "garp":{"spd":98,"crit":0.12,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.03,"effect_res":0.14}, "jozu":{"spd":86,"crit":0.05,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.01,"effect_res":0.14}, "rayleigh":{"spd":108,"crit":0.17,"crit_dmg":1.50,"accuracy":0.12,"evasion":0.05,"effect_res":0.12},
-	"kizaru":{"spd":120,"crit":0.16,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.08,"effect_res":0.10}, "law":{"spd":108,"crit":0.08,"crit_dmg":1.30,"accuracy":0.10,"evasion":0.06,"effect_res":0.16}, "sengoku":{"spd":94,"crit":0.08,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.02,"effect_res":0.16}, "whitebeard":{"spd":92,"crit":0.10,"crit_dmg":1.40,"accuracy":0.08,"evasion":0.02,"effect_res":0.15},
-	"shirahoshi":{"spd":96,"crit":0.05,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.04,"effect_res":0.16}, "magellan":{"spd":94,"crit":0.10,"crit_dmg":1.40,"accuracy":0.12,"evasion":0.03,"effect_res":0.18}, "kuma":{"spd":92,"crit":0.05,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.03,"effect_res":0.16}, "teach":{"spd":97,"crit":0.14,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.04,"effect_res":0.12},
-}
 
 
 func char_name(id: String) -> String:
@@ -419,8 +416,12 @@ func char_tier(id: String) -> String:
 	return String(CHARACTERS[id]["tier"])
 
 
+func character_art_scale(id: String) -> float:
+	var data := character(id)
+	return data.art_scale if data != null else 1.0
+
 func character_display_height(id: String) -> float:
-	return CHARACTER_ART_REFERENCE_HEIGHT * float(CHARACTER_ART_SCALE.get(id, 1.0))
+	return CHARACTER_ART_REFERENCE_HEIGHT * character_art_scale(id)
 
 
 func star_bonus(stars: int) -> Dictionary:

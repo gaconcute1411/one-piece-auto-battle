@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_4fan2"]
+
+[resource]
+script = ExtResource("1_4fan2")
+id = "garp"
+display_name = "Garp"
+tier = "UR"
+role = "Phá giáp / Đơn mục tiêu"
+cp_role = "DPS"
+hp = 13200
+atk = 1560
+mag = 280
+def = 700
+spd = 98
+crit = 0.12
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.03
+effect_res = 0.14
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.95],
+"name": "Iron Fist Smash",
+"on_hit": [{
+"label": "DEF-12%",
+"pct": -0.12,
+"stat": "def",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"dispel": 1,
+"hits": [1.55],
+"name": "Meteor Fist Shower",
+"target": "enemy_row"
+},
+"s2": {
+"cd": 3,
+"hits": [2.85],
+"name": "Blue Hole",
+"on_hit": [{
+"chance": 0.65,
+"t": "stun",
+"turns": 1
+}, {
+"label": "Nhận thêm sát thương",
+"pct": 0.15,
+"stat": "taken",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy"
+},
+"ult": {
+"force_crit": true,
+"hits": [4.2],
+"ignore_def": 0.3,
+"name": "Galaxy Impact",
+"splash": 1.5,
+"target": "enemy"
+}
+}
+profile = {
+"basic": {
+"description": "Garp tung cú đấm bọc Haki Vũ Trang thuần túy vào một mục tiêu gây 95% ATK sát thương và giảm 12% DEF của mục tiêu trong 2 lượt.",
+"title": "Iron Fist Smash – Thiết Quyền Haki"
+},
+"passive": {
+"description": "Toàn bộ đòn tấn công của Garp bỏ qua 20% DEF của mục tiêu và gây thêm 20% sát thương lên mục tiêu đang có Lá Chắn. Mỗi khi Garp hạ gục kẻ địch hoặc phá vỡ Lá Chắn, ông kích hoạt cộng dồn Heroic Haki (trạng thái cường hóa Haki thuần túy riêng của Garp duy trì đến hết trận, tối đa 3 tầng), lập tức hồi 20 nộ và tăng 12% Crit Damage  mỗi tầng.",
+"title": "Fist of Love & Iron - Thiết Quyền Anh Hùng"
+},
+"s1": {
+"description": "Garp ném liên tiếp những quả đạn pháo bằng tay không vào hàng ngang kẻ địch gây 155% ATK sát thương và xóa 1 hiệu ứng có lợi của mỗi mục tiêu.",
+"title": "Meteor Fist Shower - Quyền Thiên Thạch"
+},
+"s2": {
+"description": "Garp tóm lấy một mục tiêu và ném thẳng xuống lòng đất với lực Haki mạnh mẽ gây 285% ATK sát thương, có 65% tỷ lệ gây hiệu ứng Stun (Choáng) trong 1 lượt và khiến mục tiêu chịu thêm 15% sát thương từ mọi nguồn trong 2 lượt.",
+"title": "Blue Hole - Hố Xanh Hủy Diệt"
+},
+"ult": {
+"description": "Garp nhảy vọt lên không trung, hội tụ Haki Bá Vương và Haki Vũ Trang thành quả cầu năng lượng giáng xuống chiến trường, gây 420% ATK sát thương lên mục tiêu chính (bỏ qua 30% DEF và chắc chắn chí mạng) và gây 150% ATK sát thương lan lên toàn bộ kẻ địch còn lại.",
+"title": "Galaxy Impact - Xung Kích Ngân Hà"
+}
+}

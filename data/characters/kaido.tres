@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_p037g"]
+
+[resource]
+script = ExtResource("1_p037g")
+id = "kaido"
+display_name = "Kaido"
+tier = "UR"
+role = "Đỡ đòn / Diện rộng"
+cp_role = "Tank"
+hp = 15500
+atk = 1350
+mag = 260
+def = 760
+spd = 96
+crit = 0.1
+crit_dmg = 1.4
+accuracy = 0.08
+evasion = 0.02
+effect_res = 0.18
+battle_color = Color(0.5, 0.3, 0.7, 1)
+faces_right = true
+pixel = true
+art_scale = 1.4
+skills = {
+"basic": {
+"bonus_stat": {
+"pct": 0.04,
+"stat": "max_hp"
+},
+"hits": [0.9],
+"name": "Kanabo Smash",
+"on_hit": [{
+"label": "ATK-10%",
+"pct": -0.1,
+"stat": "atk",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.1],
+"name": "Bolo Breath",
+"on_hit": [{
+"chance": 0.6,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy_all"
+},
+"s2": {
+"cd": 3,
+"name": "Dragon Scales",
+"shield": {
+"pct": 0.1,
+"to": "self"
+},
+"shield_counter": true,
+"target": "self"
+},
+"ult": {
+"bonus_stat": {
+"pct": 0.1,
+"stat": "max_hp"
+},
+"hits": [2.0],
+"name": "Flame Dragon Torch",
+"shield": {
+"pct": 0.15,
+"to": "self"
+},
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Kaido vung chùy sắt Haki giáng mạnh vào một mục tiêu gây 90% ATK sát thương (cộng thêm 4% HP tối đa của Kaido) và giảm 10% ATK của mục tiêu trong 1 lượt.",
+"title": "Kanabo Smash – Chùy Lôi Đập Phá"
+},
+"passive": {
+"description": "Kaido giảm 12% sát thương nhận vào và nhận thêm 30% Kháng Hiệu Ứng. Mỗi khi chịu sát thương, Kaido nhận 1 tầng Drunken Dragon (Túy Long – trạng thái hưng phấn chiến đấu riêng của Kaido, tối đa 4 tầng và duy trì đến hết trận; mỗi tầng tăng 3% ATK và 3% DEF).
+Khi HP lần đầu giảm xuống dưới 30%, Kaido lập tức hồi 22% HP tối đa, xóa toàn bộ hiệu ứng bất lợi và nhận ngay 40 nộ (một lần mỗi trận).",
+"title": "Indestructible Dragon Scales - Long Lân Bất Hoại"
+},
+"s1": {
+"description": "Kaido hóa dạng Rồng Xanh, phun luồng hỏa cầu quét qua toàn bộ kẻ địch gây 110% ATK sát thương và có 60% tỷ lệ gây hiệu ứng Burn (gây 30% ATK sát thương mỗi lượt) trong 2 lượt.",
+"title": "Bolo Breath - Nhiệt Tức"
+},
+"s2": {
+"description": "Kaido bọc vảy rồng toàn thân, tạo lượng giáp bằng 10% HP tối đa, khi lớp giáp bị vỡ liền thi triển một đòn đánh thường phản kích kèm 20% tỉ lệ gây Silience.",
+"title": "Dragon Scales - Vảy Rồng Bất Diệt"
+},
+"ult": {
+"description": "Kaido hóa thành rồng khổng lồ, lao xuống nghiền nát toàn bộ kẻ địch gây 200% ATK sát thương (cộng thêm 10% HP tối đa của Kaido) và tạo Lá Chắn cho bản thân bằng 15% HP tối đa trong 2 lượt.",
+"title": "Flame Dragon Torch - Hỏa Long Đại Cự"
+}
+}

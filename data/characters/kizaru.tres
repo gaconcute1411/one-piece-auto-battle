@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_u0iwk"]
+
+[resource]
+script = ExtResource("1_u0iwk")
+id = "kizaru"
+display_name = "Kizaru"
+tier = "SP"
+role = "Tốc độ / Ám sát"
+cp_role = "DPS"
+hp = 8800
+atk = 1240
+mag = 200
+def = 400
+spd = 120
+crit = 0.16
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.08
+effect_res = 0.1
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.85],
+"name": "Laser Beam",
+"on_hit": [{
+"label": "Chính xác-12%",
+"pct": -0.12,
+"stat": "accuracy",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.95],
+"name": "Yata no Kagami",
+"on_hit": [{
+"label": "Chính xác-20%",
+"pct": -0.2,
+"stat": "accuracy",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy_high_atk"
+},
+"s2": {
+"cd": 3,
+"hits": [1.05, 1.05],
+"name": "Ama no Murakumo",
+"second_hit_crit_if_hp_below": {
+"crit": 0.35,
+"hp": 0.5
+},
+"target": "enemy"
+},
+"ult": {
+"bonus_lowest": 1.2,
+"hits": [2.3],
+"ignore_def": 0.2,
+"name": "Yasakani no Magatama",
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Kizaru bắn tia sáng từ đầu ngón tay vào một mục tiêu gây 85% ATK sát thương và giảm 12% Chính xác của mục tiêu trong 1 lượt.",
+"title": "Laser Beam – Tia Laser Ánh Sáng"
+},
+"passive": {
+"description": "Kizaru nhận thêm 12% Tốc độ cơ bản. Kích hoạt cơ chế Speed is Weight (chuyển hóa tốc độ vượt trội riêng của Kizaru thành sức mạnh chí mạng): với mỗi 10 điểm Tốc độ cao hơn mục tiêu, Kizaru nhận thêm 4% Crit Rate và 8% Crit Damage (tối đa 20% Crit Rate và 40% Crit Damage).",
+"title": "Speed is Weight - Tốc Độ Là Sức Mạnh"
+},
+"s1": {
+"description": "Kizaru phản chiếu ánh sáng dịch chuyển tức thời ra sau lưng kẻ địch có ATK cao nhất, tung cú đá tốc độ ánh sáng gây 195% ATK sát thương và làm giảm 20% Chính xác của mục tiêu trong 1 lượt.",
+"title": "Yata no Kagami - Bát Chỉ Kính"
+},
+"s2": {
+"description": "Kizaru ngưng tụ thanh kiếm ánh sáng tấn công một mục tiêu 2 lần, mỗi lần gây 105% ATK sát thương (Tổng 210% ATK). Đòn đánh thứ hai tăng thêm 35% Crit Rate nếu mục tiêu có HP dưới 50%.",
+"title": "Ama no Murakumo - Thiên Tùng Vân Kiếm"
+},
+"ult": {
+"description": "Kizaru bay lên không trung và trút cơn mưa đạn ánh sáng xuống toàn bộ kẻ địch gây 230% ATK sát thương (bỏ qua 20% DEF), đồng thời gây thêm 120% ATK sát thương lên mục tiêu có HP thấp nhất bên địch.",
+"title": "Yasakani no Magatama - Bát Xích Quỳnh Câu Ngọc"
+}
+}

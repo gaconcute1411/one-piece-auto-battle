@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_3b68p"]
+
+[resource]
+script = ExtResource("1_3b68p")
+id = "teach"
+display_name = "Teach"
+tier = "SP"
+role = "Hắc ám / Phá buff"
+cp_role = "DPS"
+hp = 10200
+atk = 260
+mag = 1480
+def = 480
+spd = 97
+crit = 0.14
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.04
+effect_res = 0.12
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.8],
+"name": "Black Vortex",
+"on_hit": [{
+"chance": 0.2,
+"label": "Khóa hồi phục",
+"pct": -1.0,
+"stat": "heal_in",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"dispel": 1,
+"hits": [1.65],
+"name": "Kurouzu",
+"on_hit": [{
+"chance": 0.45,
+"t": "silence",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s2": {
+"bonus_if_shielded": 0.2,
+"cd": 3,
+"hits": [1.3],
+"name": "Black Hole",
+"on_hit": [{
+"label": "Khiên-20%",
+"pct": -0.2,
+"stat": "shield_value",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_all",
+"weaken_shield_pct": 0.2
+},
+"ult": {
+"dispel": 1,
+"hits": [2.5],
+"name": "Gura Gura no Mi: Shima Yurashi",
+"on_hit": [{
+"count": 2,
+"ignore_ult": true,
+"label": "Hắc Ám Hấp Thụ",
+"reflect": 0.3,
+"t": "absorb_hits",
+"turns": 2
+}],
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Teach kéo bóng tối tụ lại trong lòng bàn tay rồi bắn thẳng vào một mục tiêu, gây 80% MAG sát thương và có 20% vô hiệu hóa hồi phục cho mục tiêu đó trong 1 lượt.",
+"title": "Black Vortex - Hố Đen Xoáy"
+},
+"passive": {
+"description": "Teach nhận thêm 12% MAG và 10% Kháng Hiệu Ứng. Mỗi khi có một kẻ địch tử trận, Teach nhận 1 tầng Darkness Core (Hắc Ám Tâm – trạng thái cường hóa riêng của Teach, tối đa 3 tầng và duy trì đến hết trận; hấp thụ 15% MAG của kẻ địch đó). ",
+"title": "Yami Yami no Mi - Hắc Ám Thôn Phệ"
+},
+"s1": {
+"description": "Teach dùng bóng tối hút mạnh một mục tiêu về phía mình, gây 165% MAG sát thương, xóa 1 hiệu ứng có lợi và có 45% tỷ lệ gây hiệu ứng Silence (Câm Lặng) trong 1 lượt.",
+"title": "Kurouzu - Hắc Thủy Dẫn Lực"
+},
+"s2": {
+"description": "Teach tạo hố đen nuốt chửng khu vực chiến trường, gây 130% MAG sát thương lên toàn bộ kẻ địch và làm suy yếu lớp Lá Chắn của chúng, giảm 20% giá trị Lá Chắn trong 2 lượt. Kẻ địch đang có Lá Chắn phải chịu thêm 20% sát thương từ kỹ năng này.",
+"title": "Black Hole - Hố Đen Nuốt Chửng"
+},
+"ult": {
+"description": "Teach kết hợp sức mạnh bóng tối và chấn động, tung cú đấm làm rung chuyển toàn bộ chiến trường gây 250% MAG sát thương lên tất cả kẻ địch và xóa 1 hiệu ứng có lợi trên mỗi mục tiêu. Đồng thời hấp thụ 2 đòn đánh kế tiếp của mục tiêu (không có tác dụng với ultimate), phản lại 30% sát thương cho chính người ra đòn đó.",
+"title": "Gura Gura no Mi: Shima Yurashi - Chấn Động: Rung Chuyển Đảo"
+}
+}

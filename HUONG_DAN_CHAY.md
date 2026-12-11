@@ -28,7 +28,7 @@ var team_b_ids = ["kaido", "reiju", "ace"]
 
 ## Tuy chinh
 - Neu muon tat animation de test lai gameplay goc, doi `USE_CHARACTER_ANIMATIONS` thanh `false` gan dau `battle.gd`.
-- Chinh kich thuoc cua nhan vat trong `roster` theo thuoc tinh `h`; hoac tinh chinh gia tri `BODY_REFERENCE_PX` trong `scripts/character_animations.gd`.
+- Chinh kich thuoc cua nhan vat bang `art_scale` trong `data/characters/<id>.tres`; hoac tinh chinh gia tri `BODY_REFERENCE_PX` trong `scripts/character_animations.gd`.
 - File `animations/<id>/spriteframes.tres` co the mo va chinh trong Godot.
 
 ## Luu y

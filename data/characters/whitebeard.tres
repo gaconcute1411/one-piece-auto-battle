@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_3hsei"]
+
+[resource]
+script = ExtResource("1_3hsei")
+id = "whitebeard"
+display_name = "Whitebeard"
+tier = "UR"
+role = "Chấn động / Đấu sĩ"
+cp_role = "DPS"
+hp = 13800
+atk = 1480
+mag = 280
+def = 700
+spd = 92
+crit = 0.1
+crit_dmg = 1.4
+accuracy = 0.08
+evasion = 0.02
+effect_res = 0.15
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.4
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Murakumogiri Slash",
+"splash": 0.3,
+"splash_adjacent": true,
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.45],
+"ignore_def": 0.2,
+"name": "Gekishin",
+"on_hit": [{
+"chance": 0.25,
+"t": "stun",
+"turns": 1
+}],
+"target": "enemy_all"
+},
+"s2": {
+"break_shield": true,
+"cd": 3,
+"hits": [2.0],
+"name": "Kabutowari",
+"on_hit": [{
+"label": "DEF-20%",
+"pct": -0.2,
+"stat": "def",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy"
+},
+"ult": {
+"energy_drain": 20,
+"hits": [2.8],
+"missing_hp_bonus": 0.03,
+"name": "Seaquake",
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Whitebeard vung thanh đại đao Murakumogiri bọc chấn động chém một mục tiêu gây 90% ATK sát thương và lan 30% sát thương sang các kẻ địch đứng cạnh.",
+"title": "Murakumogiri Slash – Đại Đao Chấn Động"
+},
+"passive": {
+"description": "Whitebeard nhận thêm 15% HP tối đa và tăng 20% DEF. Khi HP của Whitebeard giảm xuống các mốc 70% và 35%, ông kích hoạt Quake Counter (sóng chấn động phản kích riêng của Whitebeard), gây 40% ATK sát thương lên toàn bộ kẻ địch và tăng 10% ATK cho bản thân đến hết trận (tối đa 2 tầng).
+Khi nhận đòn đánh kết liễu, Whitebeard kích hoạt trạng thái Bất Khuất (giữ lại 1 HP và nhận ngay một lớp Lá Chắn bằng 20% HP tối đa trong 1 lượt, tối đa một lần mỗi trận đồng thời tạo tăng cho toàn đội 20 năng lượng).",
+"title": "Strongest Man in the World - Người Đàn Ông Mạnh Nhất Thế Giới"
+},
+"s1": {
+"description": "Whitebeard nắm lấy không khí và bẻ gãy không gian, gây 145% ATK sát thương lên toàn bộ kẻ địch (bỏ qua 20% DEF) và có 25% tỷ lệ gây hiệu ứng Stun (Choáng) trong 1 lượt.",
+"title": "Gekishin - Kích Chấn"
+},
+"s2": {
+"description": "Whitebeard tụ quả cầu chấn động lên đầu đại đao giáng thẳng xuống một mục tiêu gây 200% ATK sát thương, phá hủy Lá Chắn của mục tiêu và giảm 20% DEF trong 2 lượt.",
+"title": "Kabutowari - Phá Giáp Chấn"
+},
+"ult": {
+"description": "Whitebeard chống thanh đại đao xuống đất, 2 tay tụ lực chấn động và phá hủy không gian gây 280% ATK sát thương (tăng 3% sát thương mỗi % HP đã mất của Whitebeard) và giảm toàn bộ kẻ địch 20 năng lượng.",
+"title": "Seaquake - Hải Chấn Diệt Thế"
+}
+}

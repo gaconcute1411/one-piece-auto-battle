@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_284ev"]
+
+[resource]
+script = ExtResource("1_284ev")
+id = "reiju"
+display_name = "Reiju"
+tier = "SSR"
+role = "Độc / Giảm hồi máu"
+cp_role = "DPS"
+hp = 8800
+atk = 200
+mag = 1220
+def = 400
+spd = 100
+crit = 0.12
+crit_dmg = 1.4
+accuracy = 0.12
+evasion = 0.05
+effect_res = 0.1
+battle_color = Color(0.9, 0.4, 0.7, 1)
+faces_right = true
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.8],
+"name": "Pink Hornet",
+"on_hit": [{
+"chance": 0.5,
+"stacks": 1,
+"t": "poison",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.2],
+"name": "Venom Breath",
+"on_hit": [{
+"chance": 0.7,
+"stacks": 1,
+"t": "poison",
+"turns": 2
+}, {
+"label": "DEF-12%",
+"pct": -0.12,
+"stat": "def",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_front"
+},
+"s2": {
+"bonus_if": {
+"if": "poison",
+"pct": 0.2
+},
+"cd": 3,
+"cond": "need_poison",
+"detonate_poison": true,
+"hits": [2.1],
+"name": "Toxic Sting",
+"target": "enemy_poisoned"
+},
+"ult": {
+"hits": [2.1],
+"name": "Vinsmoke Venom Storm",
+"on_hit": [{
+"stacks": 1,
+"t": "poison",
+"turns": 2
+}, {
+"label": "Giảm hồi phục",
+"pct": -0.2,
+"stat": "heal_in",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Reiju phóng luồng độc khí vào một mục tiêu gây 80% MAG sát thương và có 50% tỷ lệ gây hiệu ứng Poison (mất 4% HP tối đa mỗi lượt, không vượt quá 75% MAG của Reiju) trong 2 lượt.",
+"title": "Pink Hornet – Ong Độc Hồng"
+},
+"passive": {
+"description": "Reiju miễn nhiễm với hiệu ứng Poison. Mỗi khi kẻ địch chịu sát thương từ hiệu ứng Poison, Reiju kích hoạt Poison Absorption (cơ chế hấp thụ độc tố riêng của Reiju giúp chuyển hóa sát thương độc thành năng lượng và cường hóa phép thuật đến hết trận), hồi 4 năng lượng (tối đa 12 năng lượng mỗi lượt) và tăng 3% MAG (tối đa 4 tầng).",
+"title": "Poison Absorption - Hấp Thụ Kịch Độc"
+},
+"s1": {
+"description": "Reiju thổi làn sương độc vào hàng trước kẻ địch gây 120% MAG sát thương, có 70% tỷ lệ gây hiệu ứng Poison (mất 4% HP tối đa, tối đa 75% MAG) và giảm 12% DEF trong 2 lượt.",
+"title": "Venom Breath - Hơi Thở Kịch Độc"
+},
+"s2": {
+"description": "Reiju lao tới tấn công mục tiêu có nhiều tầng Poison nhất gây 210% MAG sát thương. Nếu mục tiêu đang chịu hiệu ứng Poison, lập tức kích nổ 1 lượt sát thương Poison hiện có trên mục tiêu và tăng 20% sát thương kỹ năng.",
+"title": "Toxic Sting - Mũi Chích Tử Thần"
+},
+"ult": {
+"description": "Reiju tung cánh phát tán kịch độc lên toàn bộ kẻ địch gây 210% MAG sát thương, áp đặt hiệu ứng Poison (mất 4% HP tối đa, tối đa 75% MAG) và giảm 20% hiệu quả hồi máu nhận vào của kẻ địch trong 2 lượt.",
+"title": "Vinsmoke Venom Storm - Bão Độc Vinsmoke"
+}
+}

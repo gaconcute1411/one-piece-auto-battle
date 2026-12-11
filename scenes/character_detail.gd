@@ -6,7 +6,6 @@ const GOLD := Color("ffd36a")
 const PAGE_NAMES := ["INFO", "KỸ NĂNG", "NÂNG SAO", "CƯỜNG HÓA", "ĐỘT PHÁ"]
 var character_id: String
 var cp_label: Label
-var skill_profiles: Dictionary = {}
 var _active_page: int = 0
 var _page_content: VBoxContainer
 var _page_tabs: Array[Button] = []
@@ -15,9 +14,6 @@ var _level_label: Label
 
 func _ready() -> void:
 	character_id = GameState.selected_character
-	var parsed_profiles = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_skills_v2.json"))
-	if parsed_profiles is Dictionary:
-		skill_profiles = parsed_profiles
 	if not GameState.owned.has(character_id):
 		character_id = GameData.STARTER_TEAM[0]
 		GameState.selected_character = character_id
@@ -571,7 +567,7 @@ func _skill_panel() -> Control:
 	col.add_theme_constant_override("separation", 8)
 	panel.add_child(col)
 	col.add_child(UIKit.label("KỸ NĂNG", 20, Color("754414")))
-	var profile: Dictionary = skill_profiles.get(character_id, {})
+	var profile: Dictionary = GameData.character_profile(character_id)
 	var labels := {"passive": "Nội tại", "basic": "Đánh thường", "s1": "Kỹ năng 1", "s2": "Kỹ năng 2", "ult": "Tuyệt kỹ"}
 	for key in ["passive", "basic", "s1", "s2", "ult"]:
 		var item: Dictionary = profile.get(key, {})

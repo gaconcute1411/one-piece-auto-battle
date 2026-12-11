@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_8tbkr"]
+
+[resource]
+script = ExtResource("1_8tbkr")
+id = "ace"
+display_name = "Ace"
+tier = "SP"
+role = "Phép lửa / Phản đòn"
+cp_role = "DPS"
+hp = 9800
+atk = 260
+mag = 1480
+def = 450
+spd = 106
+crit = 0.16
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.06
+effect_res = 0.1
+battle_color = Color(1, 0.5, 0.1, 1)
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.8],
+"name": "Higan",
+"on_hit": [{
+"chance": 0.6,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"color": Color(1, 0.5, 0.1, 0.6),
+"hits": [1.8],
+"name": "Hotarubi: Hidaruma",
+"on_hit": [{
+"chance": 0.75,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"crit_dmg_bonus_if": {
+"if": "burn",
+"pct": 0.2
+},
+"hits": [1.3],
+"ignore_def_if": {
+"if": "burn",
+"pct": 0.15
+},
+"name": "Cross Fire",
+"target": "enemy_front"
+},
+"ult": {
+"detonate_burn": true,
+"hits": [3.2],
+"name": "Great Flame Commandment: Flame Emperor",
+"splash": 1.3,
+"target": "enemy"
+}
+}
+profile = {
+"basic": {
+"description": "Ace chĩa hai ngón tay bắn liên tiếp các viên đạn lửa vào một mục tiêu gây 80% MAG sát thương và có 60% tỷ lệ gây hiệu ứng Burn (gây 30% MAG sát thương mỗi lượt) trong 2 lượt.",
+"title": "Higan – Hỏa Thương"
+},
+"passive": {
+"description": "Ace miễn nhiễm với hiệu ứng Burn. Mỗi khi Ace sử dụng kỹ năng gây sát thương, anh nhận 1 tầng Flame Ember (Hỏa Tinh – trạng thái tích tụ hỏa lực riêng của Ace, tối đa 3 tầng và duy trì đến hết trận; mỗi tầng tăng 5% MAG và 4% Crit Rate).",
+"title": "Logia Flame Body - Cơ Thể Lửa Nguyên Tố"
+},
+"s1": {
+"description": "Ace bao vây một mục tiêu bằng đom đóm lửa rồi kích nổ đồng loạt gây 180% MAG sát thương, kèm 75% tỷ lệ gây Burn (gây 30% MAG sát thương mỗi lượt) trong 2 lượt.",
+"title": "Hotarubi: Hidaruma - Huỳnh Hỏa: Hỏa Đạt Ma"
+},
+"s2": {
+"description": "Ace đan chéo hai ngón tay bắn ra tia lửa hình chữ thập vào hàng trước kẻ địch gây 130% MAG sát thương. Nếu mục tiêu đang chịu hiệu ứng Burn, đòn đánh bỏ qua 15% DEF và tăng 20% Crit Damage.",
+"title": "Cross Fire - Thập Tự Hỏa"
+},
+"ult": {
+"description": "Ace hội tụ ngọn lửa tạo thành quả cầu mặt trời giáng xuống chiến trường, gây 320% MAG sát thương lên mục tiêu chính và 130% MAG sát thương lên các kẻ địch còn lại, đồng thời kích nổ ngay 1 lượt sát thương Burn hiện có trên mục tiêu chính.",
+"title": "Great Flame Commandment: Flame Emperor - Đại Viêm Đế"
+}
+}
