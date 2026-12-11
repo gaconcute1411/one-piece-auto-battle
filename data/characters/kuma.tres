@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_dwb7h"]
+
+[resource]
+script = ExtResource("1_dwb7h")
+id = "kuma"
+display_name = "Kuma"
+tier = "SSR"
+role = "Đỡ đòn / Khống chế"
+cp_role = "Tank"
+hp = 12000
+atk = 1000
+mag = 200
+def = 600
+spd = 92
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.08
+evasion = 0.03
+effect_res = 0.16
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.75],
+"name": "Pad Cannon",
+"on_hit": [{
+"label": "SPD-12%",
+"pct": -0.12,
+"stat": "spd",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.1],
+"name": "Tsuppari Pad Cannon",
+"on_hit": [{
+"chance": 0.4,
+"label": "SPD-10%",
+"pct": -0.1,
+"stat": "spd",
+"t": "mod",
+"turns": 2
+}],
+"shield": {
+"pct": 0.09,
+"to": "self"
+},
+"target": "enemy_front"
+},
+"s2": {
+"cd": 3,
+"cleanse": 2,
+"heal": {
+"pct": 0.1,
+"scale": "max_hp"
+},
+"heal_percent_of_caster_hp": true,
+"name": "Pain Extraction",
+"pain_store_from_heal": 0.3,
+"target": "ally_low"
+},
+"ult": {
+"hits": [1.65],
+"name": "Ursus Shock",
+"on_hit": [{
+"chance": 0.3,
+"t": "stun",
+"turns": 1
+}],
+"release_pain_bubble": true,
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Kuma đẩy không khí với tốc độ cao bắn vào một mục tiêu gây 75% ATK sát thương và giảm 12% Tốc độ của mục tiêu trong 1 lượt.",
+"title": "Pad Cannon – Pháo Áp Suất"
+},
+"passive": {
+"description": "Khi bắt đầu trận và sau mỗi 2 lượt, Kuma nhận 1 lớp Paw Pad (Đệm Bàn Tay – trạng thái hộ thể đặc thù riêng của Kuma, tối đa 1 lớp; tự động triệt tiêu 50% sát thương của đòn đánh trực tiếp tiếp theo nhắm vào Kuma và lưu trữ lượng sát thương đã triệt tiêu vào cơ chế Pain Bubble, tối đa lưu trữ bằng 25% HP tối đa của Kuma).",
+"title": "Paw-Paw Repulsion - Đệm Thịt Phản Xạ"
+},
+"s1": {
+"description": "Kuma phóng liên tiếp sóng xung kích vào hàng trước kẻ địch gây 110% ATK sát thương, có 40% tỷ lệ đẩy lùi nhịp hành động khiến mục tiêu giảm 10% Tốc độ trong 2 lượt và tạo Lá Chắn cho bản thân bằng 9% HP tối đa trong 1 lượt.",
+"title": "Tsuppari Pad Cannon - Liên Hoàn Pháo Đệm"
+},
+"s2": {
+"description": "Kuma chạm tay vào đồng đội có HP thấp nhất, xóa tối đa 2 hiệu ứng bất lợi trên mục tiêu đó, hồi phục cho họ lượng HP bằng 10% HP tối đa của Kuma và chuyển 30% lượng HP hồi phục thành giá trị tích trữ cho Pain Bubble.",
+"title": "Pain Extraction - Tách Rời Đau Đớn"
+},
+"ult": {
+"description": "Kuma nén không khí thành quả cầu hình bàn chân gấu khổng lồ rồi kích nổ giữa chiến trường, gây 165% ATK sát thương lên toàn bộ kẻ địch, giải phóng toàn bộ giá trị Pain Bubble đang tích trữ dưới dạng sát thương cộng thêm chia đều lên kẻ địch và có 30% tỷ lệ gây hiệu ứng Stun (Choáng) trong 1 lượt.",
+"title": "Ursus Shock - Hùng Chưởng Chấn Động"
+}
+}

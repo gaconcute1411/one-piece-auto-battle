@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_qaf5f"]
+
+[resource]
+script = ExtResource("1_qaf5f")
+id = "rayleigh"
+display_name = "Rayleigh"
+tier = "UR"
+role = "Haki / Đấu sĩ"
+cp_role = "DPS"
+hp = 11600
+atk = 1640
+mag = 320
+def = 570
+spd = 108
+crit = 0.17
+crit_dmg = 1.5
+accuracy = 0.12
+evasion = 0.05
+effect_res = 0.12
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Sword of the Dark King",
+"self_fx": [{
+"label": "Crit Damage+10%",
+"pct": 0.1,
+"stat": "crit_dmg",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [2.05],
+"ignore_def": 0.25,
+"name": "Advanced Armament Haki",
+"on_hit": [{
+"label": "DEF-12%",
+"pct": -0.12,
+"stat": "def",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"hits": [1.25],
+"name": "Conqueror's Haki",
+"on_hit": [{
+"label": "Chính xác-20%",
+"pct": -0.2,
+"stat": "accuracy",
+"t": "mod",
+"turns": 1
+}],
+"special_target_high_atk": {
+"chance": 0.5,
+"t": "stun",
+"turns": 1
+},
+"target": "enemy_row"
+},
+"ult": {
+"energy_on_kill": 30,
+"force_crit_below": 0.4,
+"hits": [4.9],
+"ignore_def": 0.3,
+"name": "Dark King: Haki Severance",
+"target": "enemy"
+}
+}
+profile = {
+"basic": {
+"description": "Rayleigh rút kiếm trong nháy mắt, tung một nhát chém bọc Haki vào một mục tiêu gây 90% ATK sát thương và tăng 10% Crit Damage cho bản thân trong 1 lượt.",
+"title": "Sword of the Dark King - Kiếm Trảm Vua Bóng Tối"
+},
+"passive": {
+"description": "Rayleigh nhận thêm 12% Crit Rate và 15% Chính xác. Toàn bộ đòn tấn công của ông bỏ qua 15% DEF của mục tiêu. Mỗi khi Rayleigh sử dụng Skill 1 hoặc Skill 2, ông tích lũy 1 tầng Haki Mastery (Tinh Thông Haki – trạng thái cường hóa riêng của Rayleigh, tối đa 3 tầng và duy trì đến hết trận; mỗi tầng tăng 5% ATK và 4% Crit Rate).",
+"title": "Dark King's Haki - Bá Vương Haki"
+},
+"s1": {
+"description": "Rayleigh truyền Haki Vũ Trang cao cấp xuyên qua cơ thể đối thủ, gây 205% ATK sát thương lên một mục tiêu, bỏ qua 25% DEF và giảm thêm 12% DEF của mục tiêu trong 2 lượt.",
+"title": "Advanced Armament Haki - Haki Vũ Trang Cao Cấp"
+},
+"s2": {
+"description": "Rayleigh giải phóng Haki Bá Vương thành một đợt sóng áp chế, gây 125% ATK sát thương lên hàng ngang kẻ địch. Mục tiêu có ATK cao nhất có 50% tỷ lệ chịu hiệu ứng Stun (Choáng) trong 1 lượt; các mục tiêu còn lại bị giảm 20% Chính xác trong 1 lượt.",
+"title": "Conqueror's Haki - Bá Vương Sắc"
+},
+"ult": {
+"description": "Rayleigh tập trung toàn bộ Haki vào lưỡi kiếm rồi tung nhát chém tối thượng vào một mục tiêu, gây 490% ATK sát thương (bỏ qua 30% DEF). Nếu mục tiêu còn dưới 40% HP, đòn đánh chắc chắn chí mạng. Nếu mục tiêu bị hạ gục, Rayleigh hồi ngay 30 nộ.",
+"title": "Dark King: Haki Severance - Vua Bóng Tối: Haki Trảm"
+}
+}

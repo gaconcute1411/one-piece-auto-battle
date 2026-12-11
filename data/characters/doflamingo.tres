@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_lq7qv"]
+
+[resource]
+script = ExtResource("1_lq7qv")
+id = "doflamingo"
+display_name = "Doflamingo"
+tier = "SSR"
+role = "Điều khiển / Chảy máu"
+cp_role = "DPS"
+hp = 8900
+atk = 210
+mag = 1240
+def = 410
+spd = 104
+crit = 0.14
+crit_dmg = 1.45
+accuracy = 0.12
+evasion = 0.06
+effect_res = 0.1
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.75],
+"name": "Five Color Strings",
+"on_hit": [{
+"cap_pct": 0.6,
+"chance": 0.5,
+"dmg_pct": 0.04,
+"scale": "mag",
+"t": "bleed",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.5],
+"name": "Parasite",
+"on_hit": [{
+"chance": 0.4,
+"t": "confusion",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s2": {
+"bonus_if": {
+"if": "bleed",
+"pct": 0.2
+},
+"cd": 3,
+"hits": [1.2],
+"name": "Overheat",
+"on_hit": [{
+"cap_pct": 0.6,
+"chance": 0.6,
+"dmg_pct": 0.04,
+"scale": "mag",
+"t": "bleed",
+"turns": 2
+}],
+"target": "enemy_row"
+},
+"ult": {
+"hits": [0.7, 0.7, 0.7],
+"ignore_def": 0.2,
+"name": "Divine String Execution",
+"on_hit": [{
+"cap_pct": 0.6,
+"dmg_pct": 0.04,
+"scale": "mag",
+"t": "bleed",
+"turns": 2
+}],
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Doflamingo vung tay tạo năm sợi tơ sắc bén cào xé một mục tiêu gây 75% MAG sát thương và có 50% tỷ lệ gây hiệu ứng Bleed (mất 4% HP tối đa mỗi lượt, không vượt quá 60% MAG của Doflamingo) trong 2 lượt.",
+"title": "Five Color Strings – Ngũ Sắc Tuyến"
+},
+"passive": {
+"description": "Mỗi khi kẻ địch chịu sát thương từ hiệu ứng Bleed hoặc mất lượt do khống chế, Doflamingo nhận 1 tầng Awakening Thread (Tơ Thức Tỉnh – trạng thái cường hóa tơ riêng của Doflamingo, tối đa 4 tầng và duy trì đến hết trận; mỗi tầng tăng 4% MAG và 4% Crit Damage).",
+"title": "String Puppeteer - Bậc Thầy Rối Tơ"
+},
+"s1": {
+"description": "Doflamingo bắn sợi tơ điều khiển một mục tiêu gây 150% MAG sát thương và có 40% tỷ lệ gây hiệu ứng Confusion (Hỗn Loạn) trong 1 lượt.",
+"title": "Parasite - Ký Sinh Tuyến"
+},
+"s2": {
+"description": "Doflamingo quất sợi roi tơ nung đỏ xuyên qua hàng ngang kẻ địch gây 120% MAG sát thương kèm 60% tỷ lệ gây hiệu ứng Bleed (mất 4% HP tối đa, tối đa 60% MAG) trong 2 lượt. Nếu mục tiêu đang chịu hiệu ứng Bleed, sát thương của kỹ năng tăng thêm 20%.",
+"title": "Overheat - Nhiệt Tuyến"
+},
+"ult": {
+"description": "Doflamingo thức tỉnh năng lực tạo một lồng tơ khổng lồ bao phủ toàn bộ kẻ địch, những sợi tơ sắc bén đâm xuyên từng kẻ địch 3 lần, mỗi lần gây 70% MAG sát thương (Tổng 210% MAG lên mỗi mục tiêu, bỏ qua 20% DEF) và chắc chắn gây Bleed.",
+"title": "Divine String Execution – Thần Tuyến Tuyệt Sát"
+}
+}

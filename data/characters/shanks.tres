@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_g3oeo"]
+
+[resource]
+script = ExtResource("1_g3oeo")
+id = "shanks"
+display_name = "Shanks"
+tier = "UR"
+role = "Sát thương / Chí mạng"
+cp_role = "DPS"
+hp = 11500
+atk = 1700
+mag = 320
+def = 560
+spd = 110
+crit = 0.16
+crit_dmg = 1.5
+accuracy = 0.12
+evasion = 0.06
+effect_res = 0.14
+battle_color = Color(0.8, 0.2, 0.2, 1)
+faces_right = true
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Gryphon Slash",
+"self_fx": [{
+"label": "Crit Rate+15%",
+"pct": 0.15,
+"stat": "crit",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"dispel": 1,
+"hits": [2.1],
+"name": "Conqueror's Pressure",
+"on_hit": [{
+"chance": 0.4,
+"t": "silence",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s2": {
+"cd": 4,
+"hits": [1.8],
+"ignore_def": 0.2,
+"name": "Haki Flash",
+"pre_fx": [{
+"label": "Haki Flash",
+"pct": 1.6,
+"stat": "crit_dmg",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy_column"
+},
+"ult": {
+"energy_if_splash_kill": 30,
+"hits": [5.1],
+"ignore_def": 0.3,
+"name": "Divine Departure",
+"splash": 1.4,
+"splash_if_kill": true,
+"target": "enemy"
+}
+}
+profile = {
+"basic": {
+"description": "Shanks vung thanh kiếm Gryphon bọc Haki Vũ Trang, chém một mục tiêu gây 90% ATK sát thương và tăng 15% Crit Rate cho bản thân trong 1 lượt.",
+"title": "Gryphon Slash – Trảm Kích Gryphon"
+},
+"passive": {
+"description": "Khi bắt đầu trận, Shanks giải phóng trường uy áp Conqueror's Dominance (hào quang Haki Bá Vương áp chế riêng của Shanks lên toàn đội hình địch), giảm 10% ATK và 10% MAG của toàn bộ kẻ địch trong 2 lượt. Các đòn tấn công của Shanks bỏ qua 20% DEF của mục tiêu và tăng 15% Chính xác.",
+"title": "Conqueror's Dominance - Bá Vương Uy Áp"
+},
+"s1": {
+"description": "Shanks dồn Haki Bá Vương vào mũi kiếm đâm thẳng một mục tiêu gây 210% ATK sát thương, xóa 1 hiệu ứng có lợi của mục tiêu và có 40% tỷ lệ gây hiệu ứng Silence (Câm Lặng) trong 1 lượt.",
+"title": "Conqueror's Pressure - Áp Chế Bá Vương"
+},
+"s2": {
+"description": "Shanks lướt đi với tốc độ cao, chém xuyên hàng dọc kẻ địch gây 180% ATK sát thương kèm thêm 160% Crit Damage. Nếu mục tiêu có HP trên 70%, sát thương của kỹ năng tăng thêm 20%.",
+"title": "Haki Flash - Hào Quang Haki"
+},
+"ult": {
+"description": "Shanks truyền toàn bộ Haki Bá Vương vào thanh Gryphon, tung nhát chém hủy diệt vào một mục tiêu gây 510% ATK sát thương (bỏ qua 30% DEF). Nếu mục tiêu bị hạ gục, Shanks lan tỏa sóng xung kích gây 140% ATK sát thương lên toàn bộ kẻ địch còn lại và hồi ngay 30 nộ (tối đa 1 lần mỗi lượt).",
+"title": "Divine Departure - Thần Tị"
+}
+}

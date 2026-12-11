@@ -142,7 +142,7 @@ static func character_view(id: String, body_height: float, view_size: Vector2, s
 	var anchor := Node2D.new()
 	anchor.position = Vector2(view_size.x * 0.5, view_size.y - 4.0)
 	holder.add_child(anchor)
-	var art_scale: float = float(GameData.CHARACTER_ART_SCALE.get(id, 1.0))
+	var art_scale: float = GameData.character_art_scale(id)
 	var max_height: float = maxf(8.0, view_size.y - 8.0)
 	var display_height: float = minf(body_height * art_scale, max_height)
 	var sprite: CanvasItem = CHARACTER_ANIMATIONS.create_sprite(id, display_height, 0)
