@@ -29,16 +29,19 @@ const SCENE_BATTLE := "res://battle.tscn"
 const TIER_ORDER := ["UR", "SP", "SSR"]
 const TIER_RANK := {"UR": 3, "SP": 2, "SSR": 1}
 
-# Kích thước ảnh theo bảng tham khảo, quy đổi theo Zoro = 1.00 (~230 px).
+# Kích thước ảnh theo bảng tham khảo, quy đổi theo Garp = 1.00 (~287.5 px).
 const CHARACTER_ART_SCALE := {
-	"chopper": 0.60,
-	"zoro": 1.00, "reiju": 1.00, "ace": 1.00, "sabo": 1.00, "rayleigh": 1.00,
-	"law": 1.00, "shanks": 1.00, "marco": 1.00, "teach": 1.00, "enel": 1.00,
-	"sengoku": 1.25, "garp": 1.25, "aokiji": 1.25, "jinbei": 1.25, "kizaru": 1.25,
-	"doflamingo": 1.25, "akainu": 1.25, "jozu": 1.25, "kuma": 1.25, "magellan": 1.25,
-	"whitebeard": 1.40, "kaido": 1.40, "shirahoshi": 1.40,
+	"chopper": 0.48,
+	"zoro": 0.95, "reiju": 0.80, "ace": 0.80, "sabo": 0.80, "rayleigh": 0.80,
+	"law": 0.80, "shanks": 0.90, "marco": 0.80, "teach": 0.80, "enel": 0.80,
+	"sengoku": 1.00, "garp": 1.00, "aokiji": 1.00, "jinbei": 1.00, "kizaru": 1.00,
+	"doflamingo": 1.00, "akainu": 1.00, "jozu": 1.00, "kuma": 1.00, "magellan": 1.00,
+	"whitebeard": 1.12, "kaido": 1.12, "shirahoshi": 1.12,
+	"mihawk": 1.00, "oden": 1.12, "dragon": 1.00, "big_mom": 1.15,
+	"buggy": 0.90, "boa_hancock": 1.00, "mansherry": 0.72,
+	"ivankov": 1.00, "vivi": 0.90,
 }
-const CHARACTER_ART_REFERENCE_HEIGHT := 230.0
+const CHARACTER_ART_REFERENCE_HEIGHT := 287.5
 
 # Tỉ lệ ra mỗi bậc (tổng = 1.0)
 const TIER_RATES := {"UR": 0.02, "SP": 0.13, "SSR": 0.85}
@@ -327,6 +330,16 @@ const BASE_STATS := {
 	"sengoku": {"hp": 15000, "atk": 1250, "mag": 280, "def": 800}, "whitebeard": {"hp": 13800, "atk": 1480, "mag": 280, "def": 700},
 	"shirahoshi": {"hp": 11000, "atk": 200, "mag": 1380, "def": 460}, "magellan": {"hp": 11200, "atk": 260, "mag": 1380, "def": 520},
 	"kuma": {"hp": 12000, "atk": 1000, "mag": 200, "def": 600}, "teach": {"hp": 10200, "atk": 260, "mag": 1480, "def": 480},
+	# Base-level starting stats for the nine new characters; tuned to the existing tier bands.
+	"mansherry": {"hp": 12400, "atk": 200, "mag": 1600, "def": 560},
+	"mihawk": {"hp": 12000, "atk": 1820, "mag": 320, "def": 590},
+	"oden": {"hp": 13400, "atk": 1700, "mag": 320, "def": 660},
+	"dragon": {"hp": 12800, "atk": 300, "mag": 1500, "def": 620},
+	"big_mom": {"hp": 17200, "atk": 420, "mag": 1450, "def": 850},
+	"buggy": {"hp": 11200, "atk": 1510, "mag": 300, "def": 520},
+	"boa_hancock": {"hp": 9800, "atk": 220, "mag": 1470, "def": 450},
+	"ivankov": {"hp": 10300, "atk": 280, "mag": 1430, "def": 490},
+	"vivi": {"hp": 10100, "atk": 420, "mag": 1320, "def": 480},
 }
 
 # ---- Kinh tế khởi đầu & chiến đấu ----
@@ -348,36 +361,45 @@ const LOGIN_REWARDS := [
 # ---- Danh sách nhân vật: bậc + thông tin hiển thị ----
 # Phân bậc dưới đây là GỢI Ý tạm, bạn đổi tùy ý.
 const CHARACTERS := {
-	"kaido":   {"name": "Kaido",   "tier": "UR",  "role": "Đỡ đòn / Diện rộng", "cp_role": "Tank"},
-	"shanks":  {"name": "Shanks",  "tier": "UR",  "role": "Sát thương / Chí mạng", "cp_role": "DPS"},
-	"zoro":    {"name": "Zoro",    "tier": "SP",  "role": "Sát thương đơn mục tiêu", "cp_role": "DPS"},
-	"ace":     {"name": "Ace",     "tier": "SP",  "role": "Phép lửa / Phản đòn", "cp_role": "DPS"},
-	"sabo":    {"name": "Sabo",    "tier": "SP",  "role": "Phép lửa diện rộng", "cp_role": "DPS"},
-	"chopper": {"name": "Chopper", "tier": "SSR", "role": "Hồi máu / Hỗ trợ", "cp_role": "Healer"},
-	"jinbei":  {"name": "Jinbei",  "tier": "SSR", "role": "Đỡ đòn / Phản công", "cp_role": "Tank"},
-	"reiju":   {"name": "Reiju",   "tier": "SSR", "role": "Độc / Giảm hồi máu", "cp_role": "DPS"},
-	"marco": {"name": "Marco", "tier": "UR", "role": "Hồi máu / Hộ vệ", "cp_role": "Healer"},
-	"aokiji": {"name": "Aokiji", "tier": "SP", "role": "Đóng băng / Khống chế", "cp_role": "DPS"},
-	"enel": {"name": "Enel", "tier": "SP", "role": "Điện / Tốc độ", "cp_role": "DPS"},
-	"akainu": {"name": "Akainu", "tier": "UR", "role": "Dung nham / Sát thương diện rộng", "cp_role": "DPS"},
-	"doflamingo": {"name": "Doflamingo", "tier": "SSR", "role": "Điều khiển / Chảy máu", "cp_role": "DPS"},
-	"garp": {"name": "Garp", "tier": "UR", "role": "Phá giáp / Đơn mục tiêu", "cp_role": "DPS"},
+	"kaido":   {"name": "Kaido",   "tier": "UR",  "role": "Đỡ đòn / Chống chịu tăng dần", "cp_role": "Tank"},
+	"shanks":  {"name": "Shanks",  "tier": "UR",  "role": "Sát thủ / Haki Bá Vương", "cp_role": "DPS"},
+	"zoro":    {"name": "Zoro",    "tier": "SP",  "role": "Sát thủ / Kết liễu", "cp_role": "DPS"},
+	"ace":     {"name": "Ace",     "tier": "SP",  "role": "Pháp sư / Thiêu đốt", "cp_role": "DPS"},
+	"sabo":    {"name": "Sabo",    "tier": "SP",  "role": "Pháp sư / Phá giáp", "cp_role": "DPS"},
+	"chopper": {"name": "Chopper · Monster Point", "tier": "SP", "role": "Hồi máu / Lá chắn", "cp_role": "Healer"},
+	"jinbei":  {"name": "Jinbei",  "tier": "SSR", "role": "Đỡ đòn / Chia sẻ sát thương", "cp_role": "Tank"},
+	"reiju":   {"name": "Reiju",   "tier": "SSR", "role": "Hỗ trợ / Kháng độc", "cp_role": "Healer"},
+	"marco": {"name": "Marco", "tier": "UR", "tier_variant": "Tier 2", "role": "Hồi máu / Hộ vệ / Hồi sinh", "cp_role": "Healer"},
+	"aokiji": {"name": "Aokiji", "tier": "SP", "role": "Pháp sư / Đóng băng", "cp_role": "DPS"},
+	"enel": {"name": "Enel", "tier": "SP", "role": "Pháp sư / Điện giật / Choáng", "cp_role": "DPS"},
+	"akainu": {"name": "Akainu", "tier": "UR", "role": "Pháp sư / Thiêu đốt / Kết liễu", "cp_role": "DPS"},
+	"doflamingo": {"name": "Doflamingo", "tier": "SSR", "role": "Pháp sư / Chảy máu / Khống chế", "cp_role": "DPS"},
+	"garp": {"name": "Garp", "tier": "UR", "role": "Đấu sĩ / Choáng / Phá giáp", "cp_role": "DPS"},
 	"jozu": {"name": "Jozu", "tier": "SSR", "role": "Đỡ đòn / Phản sát thương", "cp_role": "Tank"},
-	"rayleigh": {"name": "Rayleigh", "tier": "UR", "role": "Haki / Đấu sĩ", "cp_role": "DPS"},
-	"kizaru": {"name": "Kizaru", "tier": "SP", "role": "Tốc độ / Ám sát", "cp_role": "DPS"},
-	"law": {"name": "Law", "tier": "SP", "role": "Hồi máu / Lá chắn", "cp_role": "Healer"},
-	"sengoku": {"name": "Sengoku", "tier": "UR", "role": "Đỡ đòn / Hỗ trợ đội", "cp_role": "Tank"},
-	"whitebeard": {"name": "Whitebeard", "tier": "UR", "role": "Chấn động / Đấu sĩ", "cp_role": "DPS"},
-	"shirahoshi": {"name": "Shirahoshi", "tier": "SP", "role": "Hồi máu / Hải Vương", "cp_role": "Healer"},
-	"magellan": {"name": "Magellan", "tier": "SP", "role": "Độc / Diện rộng", "cp_role": "DPS"},
-	"kuma": {"name": "Kuma", "tier": "SSR", "role": "Đỡ đòn / Khống chế", "cp_role": "Tank"},
-	"teach": {"name": "Teach", "tier": "SP", "role": "Hắc ám / Phá buff", "cp_role": "DPS"},
+	"rayleigh": {"name": "Rayleigh", "tier": "UR", "role": "Đấu sĩ / Phản đòn / Khống chế", "cp_role": "DPS"},
+	"kizaru": {"name": "Kizaru", "tier": "SP", "role": "Sát thủ / Đánh hàng sau", "cp_role": "DPS"},
+	"law": {"name": "Law", "tier": "SP", "role": "Hỗ trợ / Giải khống chế / Tạo khiên", "cp_role": "Healer"},
+	"sengoku": {"name": "Sengoku", "tier": "UR", "role": "Đỡ đòn / Tăng phòng thủ đội", "cp_role": "Tank"},
+	"whitebeard": {"name": "Whitebeard", "tier": "UR", "role": "Đấu sĩ / Chấn động", "cp_role": "DPS"},
+	"shirahoshi": {"name": "Shirahoshi", "tier": "UR", "tier_variant": "Tier 1", "role": "Hồi máu / Thanh tẩy khống chế", "cp_role": "Healer"},
+	"magellan": {"name": "Magellan", "tier": "SP", "role": "Pháp sư / Độc / Chống hồi phục", "cp_role": "DPS"},
+	"kuma": {"name": "Kuma", "tier": "SSR", "role": "Đỡ đòn / Hấp thụ sát thương", "cp_role": "Tank"},
+	"teach": {"name": "Blackbeard", "tier": "SP", "role": "Pháp sư / Phá khiên", "cp_role": "DPS"},
+	"mansherry": {"name": "Mansherry", "tier": "UR", "tier_variant": "Tier 2", "role": "Hồi máu / Giải khống chế / Hồi phục theo thời gian", "cp_role": "Healer"},
+	"mihawk": {"name": "Mihawk", "tier": "UR", "tier_variant": "Tier 2", "role": "Đấu sĩ / Xuyên giáp / Phá khiên", "cp_role": "DPS"},
+	"oden": {"name": "Oden", "tier": "UR", "tier_variant": "Tier 2", "role": "Đấu sĩ / Mạnh lên khi mất máu", "cp_role": "DPS"},
+	"dragon": {"name": "Dragon", "tier": "UR", "tier_variant": "Tier 2", "role": "Hỗ trợ / Nạp nộ và tăng tốc", "cp_role": "Healer"},
+	"big_mom": {"name": "Big Mom", "tier": "UR", "tier_variant": "Tier 2", "role": "Đỡ đòn / Hút sinh lực", "cp_role": "Tank"},
+	"buggy": {"name": "Buggy", "tier": "UR", "tier_variant": "Tier 2", "role": "Đấu sĩ / Né tránh / Phản kích", "cp_role": "DPS"},
+	"boa_hancock": {"name": "Boa Hancock", "tier": "SP", "role": "Pháp sư / Hóa đá", "cp_role": "DPS"},
+	"ivankov": {"name": "Ivankov", "tier": "SP", "role": "Hồi máu / Giải khống chế / Tăng sức mạnh", "cp_role": "Healer"},
+	"vivi": {"name": "Vivi", "tier": "SP", "role": "Hồi máu / Nạp nộ / Tăng tốc", "cp_role": "Healer"},
 }
 
 const SKILL_NAMES := {
 	"zoro": ["Oni Giri", "Tatsu Maki", "Shishi Sonson", "Three Thousand Worlds"],
-	"chopper": ["Hoof Roseo", "Injection Shot", "Guard Point", "Cherry Blossom Miracle"],
-	"reiju": ["Pink Hornet", "Venom Breath", "Toxic Sting", "Vinsmoke Venom Storm"],
+	"chopper": ["Hoof Roseo", "Injection Shot", "Guard Point", "Monster Point"],
+	"reiju": ["Pink Hornet", "Antidote Mist", "Poison Mirror", "Vinsmoke Antidote Storm"],
 	"shanks": ["Gryphon Slash", "Conqueror's Pressure", "Haki Flash", "Divine Departure"],
 	"sabo": ["Dragon Claw Fist", "Hiken", "Dragon's Breath", "Flaming Dragon King"],
 	"jinbei": ["Five Thousand Tile True Punch", "Vagabond Drill", "Shark Brick Fist", "Ocean Current Shoulder Throw"],
@@ -399,6 +421,15 @@ const SKILL_NAMES := {
 	"magellan": ["Hydra", "Venom Road", "Chloro Ball", "Venom Demon: Hydra's Wrath"],
 	"kuma": ["Pad Cannon", "Tsuppari Pad Cannon", "Pain Extraction", "Ursus Shock"],
 	"teach": ["Black Vortex", "Kurouzu", "Black Hole", "Gura Gura no Mi: Shima Yurashi"],
+	"mansherry": ["Watering Can", "Dandelion Seeds", "Tears of Healing", "Garden of Hope"],
+	"mihawk": ["Kokuto Yoru", "Yoru Slash", "Duelist's Focus", "Hawk Eye's Judgement"],
+	"oden": ["Ame no Habakiri", "Enma Slash", "Nitoryu: Heaven and Hell", "Togen Totsuka"],
+	"dragon": ["Wind Blade", "Gale Command", "Storm Wall", "Storm of the Revolution"],
+	"big_mom": ["Napoleon Slash", "Soul Pocus", "Zeus: Thunder Bolt", "Prometheus: Heavenly Fire"],
+	"buggy": ["Bara Bara Hands", "Bara Bara Festival", "Bara Bara Cannon", "Muggy Ball: Great Chaos"],
+	"boa_hancock": ["Mero Mero Mellow", "Slave Arrow", "Perfume Femur", "Empress' Gaze"],
+	"ivankov": ["Hell Wink", "Tension Hormone", "Emporio Recovery", "Tension Hormone Max"],
+	"vivi": ["Peacock Slashers", "Carue Dash", "Rain Prayer", "Alabasta Peace Song"],
 }
 
 const SECONDARY_STATS := {
@@ -408,6 +439,15 @@ const SECONDARY_STATS := {
 	"doflamingo":{"spd":104,"crit":0.14,"crit_dmg":1.45,"accuracy":0.12,"evasion":0.06,"effect_res":0.10}, "garp":{"spd":98,"crit":0.12,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.03,"effect_res":0.14}, "jozu":{"spd":86,"crit":0.05,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.01,"effect_res":0.14}, "rayleigh":{"spd":108,"crit":0.17,"crit_dmg":1.50,"accuracy":0.12,"evasion":0.05,"effect_res":0.12},
 	"kizaru":{"spd":120,"crit":0.16,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.08,"effect_res":0.10}, "law":{"spd":108,"crit":0.08,"crit_dmg":1.30,"accuracy":0.10,"evasion":0.06,"effect_res":0.16}, "sengoku":{"spd":94,"crit":0.08,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.02,"effect_res":0.16}, "whitebeard":{"spd":92,"crit":0.10,"crit_dmg":1.40,"accuracy":0.08,"evasion":0.02,"effect_res":0.15},
 	"shirahoshi":{"spd":96,"crit":0.05,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.04,"effect_res":0.16}, "magellan":{"spd":94,"crit":0.10,"crit_dmg":1.40,"accuracy":0.12,"evasion":0.03,"effect_res":0.18}, "kuma":{"spd":92,"crit":0.05,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.03,"effect_res":0.16}, "teach":{"spd":97,"crit":0.14,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.04,"effect_res":0.12},
+	"mansherry":{"spd":101,"crit":0.05,"crit_dmg":1.30,"accuracy":0.08,"evasion":0.06,"effect_res":0.20},
+	"mihawk":{"spd":104,"crit":0.20,"crit_dmg":1.60,"accuracy":0.14,"evasion":0.05,"effect_res":0.12},
+	"oden":{"spd":100,"crit":0.13,"crit_dmg":1.50,"accuracy":0.10,"evasion":0.04,"effect_res":0.12},
+	"dragon":{"spd":110,"crit":0.05,"crit_dmg":1.30,"accuracy":0.12,"evasion":0.05,"effect_res":0.18},
+	"big_mom":{"spd":88,"crit":0.08,"crit_dmg":1.40,"accuracy":0.10,"evasion":0.01,"effect_res":0.18},
+	"buggy":{"spd":112,"crit":0.17,"crit_dmg":1.50,"accuracy":0.11,"evasion":0.12,"effect_res":0.08},
+	"boa_hancock":{"spd":108,"crit":0.12,"crit_dmg":1.45,"accuracy":0.13,"evasion":0.06,"effect_res":0.10},
+	"ivankov":{"spd":105,"crit":0.05,"crit_dmg":1.30,"accuracy":0.10,"evasion":0.05,"effect_res":0.14},
+	"vivi":{"spd":108,"crit":0.07,"crit_dmg":1.35,"accuracy":0.10,"evasion":0.08,"effect_res":0.12},
 }
 
 

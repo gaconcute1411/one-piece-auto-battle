@@ -1,0 +1,157 @@
+{
+  "source_archive": "D:/Godot/ingame_animation.zip",
+  "status": "staging-only; source images have not been applied to production animations",
+  "characters": {
+    "ace": {
+      "source_member": "ingame_animation/Bộ sprite Ace_ Hành trình lửa cháy.png",
+      "alpha": "usable_transparency",
+      "cleanup": "alpha_threshold",
+      "notes": "First idle cell has an overlapping header; count label conflicts with visible cells."
+    },
+    "akainu": {
+      "source_member": "ingame_animation/Bảng sprite hoạt ảnh Akainu dung nham.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "aokiji": {
+      "source_member": "ingame_animation/Bảng sprite hoạt ảnh Đô đốc Băng Giá.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "chopper": {
+      "source_member": "ingame_animation/Bảng sprite pixel Chopper phát sáng neon.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "doflamingo": {
+      "source_member": "ingame_animation/Bảng Sprite Hành Động Tím Hồng Neon.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "enel": {
+      "source_member": "ingame_animation/Bảng sprite chiến binh sấm sét pixel-art.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "garp": {
+      "source_member": "ingame_animation/Bảng sprite hoạt ảnh Thủy quân lửa đỏ.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "Automated dark-red color key damages aura pixels."
+    },
+    "jinbei": {
+      "source_member": "ingame_animation/Bộ khung hình Jinbei_ Quăng Vai Dòng Hải Lưu.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "Nonstandard sheet dimensions; calibrate cell boundaries manually."
+    },
+    "jozu": {
+      "source_member": "ingame_animation/Bảng sprite nhân vật Chiến Binh Pha Lê.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "kaido": {
+      "source_member": "ingame_animation/Bảng sprite pixel Kaido sấm tím.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "kizaru": {
+      "source_member": "ingame_animation/Bảng sprite Kizaru_ Ánh sáng phán quyết.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "kuma": {
+      "source_member": "ingame_animation/Bảng sprite Bartholomew Kuma neon tím.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "law": {
+      "source_member": "ingame_animation/Bảng sprite kỹ năng Room phát sáng.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "Automated cleanup requires a manually checked mask or transparent source export."
+    },
+    "magellan": {
+      "source_member": "ingame_animation/Bảng sprite phản diện long thần tím.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "marco": {
+      "source_member": "ingame_animation/Bảng sprite Marco_ Tái sinh phượng hoàng neon.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "rayleigh": {
+      "source_member": "ingame_animation/Bảng sprite chiến đấu Haki Tử Vương.png",
+      "alternate_source_member": "ingame_animation/Bảng sprite kiếm sĩ hắc ám tím.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "Two sheets depict the same character and repeat the same clip titles; choose a preferred source during visual review."
+    },
+    "reiju": {
+      "source_member": "ingame_animation/Bảng sprite hoạt ảnh độc dược neon Anime.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "sabo": {
+      "source_member": "ingame_animation/Bảng sprite pixel Sabo_ Vua Rồng Lửa.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "Custom header/row layout; do not use equal-height grid assumptions."
+    },
+    "sengoku": {
+      "source_member": "ingame_animation/Bảng Sprite Sengoku_ Sức Mạnh Chấn Động.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "Nonstandard sheet layout with a large left panel."
+    },
+    "shanks": {
+      "source_member": "ingame_animation/Bảng sprite kiếm sĩ tóc đỏ huyền thoại.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "shirahoshi": {
+      "source_member": "ingame_animation/Bảng sprite nàng tiên cá neon.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "teach": {
+      "source_member": "ingame_animation/Bảng sprite pixel Hải tặc Hố Đen.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "whitebeard": {
+      "source_member": "ingame_animation/Bảng sprite pixel-art chiến binh chấn động_Seeder.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    },
+    "zoro": {
+      "source_member": "ingame_animation/Bảng sprite Zoro_ Kỹ năng kiếm thuật neon.png",
+      "alpha": "flattened_or_weak_alpha",
+      "cleanup": "manual_background_cleanup_required",
+      "notes": "The sheet background is still visible after direct crop; preserve all character and aura pixels while cleaning it."
+    }
+  },
+  "ultimate_keyframes": {
+    "count": 23,
+    "alpha": "opaque",
+    "note": "All 23 sheets have opaque backgrounds; files exist for every roster member except Zoro."
+  },
+  "staging_policy": "Generated non-Ace idle previews are QA-only and retain background artifacts; do not wire them into the game."
+}

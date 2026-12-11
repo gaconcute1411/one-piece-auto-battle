@@ -1,0 +1,14 @@
+{
+  "source": "one_piece_idle_spritesheets.zip",
+  "frames": 8,
+  "order": "left-to-right, top row then bottom row",
+  "canvas": [
+    448,
+    576
+  ],
+  "pivot": [
+    224,
+    520
+  ],
+  "median_visible_height_px": 418.0
+}

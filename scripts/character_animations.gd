@@ -3,24 +3,53 @@ extends RefCounted
 ## Every character keeps one fixed display scale for idle, skills and ultimate.
 
 const BODY_REFERENCE_PX := {
-	"ace": 311.0, "akainu": 356.0, "aokiji": 364.0, "chopper": 305.0,
-	"doflamingo": 353.0, "enel": 337.0, "garp": 360.0, "jinbei": 341.0,
-	"jozu": 359.0, "kaido": 352.0, "kizaru": 366.0, "kuma": 354.0,
-	"law": 367.0, "magellan": 352.0, "marco": 359.0, "rayleigh": 351.0,
-	"reiju": 371.0, "sabo": 352.0, "sengoku": 374.0, "shanks": 332.0,
-	"shirahoshi": 362.0, "teach": 324.0, "whitebeard": 366.0, "zoro": 333.0,
+	"ace": 380.5, "akainu": 449.0, "aokiji": 409.5, "chopper": 370.0,
+	"doflamingo": 402.5, "enel": 415.5, "garp": 430.0, "jinbei": 365.5,
+	"jozu": 400.0, "kaido": 405.0, "kizaru": 411.5, "kuma": 411.0,
+	"law": 423.5, "magellan": 411.5, "marco": 396.5, "rayleigh": 471.0,
+	"reiju": 443.0, "sabo": 406.0, "sengoku": 402.5, "shanks": 490.5,
+	"shirahoshi": 418.0, "teach": 357.5, "whitebeard": 473.0, "zoro": 399.5,
+	"mansherry": 399.0, "mihawk": 473.0, "oden": 388.0, "dragon": 446.0,
+	"big_mom": 337.0, "buggy": 413.5, "boa_hancock": 406.0, "ivankov": 411.0, "vivi": 410.0,
 }
 const LEGACY_SKILL_BODY_REFERENCE_PX := {
 	"ace": 242.0, "chopper": 145.0, "jinbei": 181.0, "kaido": 340.0,
 	"reiju": 373.0, "sabo": 177.0, "shanks": 280.0, "zoro": 255.0,
 }
 const IDLE_PIVOTS := {
-	"ace": Vector2(183, 350), "akainu": Vector2(181, 395), "aokiji": Vector2(181, 393), "chopper": Vector2(183, 364),
-	"doflamingo": Vector2(178, 387), "enel": Vector2(183, 356), "garp": Vector2(182, 395), "jinbei": Vector2(183, 371),
-	"jozu": Vector2(176, 387), "kaido": Vector2(183, 389), "kizaru": Vector2(224, 448), "kuma": Vector2(179, 390),
-	"law": Vector2(224, 429), "magellan": Vector2(224, 429), "marco": Vector2(183, 388), "rayleigh": Vector2(180, 387),
-	"reiju": Vector2(182, 395), "sabo": Vector2(181, 388), "sengoku": Vector2(182, 395), "shanks": Vector2(183, 361),
-	"shirahoshi": Vector2(181, 376), "teach": Vector2(183, 347), "whitebeard": Vector2(183, 395), "zoro": Vector2(183, 384),
+	"ace": Vector2(224, 520),
+	"akainu": Vector2(224, 520),
+	"aokiji": Vector2(224, 520),
+	"chopper": Vector2(224, 520),
+	"doflamingo": Vector2(224, 520),
+	"enel": Vector2(224, 520),
+	"garp": Vector2(224, 520),
+	"jinbei": Vector2(224, 520),
+	"jozu": Vector2(224, 520),
+	"kaido": Vector2(224, 520),
+	"kizaru": Vector2(224, 520),
+	"kuma": Vector2(224, 520),
+	"law": Vector2(224, 520),
+	"magellan": Vector2(224, 520),
+	"marco": Vector2(224, 520),
+	"rayleigh": Vector2(224, 520),
+	"reiju": Vector2(224, 520),
+	"sabo": Vector2(224, 520),
+	"sengoku": Vector2(224, 520),
+	"shirahoshi": Vector2(224, 520),
+	"teach": Vector2(224, 520),
+	"whitebeard": Vector2(224, 520),
+	"zoro": Vector2(224, 520),
+	"mansherry": Vector2(224, 520),
+	"mihawk": Vector2(224, 520),
+	"oden": Vector2(224, 520),
+	"dragon": Vector2(224, 520),
+	"big_mom": Vector2(224, 520),
+	"buggy": Vector2(224, 520),
+	"boa_hancock": Vector2(224, 520),
+	"ivankov": Vector2(224, 520),
+	"vivi": Vector2(224, 520),
+	"shanks": Vector2(192, 470),
 }
 const SHARED_PIVOT := Vector2(312, 500)
 const DEFAULT_CANVAS := Vector2(768, 576)
@@ -37,15 +66,10 @@ const DEFAULT_CANVAS := Vector2(768, 576)
 ## Bỏ dấu # ở dòng mẫu để bật:
 const CLIP_LAYOUT := {
 	# Zoro attack sheets use different fixed cell sizes; these pivots keep the feet anchored.
-	"zoro": {
-		"s1": {"canvas": Vector2(362, 362), "pivot": Vector2(181, 325), "scale": 1.75},
-		"s2": {"canvas": Vector2(512, 512), "pivot": Vector2(256, 430), "scale": 1.30},
-		"ult": {"canvas": Vector2(544, 384), "pivot": Vector2(272, 355), "scale": 1.95},
-	},
 	# Marco's transformation uses a tall common canvas and a ground-locked pivot.
 	"marco": {
-		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 485), "scale": 1.0},
-		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 485), "scale": 1.0},
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 518), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 518), "scale": 1.0},
 		"ult": {"canvas": Vector2(1280, 1536), "pivot": Vector2(640, 1490), "scale": 0.55},
 	},
 	# Newly approved 8-frame idle sheets. The shared transparent canvas and per-character
@@ -79,16 +103,61 @@ const CLIP_LAYOUT := {
 		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
 	},
 	"garp": {
-		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
-		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 490), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 490), "scale": 1.0},
 	},
 	"jinbei": {
 		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
 		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
 	},
 	"jozu": {
-		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
-		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
+		"battle_loop": {"canvas": Vector2(448, 648), "pivot": Vector2(224, 533), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 648), "pivot": Vector2(224, 533), "scale": 1.0},
+	},
+	# User-supplied 4x2 idle sheets; fixed per-character foot anchors and size-preserving scales.
+	"reiju": {
+		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 460), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 460), "scale": 1.0},
+	},
+	"sabo": {
+		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 468), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 468), "scale": 1.0},
+	},
+	"shanks": {
+		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 470), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 470), "scale": 1.0},
+	},
+	"shirahoshi": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 490), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 490), "scale": 1.0},
+	},
+	"sengoku": {
+		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 489), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 489), "scale": 1.0},
+	},
+	"teach": {
+		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 472), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 472), "scale": 1.0},
+	},
+	"whitebeard": {
+		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 480), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 480), "scale": 1.0},
+	},
+	"rayleigh": {
+		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 474), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 474), "scale": 1.0},
+	},
+	"kuma": {
+		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 482), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 482), "scale": 1.0},
+	},
+	"zoro": {
+		"basic": {"canvas": Vector2(1600, 1200), "pivot": Vector2(1000, 1050), "scale": 0.54},
+		"s1": {"canvas": Vector2(362, 362), "pivot": Vector2(181, 325), "scale": 1.75},
+		"s2": {"canvas": Vector2(512, 512), "pivot": Vector2(256, 430), "scale": 1.30},
+		"ult": {"canvas": Vector2(544, 384), "pivot": Vector2(272, 355), "scale": 1.95},
+		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 475), "scale": 1.0},
+		"idle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 475), "scale": 1.0},
 	},
 	# "kaido": {"ult": {"canvas": Vector2(1536, 1152), "pivot": Vector2(560, 1000), "scale": 1.0}},
 }
@@ -96,6 +165,10 @@ const CLIP_LAYOUT := {
 
 ## Trả về canvas / pivot / scale của một clip. tex_size là kích thước frame thực tế của clip.
 static func layout_for(id: String, clip: String, tex_size: Vector2) -> Dictionary:
+	# Imported 4x2 idle sheets share a normalized 448x576 canvas and grounded pivot.
+	# Keep this rule ahead of legacy per-character offsets so idle and battle_loop align.
+	if id != "shanks" and (clip == "battle_loop" or clip == "idle_loop"):
+		return {"canvas": Vector2(448, 576), "pivot": Vector2(224, 520), "scale": 1.0}
 	if CLIP_LAYOUT.has(id) and CLIP_LAYOUT[id].has(clip):
 		var custom: Dictionary = CLIP_LAYOUT[id][clip]
 		return {

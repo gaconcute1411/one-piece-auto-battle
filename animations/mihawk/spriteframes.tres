@@ -1,0 +1,76 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://animations/mihawk/idle_loop/f01.png" id="1_1ftwh"]
+[ext_resource type="Texture2D" path="res://animations/mihawk/idle_loop/f02.png" id="2_memj2"]
+[ext_resource type="Texture2D" path="res://animations/mihawk/idle_loop/f03.png" id="3_1qhnv"]
+[ext_resource type="Texture2D" path="res://animations/mihawk/idle_loop/f04.png" id="4_qbl57"]
+[ext_resource type="Texture2D" path="res://animations/mihawk/idle_loop/f05.png" id="5_lhres"]
+[ext_resource type="Texture2D" path="res://animations/mihawk/idle_loop/f06.png" id="6_311yl"]
+[ext_resource type="Texture2D" path="res://animations/mihawk/idle_loop/f07.png" id="7_52lcp"]
+[ext_resource type="Texture2D" path="res://animations/mihawk/idle_loop/f08.png" id="8_l2rtn"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_1ftwh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_memj2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_1qhnv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_qbl57")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_lhres")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_311yl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_52lcp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_l2rtn")
+}],
+"loop": 1,
+"name": &"battle_loop",
+"speed": 6.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_1ftwh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_memj2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_1qhnv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_qbl57")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_lhres")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_311yl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_52lcp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_l2rtn")
+}],
+"loop": 1,
+"name": &"idle_loop",
+"speed": 6.0
+}]

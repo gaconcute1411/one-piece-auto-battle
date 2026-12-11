@@ -1,0 +1,228 @@
+{
+  "grid": {
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      384,
+      512
+    ]
+  },
+  "texture_size": [
+    384,
+    512
+  ],
+  "frames": 8,
+  "clips_replaced": [
+    "battle_loop",
+    "idle_loop"
+  ],
+  "other_clips": "preserved",
+  "characters": {
+    "reiju": {
+      "source_attachment": "codex-clipboard-556763cb-79a9-45b5-b288-454af15a9738.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        460
+      ],
+      "runtime_scale": 0.7747,
+      "matched_old_idle_visible_height_px": 361,
+      "new_source_visible_height_px_median": 466.0,
+      "frame_count": 8
+    },
+    "sabo": {
+      "source_attachment": "codex-clipboard-249ea578-8199-4997-b0ed-6b7d80e21498.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        468
+      ],
+      "runtime_scale": 0.7203,
+      "matched_old_idle_visible_height_px": 327,
+      "new_source_visible_height_px_median": 454.0,
+      "frame_count": 8
+    },
+    "shanks": {
+      "source_attachment": "codex-clipboard-5f7513db-37bf-4a1b-a136-6b05b9721a74.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        470
+      ],
+      "runtime_scale": 0.6564,
+      "matched_old_idle_visible_height_px": 297,
+      "new_source_visible_height_px_median": 452.5,
+      "frame_count": 8
+    },
+    "shirahoshi": {
+      "source_attachment": "codex-clipboard-aa0b2514-29fb-46d6-9cc4-ab651bfd071f.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        490
+      ],
+      "runtime_scale": 0.7796,
+      "matched_old_idle_visible_height_px": 359,
+      "new_source_visible_height_px_median": 460.5,
+      "frame_count": 8
+    },
+    "sengoku": {
+      "source_attachment": "codex-clipboard-9d01cd52-0736-43af-a874-33120bfc7089.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        484
+      ],
+      "runtime_scale": 0.9057,
+      "matched_old_idle_visible_height_px": 365,
+      "new_source_visible_height_px_median": 403.0,
+      "frame_count": 8
+    },
+    "teach": {
+      "source_attachment": "codex-clipboard-696cec0b-5552-435f-8ff2-69fadcae10f4.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        472
+      ],
+      "runtime_scale": 0.7686,
+      "matched_old_idle_visible_height_px": 304,
+      "new_source_visible_height_px_median": 395.5,
+      "frame_count": 8
+    },
+    "whitebeard": {
+      "source_attachment": "codex-clipboard-06868e50-ab45-4682-a9b8-86ac14b815a4.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        480
+      ],
+      "runtime_scale": 0.9198,
+      "matched_old_idle_visible_height_px": 384,
+      "new_source_visible_height_px_median": 417.5,
+      "frame_count": 8
+    },
+    "rayleigh": {
+      "source_attachment": "codex-clipboard-0d01370c-f2f9-4ad7-89b9-e713f56f6212.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        474
+      ],
+      "runtime_scale": 0.7799,
+      "matched_old_idle_visible_height_px": 342,
+      "new_source_visible_height_px_median": 438.5,
+      "frame_count": 8
+    },
+    "kuma": {
+      "source_attachment": "codex-clipboard-452c1714-1970-4e95-a3ff-d908a54049ee.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        482
+      ],
+      "runtime_scale": 0.7746,
+      "matched_old_idle_visible_height_px": 330,
+      "new_source_visible_height_px_median": 426.0,
+      "frame_count": 8
+    },
+    "zoro": {
+      "source_attachment": "codex-clipboard-b79f3a44-d9e9-4614-8bd1-e290a9aba215.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "grid_indexing": "left-to-right, top row then bottom row",
+      "source_cell": [
+        384,
+        512
+      ],
+      "runtime_pivot": [
+        192,
+        475
+      ],
+      "runtime_scale": 0.6585,
+      "matched_old_idle_visible_height_px": 295,
+      "new_source_visible_height_px_median": 448.0,
+      "frame_count": 8
+    }
+  },
+  "old_unused_battle_loop_files_removed": [
+    "reiju",
+    "sabo",
+    "shanks",
+    "zoro"
+  ]
+}

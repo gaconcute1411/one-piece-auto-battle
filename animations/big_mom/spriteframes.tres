@@ -1,0 +1,76 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://animations/big_mom/idle_loop/f01.png" id="1_t6cy7"]
+[ext_resource type="Texture2D" path="res://animations/big_mom/idle_loop/f02.png" id="2_qdoy8"]
+[ext_resource type="Texture2D" path="res://animations/big_mom/idle_loop/f03.png" id="3_6qyy0"]
+[ext_resource type="Texture2D" path="res://animations/big_mom/idle_loop/f04.png" id="4_qpt6u"]
+[ext_resource type="Texture2D" path="res://animations/big_mom/idle_loop/f05.png" id="5_7vq2w"]
+[ext_resource type="Texture2D" path="res://animations/big_mom/idle_loop/f06.png" id="6_sbkyx"]
+[ext_resource type="Texture2D" path="res://animations/big_mom/idle_loop/f07.png" id="7_iyp5j"]
+[ext_resource type="Texture2D" path="res://animations/big_mom/idle_loop/f08.png" id="8_vi25l"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_t6cy7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_qdoy8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_6qyy0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_qpt6u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_7vq2w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_sbkyx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_iyp5j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_vi25l")
+}],
+"loop": 1,
+"name": &"battle_loop",
+"speed": 6.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_t6cy7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_qdoy8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_6qyy0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_qpt6u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_7vq2w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_sbkyx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_iyp5j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_vi25l")
+}],
+"loop": 1,
+"name": &"idle_loop",
+"speed": 6.0
+}]

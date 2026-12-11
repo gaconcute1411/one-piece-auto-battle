@@ -1,0 +1,76 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://animations/buggy/idle_loop/f01.png" id="1_c2bfm"]
+[ext_resource type="Texture2D" path="res://animations/buggy/idle_loop/f02.png" id="2_mmdy4"]
+[ext_resource type="Texture2D" path="res://animations/buggy/idle_loop/f03.png" id="3_hxr08"]
+[ext_resource type="Texture2D" path="res://animations/buggy/idle_loop/f04.png" id="4_j2vaa"]
+[ext_resource type="Texture2D" path="res://animations/buggy/idle_loop/f05.png" id="5_422jl"]
+[ext_resource type="Texture2D" path="res://animations/buggy/idle_loop/f06.png" id="6_ir3jx"]
+[ext_resource type="Texture2D" path="res://animations/buggy/idle_loop/f07.png" id="7_d8uxu"]
+[ext_resource type="Texture2D" path="res://animations/buggy/idle_loop/f08.png" id="8_ognjr"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_c2bfm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_mmdy4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_hxr08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_j2vaa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_422jl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_ir3jx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_d8uxu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_ognjr")
+}],
+"loop": 1,
+"name": &"battle_loop",
+"speed": 6.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_c2bfm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_mmdy4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_hxr08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_j2vaa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_422jl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_ir3jx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_d8uxu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_ognjr")
+}],
+"loop": 1,
+"name": &"idle_loop",
+"speed": 6.0
+}]

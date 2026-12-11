@@ -214,6 +214,9 @@ var next_uid: int = 0
 var current_uid: int = -1
 var action_id: int = 0
 var current_round: int = 1
+var round_team_damage: Dictionary = {0: 0, 1: 0}
+var round_team_sustain: Dictionary = {0: 0, 1: 0}
+var round_team_damage_forecast: Dictionary = {0: 0, 1: 0}
 var marco_ult_backdrop: ColorRect
 var marco_ult_backdrop_tween: Tween
 
@@ -826,6 +829,9 @@ func initialize_character_roster() -> void:
 			for i in range(skill_keys.size()):
 				entry["skills"][skill_keys[i]]["name"] = GameData.SKILL_NAMES[id][i]
 		apply_v2_skill_tuning(id, entry["skills"])
+		apply_redesign_skill_tuning(id, entry["skills"])
+		apply_pdf_v31_tuning(id, entry["skills"])
+		apply_pdf_v31_effect_limits(id, entry["skills"])
 	roster["training_dummy"] = {
 		"name": "Hình nộm", "hp": 250000, "atk": 0, "mag": 0, "def": 0,
 		"spd": 1, "main": "atk", "crit": 0.0, "crit_dmg": 1.0,
@@ -923,7 +929,7 @@ func apply_v2_skill_tuning(id: String, skills: Dictionary) -> void:
 			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy", "hits": [4.9], "ignore_def": 0.3, "force_crit_below": 0.4, "energy_on_kill": 30}
 		"kizaru":
 			skills["basic"] = {"name": GameData.SKILL_NAMES[id][0], "target": "enemy", "hits": [0.85], "on_hit": [{"t": "mod", "stat": "accuracy", "pct": -0.12, "turns": 1, "label": "Chính xác-12%"}]}
-			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "enemy_high_atk", "hits": [1.95], "on_hit": [{"t": "mod", "stat": "accuracy", "pct": -0.2, "turns": 1, "label": "Chính xác-20%"}]}
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "enemy_high_atk_back", "hits": [1.8], "on_hit": [{"t": "mod", "stat": "accuracy", "pct": -0.2, "turns": 1, "label": "Chính xác-20%"}]}
 			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy", "hits": [1.05, 1.05], "second_hit_crit_if_hp_below": {"hp": 0.5, "crit": 0.35}}
 			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_all", "hits": [2.3], "ignore_def": 0.2, "bonus_lowest": 1.2}
 		"whitebeard":
@@ -976,6 +982,225 @@ func apply_v2_skill_tuning(id: String, skills: Dictionary) -> void:
 			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_front", "shield": {"pct": 0.12, "scale": "max_hp", "to": "targets"}, "self_fx": [{"t": "mod", "stat": "def", "pct": 0.15, "turns": 1, "label": "DEF+15%"}]}
 			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy_front", "hits": [1.4], "bonus_stat": {"stat": "max_hp", "pct": 0.06}, "dispel": 1, "on_hit": [{"t": "silence", "turns": 1, "chance": 0.5}]}
 			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_all", "hits": [2.1], "bonus_stat": {"stat": "max_hp", "pct": 0.1}, "on_hit": [{"t": "stun", "turns": 1, "chance": 0.4}], "self_heal": 0.15}
+
+
+func apply_redesign_skill_tuning(id: String, skills: Dictionary) -> void:
+	# Requested role and skill redesign. Values are percentages of the character's
+	# documented scaling stat (MAG/ATK), not raw HP percentages unless stated.
+	match id:
+		"reiju":
+			skills["basic"] = {"name": GameData.SKILL_NAMES[id][0], "target": "enemy", "hits": [0.7], "on_hit": [{"t": "poison", "turns": 2, "chance": 0.4, "stacks": 1}], "heal_lowest_ally": 0.4, "heal_lowest_ally_scale": "mag"}
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_low_two", "heal": {"pct": 1.1, "scale": "mag", "cleanse": 1}, "target_fx": [{"t": "poison_immune", "turns": 2}]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "ally_high_atk_and_low_hp", "shield": {"pct": 0.8, "scale": "mag", "to": "targets"}, "target_fx": [{"t": "poison_mirror", "turns": 2}]}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "ally_all", "heal": {"pct": 1.9, "scale": "mag", "cleanse": 1}, "team_fx": [{"t": "heal_over_time", "pct": 0.3, "scale": "mag", "turns": 2}], "enemy_fx": [{"t": "poison", "turns": 2, "stacks": 1, "dmg_pct": 0.04, "cap_pct": 0.75, "scale": "mag"}, {"t": "mod", "stat": "heal_in", "pct": -0.15, "turns": 2, "label": "Hồi phục nhận vào-15%"}]}
+		"marco":
+			skills["basic"] = {"name": GameData.SKILL_NAMES[id][0], "target": "enemy", "hits": [0.6], "heal_lowest_ally": 0.9, "heal_lowest_ally_scale": "mag"}
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_all", "heal": {"pct": 1.3, "scale": "mag", "cleanse_lowest": 1}, "team_fx": [{"t": "mod", "stat": "def", "pct": 0.15, "turns": 2}, {"t": "mod", "stat": "effect_res", "pct": 0.1, "turns": 2}]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "ally_high_atk_and_low_hp", "heal": {"pct": 1.0, "scale": "mag"}, "shield": {"pct": 0.18, "scale": "max_hp", "to": "targets"}}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "ally_all", "heal": {"pct": 3.4, "scale": "mag", "cleanse": 99}, "revive_ally": {"pct": 0.4, "once": true}, "team_fx": [{"t": "mod", "stat": "def", "pct": 0.1, "turns": 2}]}
+		"chopper":
+			skills["basic"]["heal_lowest_ally"] = 0.5
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_low_two", "heal": {"pct": 1.3, "scale": "mag", "cleanse": 1}, "energy_to_highest_atk": 30, "cond": "need_hurt"}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "ally_all", "shield": {"pct": 0.8, "scale": "mag", "to": "allies"}, "team_fx": [{"t": "mod", "stat": "def", "pct": 0.1, "turns": 2}]}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "ally_all", "heal": {"pct": 2.6, "scale": "mag", "cleanse": 1}, "team_fx": [{"t": "heal_over_time", "pct": 0.35, "scale": "mag", "turns": 2}], "self_fx": [{"t": "mod", "stat": "mag", "pct": 0.25, "turns": 2}, {"t": "mod", "stat": "heal_out", "pct": 0.2, "turns": 2}]}
+		"shirahoshi":
+			skills["basic"] = {"name": GameData.SKILL_NAMES[id][0], "target": "ally_low_two", "heal": {"pct": 0.55, "scale": "mag"}, "cleanse_lowest": 1}
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_all", "heal": {"pct": 1.0, "scale": "mag"}, "team_fx": [{"t": "heal_over_time", "pct": 0.35, "scale": "mag", "turns": 2}]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy_all", "team_shield": {"pct": 0.85, "scale": "mag"}, "enemy_fx": [{"t": "mod", "stat": "atk", "pct": -0.12, "turns": 1}]}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "ally_all", "heal": {"pct": 3.6, "scale": "mag", "cleanse": 99}, "energy_to_all": 30, "team_fx": [{"t": "mod", "stat": "def", "pct": 0.2, "turns": 2}, {"t": "mod", "stat": "effect_res", "pct": 0.2, "turns": 2}]}
+		"mansherry":
+			skills["basic"] = {"name": GameData.SKILL_NAMES[id][0], "target": "enemy", "hits": [0.5], "heal_lowest_ally": 0.8, "heal_lowest_ally_scale": "mag"}
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_all", "heal": {"pct": 0.95, "scale": "mag"}, "team_fx": [{"t": "heal_over_time", "pct": 0.3, "scale": "mag", "turns": 2}]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "ally_low", "heal": {"pct": 2.2, "scale": "mag", "cleanse": 99}, "shield": {"pct": 0.4, "scale": "mag", "to": "targets"}}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "ally_all", "heal": {"pct": 3.4, "scale": "mag", "cleanse": 1}, "team_fx": [{"t": "heal_over_time", "pct": 0.35, "scale": "mag", "turns": 3}], "self_fx": [{"t": "exhaustion", "turns": 1}]}
+		"mihawk":
+			skills["basic"]["hits"] = [1.0]
+			skills["basic"]["on_hit"] = [{"t": "mod", "stat": "def", "pct": -0.1, "turns": 2, "chance": 0.2, "label": "DEF-10%"}]
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "enemy", "hits": [1.4], "splash": 0.7}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy", "hits": [1.9], "ignore_def": 0.25, "crit_chance_bonus": 0.2}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_high_hp", "hits": [3.8], "ignore_def": 0.3, "force_crit": true, "energy_on_kill": 50}
+		"oden":
+			skills["basic"]["hits"] = [0.95]
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "enemy", "hits": [1.5], "self_damage_pct": 0.03, "on_hit": [{"t": "bleed", "turns": 2, "chance": 0.3, "dmg_pct": 0.05}]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy_row", "hits": [1.4], "on_hit": [{"t": "mod", "stat": "def", "pct": -0.1, "turns": 2, "label": "DEF-10%"}]}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_high_hp", "hits": [2.8], "ignore_def": 0.2, "splash": 1.2, "on_hit": [{"t": "mod", "stat": "def", "pct": -0.2, "turns": 2, "label": "DEF-20%"}]}
+		"dragon":
+			skills["basic"] = {"name": GameData.SKILL_NAMES[id][0], "target": "enemy", "hits": [0.8], "energy_to_highest_atk": 10}
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_all", "team_fx": [{"t": "mod", "stat": "spd", "pct": 0.2, "turns": 2}], "energy_to_all": 15}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy_row", "hits": [1.3], "on_hit": [{"t": "mod", "stat": "spd", "pct": -0.15, "turns": 2, "label": "SPD-15%"}]}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_all", "hits": [1.8], "on_hit": [{"t": "mod", "stat": "spd", "pct": -0.2, "turns": 2, "label": "SPD-20%"}], "team_fx": [{"t": "mod", "stat": "atk", "pct": 0.25, "turns": 2}, {"t": "mod", "stat": "spd", "pct": 0.2, "turns": 2}], "energy_to_all": 30}
+		"big_mom":
+			skills["basic"]["hits"] = [0.9]
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "enemy_low", "hits": [1.4], "lifesteal": 0.5, "on_hit": [{"t": "mod", "stat": "atk", "pct": -0.15, "turns": 2, "chance": 0.4, "label": "ATK-15%"}]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy_row", "hits": [1.5], "on_hit": [{"t": "mod", "stat": "spd", "pct": -0.15, "turns": 2, "chance": 0.4, "label": "SPD-15%"}]}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_all", "hits": [2.0], "on_hit": [{"t": "burn", "turns": 2, "dmg_pct": 0.04, "cap_pct": 0.6, "scale": "mag"}], "shield": {"pct": 0.25, "scale": "max_hp", "to": "self"}}
+		"buggy":
+			skills["basic"]["hits"] = [0.9]
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "enemy_low_two", "hits": [1.2]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy", "hits": [1.8], "splash": 0.8}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_all", "hits": [2.6], "on_hit": [{"t": "mod", "stat": "atk", "pct": -0.15, "turns": 2, "label": "ATK-15%"}]}
+		"boa_hancock":
+			skills["basic"]["hits"] = [0.85]
+			skills["basic"]["on_hit"] = [{"t": "petrify", "turns": 1, "chance": 0.15}]
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "enemy_front", "hits": [1.1], "on_hit": [{"t": "petrify", "turns": 1, "chance": 0.35}]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy_high_atk", "hits": [2.0], "bonus_if": {"if": "stun", "pct": 0.25}, "on_hit": [{"t": "mod", "stat": "def", "pct": -0.15, "turns": 2}]}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_all", "hits": [1.7], "on_hit": [{"t": "petrify", "turns": 1, "chance": 0.5}]}
+		"ivankov":
+			skills["basic"] = {"name": GameData.SKILL_NAMES[id][0], "target": "enemy", "hits": [0.75], "heal_lowest_ally": 0.45, "heal_lowest_ally_scale": "mag"}
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_low_two", "heal": {"pct": 1.1, "scale": "mag"}, "team_fx": [{"t": "mod", "stat": "atk", "pct": 0.15, "turns": 2}]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "ally_all", "heal": {"pct": 0.9, "scale": "mag"}, "cleanse_lowest": 2}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "ally_all", "heal": {"pct": 2.5, "scale": "mag"}, "team_fx": [{"t": "mod", "stat": "atk", "pct": 0.2, "turns": 2}, {"t": "mod", "stat": "crit_dmg", "pct": 0.2, "turns": 2}]}
+		"vivi":
+			skills["basic"] = {"name": GameData.SKILL_NAMES[id][0], "target": "enemy", "hits": [0.7], "heal_lowest_ally": 0.45, "heal_lowest_ally_scale": "mag"}
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_low_two", "heal": {"pct": 1.0, "scale": "mag"}, "target_fx": [{"t": "mod", "stat": "spd", "pct": 0.15, "turns": 2}]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "ally_all", "team_fx": [{"t": "heal_over_time", "pct": 0.3, "scale": "mag", "turns": 2}], "energy_to_all": 15}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "ally_all", "heal": {"pct": 2.1, "scale": "mag", "cleanse": 1}, "team_fx": [{"t": "mod", "stat": "spd", "pct": 0.2, "turns": 2}, {"t": "mod", "stat": "effect_res", "pct": 0.15, "turns": 2}], "enemy_fx": [{"t": "mod", "stat": "atk", "pct": -0.1, "turns": 1}]}
+
+
+func apply_pdf_v31_tuning(id: String, skills: Dictionary) -> void:
+	# Final combat values from the approved v3.1 character-mechanics brief.
+	match id:
+		"shanks":
+			skills["basic"]["hits"] = [0.8]
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy", "hits": [3.2], "ignore_def": 0.25, "splash": 1.1, "splash_if_kill": true}
+		"garp":
+			skills["s2"]["hits"] = [2.25]
+			skills["s2"]["on_hit"] = [{"t": "stun", "turns": 1, "chance": 0.4}, {"t": "mod", "stat": "taken", "pct": 0.12, "turns": 2, "label": "Nhận thêm sát thương"}]
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy", "hits": [3.8], "ignore_def": 0.25, "splash": 1.3}
+		"whitebeard":
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "enemy_all", "hits": [1.15]}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_all", "hits": [2.6], "missing_hp_bonus": 0.018, "energy_on_cast": 20}
+		"kaido":
+			skills["s2"]["max_hp_increase_pct_once"] = 0.15
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_all", "hits": [0.6], "bonus_target_max_hp_pct": 0.04, "max_hp_bonus_cap_atk": 0.5, "on_hit": [{"t": "burn", "turns": 2}]}
+		"shirahoshi":
+			skills["ult"]["heal"]["pct"] = 3.4
+			skills["ult"]["hard_cc_cleanse"] = 99
+			skills["ult"]["energy_to_all"] = 20
+		"dragon":
+			skills["basic"]["hits"] = [0.8]
+			skills["basic"]["energy_to_highest_atk"] = 10
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "ally_all", "team_fx": [{"t": "mod", "stat": "spd", "pct": 0.18, "turns": 2}], "energy_to_top_two": 10}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy_row", "hits": [1.2], "on_hit": [{"t": "mod", "stat": "spd", "pct": -0.12, "turns": 2, "label": "SPD-12%"}]}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_all", "hits": [1.75], "on_hit": [{"t": "mod", "stat": "spd", "pct": -0.15, "turns": 2, "label": "SPD-15%"}], "team_fx": [{"t": "mod", "stat": "atk", "pct": 0.15, "turns": 2}, {"t": "mod", "stat": "spd", "pct": 0.15, "turns": 2}], "energy_to_all": 10}
+		"mihawk":
+			skills["s1"]["hits"] = [1.25]
+			skills["s1"]["ignore_def"] = 0.25
+			skills["s1"]["bonus_target_max_hp_pct"] = 0.04
+			skills["s2"]["hits"] = [1.55]
+			skills["s2"]["ignore_def"] = 0.35
+			skills["s2"]["bonus_target_max_hp_pct"] = 0.04
+			skills["ult"]["hits"] = [3.2]
+			skills["ult"]["ignore_def"] = 0.4
+			skills["ult"]["bonus_target_max_hp_pct"] = 0.04
+			skills["ult"]["break_shield"] = true
+		"oden":
+			skills["basic"]["hits"] = [0.85]
+			skills["s1"]["hits"] = [1.45]
+			skills["s1"]["ignore_def"] = 0.15
+			skills["s1"]["self_damage_pct"] = 0.05
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_high_hp", "hits": [3.0], "ignore_def": 0.25, "splash": 1.2, "on_hit": [{"t": "bleed", "turns": 2, "chance": 0.4, "dmg_pct": 0.04, "cap_pct": 0.6}]}
+		"buggy":
+			skills["basic"]["hits"] = [0.8]
+			skills["s1"] = {"name": GameData.SKILL_NAMES[id][1], "cd": 2, "target": "enemy_low_two", "hits": [1.15]}
+			skills["s2"] = {"name": GameData.SKILL_NAMES[id][2], "cd": 3, "target": "enemy", "hits": [1.6], "splash": 0.7}
+			skills["ult"] = {"name": GameData.SKILL_NAMES[id][3], "target": "enemy_column", "hits": [1.9], "on_hit": [{"t": "mod", "stat": "accuracy", "pct": -0.15, "turns": 2}, {"t": "mod", "stat": "taken", "pct": 0.1, "turns": 2}]}
+		"teach":
+			skills["s2"]["hits"] = [1.15]
+			skills["s2"]["weaken_shield_pct"] = 0.18
+			skills["ult"]["hits"] = [2.2]
+			skills["ult"]["on_hit"] = [{"t": "absorb_hits", "count": 2, "reflect": 0.25, "ignore_ult": true, "turns": 2, "label": "Hắc Ám Hấp Thụ"}]
+			skills["s2"]["break_shield_all"] = true
+			skills["ult"]["break_shield_all"] = true
+		"big_mom":
+			skills["s1"]["hits"] = [1.25]
+			skills["s1"]["lifesteal"] = 0.45
+			skills["ult"]["hits"] = [1.7]
+			skills["ult"]["shield"]["pct"] = 0.2
+		"akainu":
+			skills["basic"]["on_hit"] = [{"t": "magma_scorch", "turns": 2}]
+			skills["s1"]["ignore_def"] = 0.12
+			skills["s2"]["hits"] = [2.0]
+			skills["s2"]["ignore_def"] = 0.12
+			skills["ult"]["hits"] = [1.7]
+			skills["ult"]["ignore_def"] = 0.12
+		"sabo":
+			skills["s1"]["hits"] = [1.15]
+			skills["s2"]["hits"] = [0.85]
+			skills["ult"]["hits"] = [1.7]
+			for effect in skills["ult"].get("on_hit", []):
+				if effect.get("t", "") == "mod" and effect.get("stat", "") == "def":
+					effect["pct"] = -0.2
+		"ace":
+			skills["s1"]["detonate_burn"] = true
+			skills["ult"]["detonate_burn"] = true
+		"magellan":
+			skills["s2"]["on_hit_if"]["effects"][0]["chance"] = 0.4
+			skills["ult"]["hits"] = [1.7]
+			for effect in skills["ult"].get("on_hit", []):
+				if effect.get("t", "") == "mod" and effect.get("stat", "") == "heal_in":
+					effect["pct"] = -0.4
+		"sengoku":
+			skills["s1"]["hits"] = [1.2]
+			skills["s2"]["hits"] = [1.35]
+			skills["ult"]["hits"] = [1.65]
+			skills["ult"]["bonus_target_max_hp_pct"] = 0.3
+			skills["ult"]["max_hp_bonus_cap_atk"] = 0.7
+		"marco":
+			skills["ult"]["hard_cc_cleanse"] = 99
+			skills["ult"]["heal"]["pct"] = 1.9
+		"mansherry":
+			skills["s2"]["heal"]["pct"] = 1.0
+			skills["s2"]["hard_cc_cleanse_lowest"] = 1
+			skills["ult"]["heal"]["pct"] = 2.6
+			skills["ult"]["hard_cc_cleanse"] = 99
+			skills["ult"]["energy_exhaust_self"] = true
+		"zoro":
+			skills["ult"]["hits"] = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+			skills["ult"]["energy_on_kill"] = 50
+			skills["ult"].erase("extra_turn_on_kill")
+		"jinbei":
+			skills["basic"]["hits"] = [0.7]
+			skills["ult"]["hits"] = [1.2]
+			skills["ult"]["on_hit"] = []
+		"jozu":
+			skills["basic"]["hits"] = [0.65]
+			skills["ult"]["hits"] = [1.2]
+		"reiju":
+			skills["ult"]["hits"] = [1.7]
+			for effect in skills["ult"].get("on_hit", []):
+				if effect.get("t", "") == "mod" and effect.get("stat", "") == "heal_in":
+					effect["pct"] = -0.25
+		"boa_hancock":
+			skills["ult"]["hits"] = [1.5]
+			skills["ult"]["on_hit"] = [{"t": "petrify", "turns": 1, "chance": 0.4}]
+			skills["ult"]["special_target_lowest_hard_cc"] = {"t": "petrify", "turns": 1, "guaranteed": true}
+		"aokiji":
+			skills["ult"].erase("freeze_if_chill")
+		"ivankov":
+			skills["s2"]["target"] = "ally_low"
+			skills["s2"]["hard_cc_cleanse_lowest"] = 1
+			skills["s2"]["heal"]["pct"] = 2.2
+		"law":
+			skills["s1"]["hard_cc_cleanse_highest_atk"] = 1
+		"kizaru":
+			skills["ult"]["hits"] = [1.9]
+			skills["ult"]["target"] = "enemy_high_atk"
+			skills["ult"]["on_hit"] = [{"t": "mod", "stat": "accuracy", "pct": -0.15, "turns": 2, "label": "Chính xác-15%"}]
+
+
+func apply_pdf_v31_effect_limits(id: String, skills: Dictionary) -> void:
+	# SP skills may carry at most two rider effects; the primary action stays intact.
+	if GameData.char_tier(id) != "SP":
+		return
+	for skill in skills.values():
+		var remaining: int = 2
+		for key in ["on_hit", "team_fx", "enemy_fx", "target_fx", "self_fx", "pre_fx"]:
+			if not skill.has(key) or not skill[key] is Array:
+				continue
+			if skill[key].size() > remaining:
+				skill[key] = skill[key].slice(0, maxi(0, remaining))
+			remaining = maxi(0, remaining - skill[key].size())
 
 
 func build_extra_character(id: String) -> Dictionary:
@@ -1248,7 +1473,7 @@ func strongest_buff(u: Dictionary, stat: String) -> float:
 
 func is_negative(f: Dictionary) -> bool:
 	var k = f["t"]
-	if k in ["bleed", "burn", "magma_scorch", "poison", "shock", "stun", "taunt", "silence", "confusion", "chill"]:
+	if k in ["bleed", "burn", "magma_scorch", "poison", "shock", "stun", "taunt", "silence", "confusion", "chill", "petrify", "exhaustion"]:
 		return true
 	if k == "mod":
 		var p = float(f["pct"])
@@ -1283,14 +1508,22 @@ func get_stat(u: Dictionary, stat: String) -> float:
 		pct += 0.05 * stack(u, "haki_mastery")
 	elif u["id"] == "rayleigh" and stat == "crit":
 		pct += 0.04 * stack(u, "haki_mastery")
-	elif u["id"] == "kaido" and stat in ["atk", "def"]:
-		pct += 0.03 * stack(u, "drunken_dragon")
+	elif u["id"] == "oden" and stat == "atk":
+		pct += 0.04 * mini(6, lost_steps)
+	elif u["id"] == "oden" and stat == "crit":
+		pct += 0.03 * mini(6, lost_steps)
+	elif u["id"] == "oden" and stat == "crit_dmg":
+		pct += 0.06 * mini(6, lost_steps)
 	elif u["id"] == "whitebeard" and stat == "atk":
 		pct += 0.1 * stack(u, "quake_counter")
 	elif u["id"] == "magellan" and stat == "poison_out":
 		pct += 0.08 * stack(u, "venom_core")
 	elif u["id"] == "reiju" and stat == "mag":
 		pct += 0.03 * stack(u, "poison_absorption")
+	elif u["id"] == "ivankov" and stat == "atk":
+		pct += 0.04 * stack(u, "hormone")
+	elif u["id"] == "boa_hancock" and stat == "mag":
+		pct += 0.03 * stack(u, "petrification_mastery")
 	if stat in ["crit", "crit_dmg", "accuracy", "evasion", "effect_res"]:
 		return maxf(0.0, float(u[stat]) + pct)
 	return float(u[stat]) * maxf(0.1, 1.0 + pct)
@@ -1328,7 +1561,7 @@ func move_to(u: Dictionary, pos: Vector2, t: float) -> void:
 # nhưng thêm splash, ví dụ Entei của Ace và Vagabond Drill của Jinbei).
 func cast_is_area(sk: Dictionary, targets: Array) -> bool:
 	var target_type: String = str(sk.get("target", "enemy"))
-	if target_type in ["enemy_all", "ally_all", "enemy_row", "enemy_column", "enemy_front", "enemy_back", "ally_low_two", "ally_high_atk_and_low_hp"]:
+	if target_type in ["enemy_all", "ally_all", "enemy_row", "enemy_column", "enemy_front", "enemy_back", "enemy_low_two", "ally_low_two", "ally_high_atk_and_low_hp"]:
 		return true
 	if sk.has("splash"):
 		return true
@@ -1546,6 +1779,84 @@ func add_fx(t: Dictionary, fx: Dictionary) -> void:
 	t["fx"].append(fx)
 
 
+func is_hard_cc_effect(fx: Dictionary) -> bool:
+	return String(fx.get("t", "")) == "stun" and String(fx.get("label", "")) in ["Choáng", "Đóng Băng", "Hóa đá", "Tê Liệt"]
+
+
+func apply_hard_cc(a: Dictionary, t: Dictionary, label: String, turns: int, guaranteed: bool = false) -> bool:
+	if not t["alive"] or int(t.get("cc_immunity_turns", 0)) > 0:
+		return false
+	add_fx(t, {"t": "stun", "turns": turns, "label": label})
+	t["cc_chain_count"] = int(t.get("cc_chain_count", 0)) + 1
+	if guaranteed:
+		t["cc_immunity_turns"] = maxi(int(t.get("cc_immunity_turns", 0)), 1)
+	return true
+
+
+func tier_skill_multiplier(u: Dictionary) -> float:
+	var character: Dictionary = GameData.CHARACTERS.get(String(u.get("id", "")), {})
+	var tier: String = String(character.get("tier", "SSR"))
+	if tier == "SSR":
+		return 1.0
+	if tier == "SP":
+		return 1.08
+	return 1.16 if String(character.get("tier_variant", "Tier 1")) == "Tier 2" else 1.24
+
+
+func grant_external_energy(source: Dictionary, receiver: Dictionary, amount: int) -> void:
+	if amount <= 0 or not receiver["alive"]:
+		return
+	var sources: Array = receiver.get("external_energy_sources", [])
+	if has_fx(receiver, "exhaustion"):
+		return
+	var uid: int = int(source.get("uid", -1))
+	var index: int = sources.find(uid)
+	if index < 0:
+		index = sources.size()
+		if index >= 3:
+			return
+		sources.append(uid)
+		receiver["external_energy_sources"] = sources
+	var factor: float = [1.0, 0.5, 0.25][index]
+	var granted: int = mini(35 - int(receiver.get("external_energy_round", 0)), int(round(float(amount) * factor)))
+	if granted <= 0:
+		return
+	receiver["external_energy_round"] = int(receiver.get("external_energy_round", 0)) + granted
+	receiver["energy"] = mini(100, int(receiver["energy"]) + granted)
+	refresh_unit(receiver)
+
+
+func grant_self_energy(unit: Dictionary, amount: int) -> void:
+	if int(unit.get("self_energy_round", -1)) == current_round:
+		return
+	unit["self_energy_round"] = current_round
+	unit["energy"] = mini(100, int(unit["energy"]) + amount)
+	refresh_unit(unit)
+
+
+func remaining_sustain_budget(team: int) -> int:
+	var opposing_team: int = 1 - team
+	var opposing_output: int = maxi(int(round_team_damage.get(opposing_team, 0)), int(round_team_damage_forecast.get(opposing_team, 0)))
+	var allowed: int = int(floor(float(opposing_output) * 0.5))
+	return maxi(0, allowed - int(round_team_sustain.get(team, 0)))
+
+
+func forecast_team_damage_output(team: int) -> int:
+	var attackers: Array = alive_units(team)
+	var defenders: Array = alive_units(1 - team)
+	if attackers.is_empty() or defenders.is_empty():
+		return 0
+	var average_defense: float = 0.0
+	for defender in defenders:
+		average_defense += get_stat(defender, "def")
+	average_defense /= float(defenders.size())
+	var expected: float = 0.0
+	for attacker in attackers:
+		var power: float = get_stat(attacker, String(attacker["main"])) * 0.85
+		expected += power * (1.0 - average_defense / (average_defense + 4000.0))
+	return int(round(expected))
+
+
 func apply_poison(a: Dictionary, t: Dictionary, n: int, requested_cap: float = -1.0) -> void:
 	var cap_pct: float = requested_cap if requested_cap >= 0.0 else 0.75 if a["id"] == "reiju" else 0.60
 	var dmg: int = int(minf(float(t["max_hp"]) * 0.04, float(get_stat(a, "mag")) * cap_pct))
@@ -1566,13 +1877,28 @@ func apply_poison(a: Dictionary, t: Dictionary, n: int, requested_cap: float = -
 func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 	if not t["alive"]:
 		return
-	if st.has("chance"):
+	var kind: String = String(st.get("t", ""))
+	var hard_cc_attempt: bool = kind in ["stun", "freeze", "petrify", "paralyze"]
+	if st.has("chance") and not bool(st.get("guaranteed", false)):
 		# Skill descriptions give the base proc chance; accuracy/effect resistance
 		# adjust it as modifiers instead of treating baseline accuracy as +100%.
-		var hit_chance: float = clampf(float(st["chance"]) + get_stat(a, "accuracy") - get_stat(t, "effect_res"), 0.05, 0.95)
+		var chain_factor: float = 1.0
+		if hard_cc_attempt:
+			var chain_count: int = int(t.get("cc_chain_count", 0))
+			chain_factor = 1.0 if chain_count == 0 else 0.5 if chain_count == 1 else 0.25
+		var hit_chance: float = clampf(float(st["chance"]) * chain_factor + get_stat(a, "accuracy") - get_stat(t, "effect_res"), 0.05, 0.95)
 		if randf() > hit_chance:
 			return
-	var kind = st["t"]
+	if kind == "poison_immune":
+		add_fx(t, {"t": "poison_immune", "turns": int(st.get("turns", 2)), "label": "Miễn nhiễm độc"})
+		return
+	if kind == "poison_mirror":
+		add_fx(t, {"t": "poison_mirror", "turns": int(st.get("turns", 2)), "source_uid": int(a["uid"]), "label": "Phản độc"})
+		return
+	if kind == "exhaustion":
+		add_fx(t, {"t": "exhaustion", "turns": int(st.get("turns", 1)), "label": "Kiệt sức"})
+		add_fx(t, {"t": "mod", "stat": "spd", "pct": -0.2, "turns": int(st.get("turns", 1)), "label": "Kiệt sức · SPD-20%"})
+		return
 	if kind == "absorb_hits":
 		add_fx(t, {"t": "absorb_hits", "turns": int(st.get("turns", 2)), "stacks": int(st.get("count", 2)), "pct": float(st.get("reflect", 0.3)), "source_uid": int(a["uid"]), "ignore_ult": bool(st.get("ignore_ult", true)), "label": st.get("label", "Đòn đánh bị hấp thụ")})
 		return
@@ -1593,19 +1919,49 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 		elif kind == "shock":
 			dmg = int(get_stat(a, "mag") * float(st.get("pct", 0.25)))
 		else:
-			dmg = int(get_stat(a, "mag" if kind == "magma_scorch" else a["main"]) * float(st.get("pct", 0.3 if kind == "magma_scorch" else BURN_PCT)))
+			var scale_stat: String = String(st.get("scale", "mag" if kind == "magma_scorch" else a["main"]))
+			var dot_pct: float = float(st.get("dmg_pct", st.get("pct", 0.3 if kind == "magma_scorch" else BURN_PCT)))
+			var dot_cap: float = INF
+			if st.has("cap_pct"):
+				dot_cap = get_stat(a, scale_stat) * float(st["cap_pct"])
+			dmg = int(minf(float(t["max_hp"]) * dot_pct, dot_cap))
 		var label = "Chảy máu" if kind == "bleed" else "Dung nham thiêu đốt" if kind == "magma_scorch" else "Điện giật" if kind == "shock" else "Thiêu đốt"
 		add_fx(t, {"t": kind, "turns": st["turns"], "dmg": dmg, "source_uid": int(a["uid"]), "label": label})
 		if kind == "magma_scorch":
 			add_fx(t, {"t": "mod", "stat": "def", "pct": -0.15, "turns": st["turns"], "label": "DEF-15% (Dung nham)"})
 		float_text(popup_pos(t), label, Color(1, 0.5, 0.3), 18)
 	elif kind == "poison":
-		if t["id"] in ["reiju", "magellan"]:
+		if t["id"] in ["reiju", "magellan"] or has_fx(t, "poison_immune"):
 			float_text(popup_pos(t), "Miễn nhiễm Độc", Color(1, 0.7, 0.3), 18)
 			return
-		apply_poison(a, t, int(st["stacks"]), float(st.get("cap_pct", 0.6)))
+		if st.has("dmg_pct"):
+			var amount: int = int(minf(float(t["max_hp"]) * float(st["dmg_pct"]), get_stat(a, String(st.get("scale", "mag"))) * float(st.get("cap_pct", 0.6))))
+			var existing_poison: Dictionary = {}
+			for old_fx in t["fx"]:
+				if old_fx["t"] == "poison":
+					existing_poison = old_fx
+					break
+			if existing_poison.is_empty():
+				t["fx"].append({"t": "poison", "turns": int(st.get("turns", 2)), "stacks": mini(3, int(st.get("stacks", 1))), "dmg": amount, "source_uid": int(a["uid"]), "label": "Độc", "key": "poison"})
+			else:
+				existing_poison["turns"] = maxi(int(existing_poison["turns"]), int(st.get("turns", 2)))
+				existing_poison["stacks"] = mini(3, int(existing_poison.get("stacks", 1)) + int(st.get("stacks", 1)))
+				existing_poison["dmg"] = maxi(int(existing_poison["dmg"]), amount)
+				existing_poison["source_uid"] = int(a["uid"])
+		else:
+			apply_poison(a, t, int(st["stacks"]), float(st.get("cap_pct", 0.6)))
+	elif kind == "petrify":
+		if int(t.get("petrify_immune_turns", 0)) > 0 or not apply_hard_cc(a, t, "Hóa đá", int(st.get("turns", 1)), bool(st.get("guaranteed", false))):
+			return
+		if a["id"] == "boa_hancock":
+			a["stacks"]["petrification_mastery"] = mini(4, int(a["stacks"].get("petrification_mastery", 0)) + 1)
+			if int(a.get("boa_energy_round", -1)) != current_round:
+				a["boa_energy_round"] = current_round
+				a["energy"] = mini(100, int(a["energy"]) + 10)
+				refresh_unit(a)
+		float_text(popup_pos(t), "HÓA ĐÁ!", Color(0.85, 0.7, 1.0), 22)
 	elif kind == "chill":
-		if int(t.get("chill_immune_turns", 0)) > 0:
+		if t["id"] == "dragon" or int(t.get("chill_immune_turns", 0)) > 0:
 			return
 		var chill_stacks: int = mini(3, int(t.get("chill_stacks", 0)) + 1)
 		t["chill_stacks"] = chill_stacks
@@ -1617,7 +1973,7 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 			for effect in t["fx"].duplicate():
 				if effect["t"] == "chill" or (effect["t"] == "mod" and String(effect.get("label", "")).begins_with("Nhiễm lạnh")):
 					t["fx"].erase(effect)
-			add_fx(t, {"t": "stun", "turns": 1, "label": "Đóng Băng"})
+			apply_hard_cc(a, t, "Đóng Băng", 1, true)
 			float_text(popup_pos(t), "ĐÓNG BĂNG!", Color(0.5, 0.9, 1.0), 24)
 	elif kind == "confusion":
 		add_fx(t, {"t": "confusion", "turns": st["turns"], "label": "Hỗn Loạn"})
@@ -1627,7 +1983,8 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 			float_text(popup_pos(t), "Miễn nhiễm Đóng Băng", Color(0.7, 0.9, 1.0), 18)
 			return
 		var label: String = "Choáng" if kind == "stun" else "Đóng Băng" if kind == "freeze" else "Tê Liệt"
-		add_fx(t, {"t": "stun", "turns": st["turns"], "label": label})
+		if not apply_hard_cc(a, t, label, int(st["turns"]), bool(st.get("guaranteed", false))):
+			return
 		float_text(popup_pos(t), label + "!", Color(1, 1, 0.3), 22)
 	elif kind == "taunt":
 		add_fx(t, {"t": "taunt", "turns": st["turns"], "source_uid": a["uid"], "label": "Khiêu khích"})
@@ -1636,6 +1993,8 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 		add_fx(t, {"t": "mod", "stat": "dealt", "pct": -FEAR_PCT, "turns": st["turns"], "label": "Sợ hãi"})
 		float_text(popup_pos(t), "Sợ hãi!", Color(0.8, 0.6, 1.0), 22)
 	else:
+		if kind == "mod" and t["id"] == "dragon" and String(st.get("stat", "")) == "spd" and float(st.get("pct", 0.0)) < 0.0:
+			return
 		add_fx(t, st.duplicate())   # mod, reflect, counter...
 
 
@@ -1643,7 +2002,7 @@ func cleanse(t: Dictionary, n: int) -> void:
 	var removed = 0
 	var i = 0
 	while removed < n and i < t["fx"].size():
-		if is_negative(t["fx"][i]):
+		if is_negative(t["fx"][i]) and not is_hard_cc_effect(t["fx"][i]):
 			t["fx"].remove_at(i)
 			removed += 1
 		else:
@@ -1651,6 +2010,22 @@ func cleanse(t: Dictionary, n: int) -> void:
 	if removed > 0:
 		float_text(popup_pos(t), "Giải hiệu ứng", Color(0.7, 1, 0.9), 18)
 		trigger_law_cleanse_passive(t)
+		trigger_reiju_cleanse_passive(int(t["team"]), removed)
+
+
+func cleanse_hard_cc(t: Dictionary, n: int) -> int:
+	var removed := 0
+	var i := 0
+	while removed < n and i < t["fx"].size():
+		if is_hard_cc_effect(t["fx"][i]):
+			t["fx"].remove_at(i)
+			removed += 1
+		else:
+			i += 1
+	if removed > 0:
+		float_text(popup_pos(t), "Giải khống chế", Color(0.7, 1, 0.9), 18)
+		trigger_law_cleanse_passive(t)
+	return removed
 
 
 func dispel(t: Dictionary, n: int) -> void:
@@ -1689,12 +2064,26 @@ func unit_has_healing_skill(unit: Dictionary) -> bool:
 func heal_unit(src: Dictionary, t: Dictionary, amount: float) -> int:
 	if not t["alive"]:
 		return 0
-	var passive_heal_bonus: float = 0.2 if src["id"] == "marco" else 0.12 if src["id"] == "chopper" else 0.15 if src["id"] == "shirahoshi" else 0.0
+	amount = minf(amount, float(remaining_sustain_budget(int(t["team"]))))
+	if amount <= 0.0:
+		return 0
+	var passive_heal_bonus: float = 0.25 if src["id"] == "marco" else 0.15 if src["id"] in ["chopper", "ivankov"] else 0.25 if src["id"] == "mansherry" else 0.2 if src["id"] == "shirahoshi" else 0.12 if src["id"] == "vivi" else 0.0
+	var vivi_trigger: bool = src["id"] == "vivi" and hp_frac(t) < 0.4 and int(src.get("vivi_shield_round", -1)) != current_round
 	var amt = amount * (1.0 + passive_heal_bonus + fx_sum(src, "heal_out")) * maxf(0.0, 1.0 + fx_sum(t, "heal_in"))
-	var gained = mini(int(amt), t["max_hp"] - t["hp"])
+	var gained = mini(mini(int(amt), t["max_hp"] - t["hp"]), remaining_sustain_budget(int(t["team"])))
 	t["hp"] += gained
+	if gained > 0:
+		round_team_sustain[int(t["team"])] = int(round_team_sustain.get(int(t["team"]), 0)) + gained
 	if gained > 0 and unit_has_healing_skill(src):
 		src["combat_stats"]["healing"] = int(src["combat_stats"].get("healing", 0)) + gained
+	if gained > 0 and src["id"] == "mansherry" and not bool(src.get("mansherry_hot_tick", false)):
+		add_fx(t, {"t": "heal_over_time", "pct": 0.1, "scale": "mag", "turns": 1, "source_uid": int(src["uid"]), "label": "Giọt lệ tiên"})
+	if gained > 0 and src["id"] == "ivankov":
+		var hormone_stacks: int = mini(3, int(t["stacks"].get("hormone", 0)) + 1)
+		t["stacks"]["hormone"] = hormone_stacks
+	if gained > 0 and vivi_trigger:
+		src["vivi_shield_round"] = current_round
+		add_shield(t, int(get_stat(src, "mag") * 0.3))
 	refresh_unit(t)
 	float_text(popup_pos(t), "+%d" % gained, Color(0.4, 1.0, 0.5), 24)
 	return gained
@@ -1703,7 +2092,10 @@ func heal_unit(src: Dictionary, t: Dictionary, amount: float) -> int:
 func add_shield(t: Dictionary, amount: int) -> void:
 	if not t["alive"]:
 		return
-	t["shield"] += maxi(0, int(round(float(amount) * maxf(0.0, 1.0 + fx_sum(t, "shield_value")))))
+	var allowed: int = mini(maxi(0, amount), remaining_sustain_budget(int(t["team"])))
+	var gained: int = mini(remaining_sustain_budget(int(t["team"])), maxi(0, int(round(float(allowed) * maxf(0.0, 1.0 + fx_sum(t, "shield_value"))))))
+	t["shield"] += gained
+	round_team_sustain[int(t["team"])] = int(round_team_sustain.get(int(t["team"]), 0)) + gained
 	refresh_unit(t)
 	float_text(popup_pos(t), "Khiên +%d" % t["shield"], Color(0.6, 0.85, 1.0), 20)
 
@@ -1721,12 +2113,22 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 		rem -= absorbed
 		if int(t.get("kaido_ult_shield_remaining", 0)) > 0:
 			t["kaido_ult_shield_remaining"] = maxi(0, int(t["kaido_ult_shield_remaining"]) - absorbed)
+	if not ignore_shield and source_uid >= 0:
+		for mirror in t["fx"]:
+			if mirror["t"] != "poison_mirror" or int(mirror.get("last_round", -1)) == current_round:
+				continue
+			for attacker in units:
+				if int(attacker["uid"]) == source_uid and attacker["alive"]:
+					mirror["last_round"] = current_round
+					apply_status(t, attacker, {"t": "poison", "turns": 2, "stacks": 1})
+					break
+			break
 	if rem > 0 and t["id"] == "zoro":
 		t["stacks"]["ashura"] = mini(3, stack(t, "ashura") + 1)
 		if t["stacks"]["ashura"] > 1:
 			float_text(popup_pos(t), "Ý chí x%d" % t["stacks"]["ashura"], Color(0.5, 1.0, 0.6), 16)
 	if rem > 0 and t["id"] == "kaido":
-		t["stacks"]["drunken_dragon"] = mini(4, int(t["stacks"].get("drunken_dragon", 0)) + 1)
+		t["stacks"]["drunken_dragon"] = mini(3, int(t["stacks"].get("drunken_dragon", 0)) + 1)
 		if int(t["stacks"]["drunken_dragon"]) > kaido_stacks_before:
 			spawn_kaido_vfx("kaido_scale_stack", unit_center(t) + Vector2(0.0, -8.0), 74.0, 0.28)
 	if rem > 0 and t["id"] == "marco" and int(t.get("phoenix_flames", 0)) > 0:
@@ -1734,6 +2136,10 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 		var phoenix_heal: int = int(round(float(rem) * 0.08))
 		rem = 0
 		heal_unit(t, t, phoenix_heal)
+		var team_mates: Array = alive_units(int(t["team"]))
+		team_mates.erase(t)
+		if not team_mates.is_empty():
+			heal_unit(t, lowest_ratio(team_mates), get_stat(t, "mag") * 0.4)
 		float_text(popup_pos(t), "Phoenix Flame", Color(0.4, 0.9, 1.0), 18)
 	if rem >= int(t["hp"]) and t["id"] == "zoro" and not t.get("saved_once", false):
 		t["saved_once"] = true
@@ -1754,10 +2160,27 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 	var hp_damage: int = maxi(0, hp_before_damage - int(t["hp"]))
 	if hp_damage > 0:
 		t["combat_stats"]["damage_taken"] = int(t["combat_stats"].get("damage_taken", 0)) + hp_damage
+		if t["id"] == "big_mom" and hp_frac(t) < 0.4 and not bool(t.get("big_mom_rage", false)):
+			t["big_mom_rage"] = true
+			add_fx(t, {"t": "mod", "stat": "mag", "pct": 0.25, "turns": 999, "label": "Soul Rage · MAG+25%"})
+			add_fx(t, {"t": "mod", "stat": "def", "pct": 0.15, "turns": 999, "label": "Soul Rage · DEF+15%"})
+		for guardian in units:
+			if guardian["id"] == "chopper" and guardian["alive"] and int(guardian["team"]) == int(t["team"]) and int(guardian.get("guard_point_used", 0)) == 0 and hp_frac(t) < 0.4:
+				guardian["guard_point_used"] = 1
+				add_shield(t, int(get_stat(guardian, "mag") * 1.1))
+				add_fx(t, {"t": "mod", "stat": "def", "pct": 0.15, "turns": 2, "label": "Guard Point · DEF+15%"})
+				break
 		if source_uid >= 0:
 			for source in units:
 				if int(source["uid"]) == source_uid:
 					source["combat_stats"]["damage_dealt"] = int(source["combat_stats"].get("damage_dealt", 0)) + hp_damage
+					if int(source["team"]) != int(t["team"]):
+						round_team_damage[int(source["team"])] = int(round_team_damage.get(int(source["team"]), 0)) + hp_damage
+					break
+		if source_uid >= 0:
+			for source in units:
+				if int(source["uid"]) == source_uid and source["alive"] and source["id"] == "big_mom":
+					heal_unit(source, source, float(hp_damage) * 0.08)
 					break
 	if t["id"] == "kaido" and hp_frac(t) < 0.3 and not bool(t.get("kaido_triggered", false)):
 		t["kaido_triggered"] = true
@@ -1883,7 +2306,7 @@ func trigger_garp_haki(garp: Dictionary) -> void:
 	if stacks >= 3:
 		return
 	garp["stacks"]["heroic_haki"] = stacks + 1
-	garp["energy"] = mini(100, int(garp["energy"]) + 20)
+	grant_self_energy(garp, 15)
 	float_text(popup_pos(garp), "Heroic Haki x%d" % (stacks + 1), Color(1.0, 0.82, 0.3), 20)
 
 
@@ -1904,6 +2327,21 @@ func trigger_enemy_death_passives(victim: Dictionary) -> void:
 				unit["stacks"]["darkness_core"] = core + 1
 				unit["mag"] += int(round(float(get_stat(victim, "mag")) * 0.15))
 				float_text(popup_pos(unit), "Darkness Core x%d" % (core + 1), Color(0.55, 0.4, 0.9), 18)
+		elif unit["id"] == "shanks":
+			grant_self_energy(unit, 25)
+
+
+func trigger_reiju_cleanse_passive(team: int, removed: int) -> void:
+	for reiju in units:
+		if reiju["id"] != "reiju" or not reiju["alive"] or int(reiju["team"]) != team:
+			continue
+		var used: int = int(reiju.get("reiju_cleanse_energy", 0))
+		var gain: int = mini(removed * 4, 12 - used)
+		if gain > 0:
+			reiju["reiju_cleanse_energy"] = used + gain
+			reiju["energy"] = mini(100, int(reiju["energy"]) + gain)
+			reiju["stacks"]["poison_absorption"] = mini(4, int(reiju["stacks"].get("poison_absorption", 0)) + 1)
+			refresh_unit(reiju)
 
 
 func trigger_shirahoshi_oath(team: int) -> void:
@@ -1917,8 +2355,8 @@ func trigger_shirahoshi_oath(team: int) -> void:
 			princess["stacks"]["sea_king_oath"] = 0
 			princess["sea_oath_last_round"] = current_round
 			for ally in alive_units(team):
-				heal_unit(princess, ally, get_stat(princess, "mag") * 0.55)
-			princess["energy"] = mini(100, int(princess["energy"]) + 10)
+				heal_unit(princess, ally, get_stat(princess, "mag") * 0.7)
+			princess["energy"] = mini(100, int(princess["energy"]) + 15)
 			add_log("Lời Thề Hải Vương hồi phục toàn đội!")
 
 
@@ -1947,9 +2385,15 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 
 	# Né tránh
 	if not is_extra:
-		var ev: float = clampf(get_stat(t, "evasion") - get_stat(a, "accuracy"), 0.0, 0.8)
+		var ev: float = clampf(get_stat(t, "evasion") - get_stat(a, "accuracy") + (0.22 if t["id"] == "buggy" else 0.0), 0.0, 0.8)
 		if ev > 0.0 and randf() < ev:
 			float_text(popup_pos(t), "NÉ!", Color(0.6, 0.9, 1.0), 26)
+			if t["id"] == "buggy":
+				if int(t.get("buggy_energy_round", -1)) != current_round:
+					t["buggy_energy_round"] = current_round
+					t["energy"] = mini(100, int(t["energy"]) + 10)
+				try_buggy_dodge_counter(t, a)
+				refresh_unit(t)
 			try_dodge_counter(t, a)
 			return 0
 
@@ -1958,6 +2402,10 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 	var dmg = power * (1.0 - def_eff / (def_eff + 4000.0))
 	var dealt = 1.0 + fx_sum(a, "dealt") + 0.05 * stack(a, "haki")
 	var taken = 1.0 + fx_sum(t, "taken")
+	if t["id"] == "buggy" and bool(opts.get("single_target_action", false)):
+		taken -= 0.15
+	if t["id"] == "kaido":
+		taken -= 0.03 * mini(3, stack(t, "drunken_dragon"))
 	if stat_key == "atk":
 		taken += fx_sum(t, "taken_phys")
 	dmg *= maxf(dealt, 0.1) * maxf(taken, 0.1)
@@ -1998,18 +2446,20 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 		for protector in units:
 			if protector["id"] != "jinbei" or not protector["alive"] or int(protector["team"]) != int(t["team"]) or int(protector["uid"]) == int(t["uid"]):
 				continue
-			if int(protector.get("guard_last_round", -1)) == current_round:
+			if int(protector.get("guard_intercepts_round", 0)) >= 2:
 				break
 			var shared: int = int(round(float(final_dmg) * 0.4))
 			final_dmg -= shared
-			protector["guard_last_round"] = current_round
+			protector["guard_intercepts_round"] = int(protector.get("guard_intercepts_round", 0)) + 1
 			apply_damage(protector, shared, false, int(a["uid"]))
-			heal_unit(protector, protector, float(protector["max_hp"]) * 0.04)
+			heal_unit(protector, protector, float(protector["max_hp"]) * 0.06)
 			break
+	if t["id"] == "jozu" and not is_extra:
+		final_dmg = int(round(float(final_dmg) * (1.0 - minf(0.25, 0.05 * float(stack(t, "diamond_facet"))))))
 	if t["id"] == "kuma" and int(t.get("paw_pad", 0)) > 0 and not is_extra:
 		var absorbed_paw: int = int(round(float(final_dmg) * 0.5))
 		final_dmg -= absorbed_paw
-		t["paw_pad"] = 0
+		t["paw_pad"] = maxi(0, int(t["paw_pad"]) - 1)
 		t["pain_bubble"] = mini(int(round(float(t["max_hp"]) * 0.25)), int(t.get("pain_bubble", 0)) + absorbed_paw)
 	apply_damage(t, final_dmg, false, int(a["uid"]))
 	if t["id"] == "kaido" and t["alive"] and old_shield > 0 and int(t["shield"]) <= 0:
@@ -2038,7 +2488,7 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 	if crit:
 		trigger_shirahoshi_oath(int(t["team"]))
 	if t["id"] == "jozu" and not is_extra:
-		t["stacks"]["diamond_facet"] = mini(4, int(t["stacks"].get("diamond_facet", 0)) + 1)
+		t["stacks"]["diamond_facet"] = mini(5, int(t["stacks"].get("diamond_facet", 0)) + 1)
 		var actual_received: int = maxi(0, final_dmg - mini(old_shield, final_dmg))
 		var reflected: int = mini(int(round(float(get_stat(t, "def")) * 0.8)), int(round(float(actual_received) * 0.12)))
 		if reflected > 0 and a["alive"]:
@@ -2099,12 +2549,28 @@ func try_dodge_counter(t: Dictionary, a: Dictionary) -> void:
 			break
 
 
+func try_buggy_dodge_counter(buggy: Dictionary, attacker: Dictionary) -> void:
+	if int(buggy.get("buggy_counter_round", -1)) == current_round or not attacker["alive"]:
+		return
+	buggy["buggy_counter_round"] = current_round
+	float_text(popup_pos(buggy), "Phản kích né tránh!", Color(1.0, 0.8, 0.3), 18)
+	deal_damage(buggy, attacker, "atk", 0.9, 0.0, {"extra": true})
+
+
 func skill_mult(u: Dictionary, t: Dictionary, sk: Dictionary, base: float) -> float:
 	var m = base
 	if sk.has("bonus_stat"):
 		var bonus: Dictionary = sk["bonus_stat"]
 		var main_stat: String = String(u["main"])
-		m += get_stat(u, String(bonus["stat"])) * float(bonus["pct"]) / maxf(1.0, get_stat(u, main_stat))
+		var bonus_damage: float = get_stat(u, String(bonus["stat"])) * float(bonus["pct"])
+		if String(bonus["stat"]) == "max_hp":
+			var hp_bonus_cap: float = get_stat(u, "atk") * float(sk.get("max_hp_bonus_cap_atk", 0.7))
+			bonus_damage = minf(bonus_damage, hp_bonus_cap)
+		m += bonus_damage / maxf(1.0, get_stat(u, main_stat))
+	if sk.has("bonus_target_max_hp_pct"):
+		var target_hp_bonus: float = float(t["max_hp"]) * float(sk["bonus_target_max_hp_pct"])
+		target_hp_bonus = minf(target_hp_bonus, get_stat(u, "atk") * float(sk.get("max_hp_bonus_cap_atk", 0.7)))
+		m += target_hp_bonus / maxf(1.0, get_stat(u, String(u["main"])))
 	if sk.has("bonus_if") and has_fx(t, sk["bonus_if"]["if"]):
 		m *= 1.0 + float(sk["bonus_if"]["pct"])
 	if sk.get("bonus_if_shielded", 0.0) > 0.0 and int(t.get("shield", 0)) > 0:
@@ -2119,7 +2585,16 @@ func skill_mult(u: Dictionary, t: Dictionary, sk: Dictionary, base: float) -> fl
 		m *= 1.0 + float(sk["flame_bonus"]) * stack(u, "flame")
 	if sk.has("missing_hp_bonus"):
 		m *= 1.0 + float(sk["missing_hp_bonus"]) * (1.0 - hp_frac(u)) * 100.0
-	return m
+	if u["id"] == "boa_hancock" and has_fx(t, "stun"):
+		m *= 1.15
+	var tiered: float = m * tier_skill_multiplier(u) * float(sk.get("_runtime_damage_scale", 1.0))
+	if String(sk.get("target", "")).begins_with("enemy_") and String(sk.get("target", "")) == "enemy_all":
+		var target_count: int = alive_units(1 - int(u["team"])).size()
+		if target_count >= 5:
+			var has_dot_or_utility: bool = not sk.get("on_hit", []).is_empty() or sk.has("enemy_fx")
+			tiered *= 0.48 if has_dot_or_utility else 0.62
+	var cap: float = 1.5 if String(sk.get("_key", "")) == "s1" else 2.1 if String(sk.get("_key", "")) == "s2" else 4.2
+	return minf(tiered, cap)
 
 
 # ======================================================================
@@ -2128,7 +2603,7 @@ func skill_mult(u: Dictionary, t: Dictionary, sk: Dictionary, base: float) -> fl
 func apply_start_passives() -> void:
 	for u in units:
 		if u["id"] == "kaido":
-			add_fx(u, {"t": "mod", "stat": "taken", "pct": -0.12, "turns": 999, "hidden": true, "label": "Vảy rồng"})
+			add_fx(u, {"t": "mod", "stat": "taken", "pct": -0.15, "turns": 999, "hidden": true, "label": "Vảy rồng"})
 			add_fx(u, {"t": "mod", "stat": "effect_res", "pct": 0.3, "turns": 999, "hidden": true, "label": "Kháng hiệu ứng+30%"})
 		elif u["id"] == "jinbei":
 			add_fx(u, {"t": "mod", "stat": "taken", "pct": -0.15, "turns": 999, "hidden": true, "label": "Bản lĩnh người lái tàu"})
@@ -2140,13 +2615,32 @@ func apply_start_passives() -> void:
 					add_fx(e, {"t": "mod", "stat": "atk", "pct": -0.1, "turns": 2, "label": "ATK-10%"})
 					add_fx(e, {"t": "mod", "stat": "mag", "pct": -0.1, "turns": 2, "label": "MAG-10%"})
 		elif u["id"] == "marco":
-			u["phoenix_flames"] = 1
+			u["phoenix_flames"] = 3
+		elif u["id"] == "reiju":
+			add_fx(u, {"t": "poison_immune", "turns": 999, "hidden": true, "label": "Miễn nhiễm độc"})
+			for ally in units:
+				if int(ally["team"]) == int(u["team"]):
+					add_fx(ally, {"t": "mod", "stat": "effect_res", "pct": 0.1, "turns": 999, "hidden": true, "label": "Kháng hiệu ứng+10% · Reiju"})
+		elif u["id"] == "shirahoshi":
+			u["stacks"]["sea_king_oath"] = 1
+		elif u["id"] == "mihawk":
+			add_fx(u, {"t": "mod", "stat": "crit", "pct": 0.15, "turns": 999, "hidden": true, "label": "Chí mạng+15%"})
+		elif u["id"] == "oden":
+			add_fx(u, {"t": "mod", "stat": "atk", "pct": 0.1, "turns": 999, "hidden": true, "label": "ATK+10%"})
+		elif u["id"] == "dragon":
+			for ally in units:
+				if int(ally["team"]) == int(u["team"]):
+					add_fx(ally, {"t": "mod", "stat": "atk", "pct": 0.08, "turns": 999, "hidden": true, "label": "Cách mạng · ATK+8%"})
+					add_fx(ally, {"t": "mod", "stat": "spd", "pct": 0.08, "turns": 999, "hidden": true, "label": "Cách mạng · SPD+8%"})
+		elif u["id"] == "big_mom":
+			u["max_hp"] = int(round(float(u["max_hp"]) * 1.15))
+			u["hp"] = u["max_hp"]
 		elif u["id"] == "sengoku":
 			add_fx(u, {"t": "mod", "stat": "taken", "pct": -0.15, "turns": 999, "hidden": true, "label": "Kim thân"})
 			for ally in units:
 				if ally["team"] == u["team"]:
-					add_fx(ally, {"t": "mod", "stat": "def", "pct": 0.1, "turns": 999, "hidden": true, "label": "Fleet Command · DEF+10%"})
-					add_fx(ally, {"t": "mod", "stat": "effect_res", "pct": 0.15, "turns": 999, "hidden": true, "label": "Fleet Command · Kháng+15%"})
+					add_fx(ally, {"t": "mod", "stat": "def", "pct": 0.08, "turns": 999, "hidden": true, "label": "Fleet Command · DEF+8%"})
+					add_fx(ally, {"t": "mod", "stat": "effect_res", "pct": 0.12, "turns": 999, "hidden": true, "label": "Fleet Command · Kháng+12%"})
 		elif u["id"] == "law":
 			for ally in units:
 				if ally["team"] == u["team"]:
@@ -2172,7 +2666,7 @@ func apply_start_passives() -> void:
 			u["hp"] = u["max_hp"]
 			add_fx(u, {"t": "mod", "stat": "def", "pct": 0.2, "turns": 999, "hidden": true, "label": "DEF+20%"})
 		elif u["id"] == "kuma":
-			u["paw_pad"] = 1
+			u["paw_pad"] = 2
 		elif u["id"] == "aokiji":
 			u["freeze_immune"] = true
 
@@ -2181,13 +2675,32 @@ func run_battle() -> void:
 	var round_num = 1
 	while round_num <= MAX_ROUNDS or _is_training():
 		current_round = round_num
+		round_team_damage = {0: 0, 1: 0}
+		round_team_sustain = {0: 0, 1: 0}
+		round_team_damage_forecast = {0: forecast_team_damage_output(0), 1: forecast_team_damage_output(1)}
 		for unit in units:
 			unit["reiju_energy_this_round"] = 0
 			unit["venom_core_triggers_round"] = 0
 			if unit["id"] == "marco" and round_num > 1 and unit["alive"]:
 				unit["phoenix_flames"] = mini(3, int(unit.get("phoenix_flames", 0)) + 1)
+			unit["reiju_cleanse_energy"] = 0
+			unit["external_energy_round"] = 0
+			unit["external_energy_sources"] = []
+			if unit["id"] == "kaido":
+				unit["stacks"]["drunken_dragon"] = 0
+			if unit["id"] == "jinbei":
+				unit["guard_intercepts_round"] = 0
 			if unit["id"] == "kuma" and round_num > 1 and round_num % 2 == 1:
-				unit["paw_pad"] = 1
+				unit["paw_pad"] = 2
+		for dragon in units:
+			if dragon["id"] == "dragon" and dragon["alive"]:
+				var dragon_allies: Array = alive_units(int(dragon["team"]))
+				if not dragon_allies.is_empty():
+					var priority_ally: Dictionary = dragon_allies[0]
+					for ally in dragon_allies:
+						if get_stat(ally, "atk") > get_stat(priority_ally, "atk"):
+							priority_ally = ally
+					grant_external_energy(dragon, priority_ally, 35)
 		add_log("--- Lượt %d ---" % round_num)
 		var order = units.filter(func(x): return x["alive"])
 		order.sort_custom(func(a, b): return a["spd"] > b["spd"])
@@ -2247,12 +2760,14 @@ func take_turn(u: Dictionary) -> void:
 		else:
 			await perform(u, choose_action(u))
 	u["extra_turn"] = false
+	u["cc_chain_count"] = 0
 	end_turn(u)
 
 
 func end_turn(u: Dictionary) -> void:
 	var keep = []
 	var freeze_ended := false
+	var petrify_ended := false
 	for f in u["fx"]:
 		if f["t"] == "kaido_ult_shield":
 			f["turns"] = int(f["turns"]) - 1
@@ -2274,6 +2789,8 @@ func end_turn(u: Dictionary) -> void:
 			keep.append(f)
 		elif f["t"] == "stun" and String(f.get("label", "")) == "Đóng Băng":
 			freeze_ended = true
+		elif f["t"] == "stun" and String(f.get("label", "")) == "Hóa đá":
+			petrify_ended = true
 	u["fx"] = keep
 	u["chill_stacks"] = 0
 	for f in keep:
@@ -2283,6 +2800,12 @@ func end_turn(u: Dictionary) -> void:
 		u["chill_immune_turns"] = 1
 	elif int(u.get("chill_immune_turns", 0)) > 0:
 		u["chill_immune_turns"] -= 1
+	if petrify_ended:
+		u["petrify_immune_turns"] = 2
+	elif int(u.get("petrify_immune_turns", 0)) > 0:
+		u["petrify_immune_turns"] -= 1
+	if int(u.get("cc_immunity_turns", 0)) > 0:
+		u["cc_immunity_turns"] -= 1
 	if has_fx(u, "burn"):
 		attach_kaido_aura(u, "kaido_burn", 4)
 	elif u.get("kaido_burn_fx") is Node2D and is_instance_valid(u["kaido_burn_fx"]):
@@ -2301,7 +2824,11 @@ func tick_dots(u: Dictionary) -> void:
 					source = candidate
 					break
 			if u["alive"]:
+				if source["id"] == "mansherry" and String(f.get("label", "")) == "Giọt lệ tiên":
+					source["mansherry_hot_tick"] = true
 				heal_unit(source, u, get_stat(source, String(f.get("scale", "mag"))) * float(f.get("pct", 0.0)))
+				if source["id"] == "mansherry" and String(f.get("label", "")) == "Giọt lệ tiên":
+					source["mansherry_hot_tick"] = false
 		if f["t"] == "bleed" or f["t"] == "burn" or f["t"] == "magma_scorch" or f["t"] == "poison" or f["t"] == "shock":
 			var source: Dictionary = u
 			for candidate in units:
@@ -2316,14 +2843,6 @@ func tick_dots(u: Dictionary) -> void:
 						source["venom_core_triggers_round"] = triggers + 1
 						source["stacks"]["venom_core"] = mini(4, int(source["stacks"].get("venom_core", 0)) + 1)
 					dmg = int(round(float(dmg) * get_stat(source, "poison_out")))
-				if source["id"] == "reiju":
-					var energy_gained: int = int(source.get("reiju_energy_this_round", 0))
-					if energy_gained < 12:
-						var gain: int = mini(4, 12 - energy_gained)
-						source["reiju_energy_this_round"] = energy_gained + gain
-						source["energy"] = mini(100, int(source["energy"]) + gain)
-						source["stacks"]["poison_absorption"] = mini(4, int(source["stacks"].get("poison_absorption", 0)) + 1)
-						refresh_unit(source)
 			if f["t"] in ["bleed", "poison"]:
 				trigger_doflamingo_thread(int(source["team"]))
 			apply_damage(u, dmg, true, int(source.get("uid", -1)))
@@ -2373,6 +2892,16 @@ func choose_action(u: Dictionary) -> String:
 
 func perform(u: Dictionary, key: String) -> void:
 	var sk = u["skills"][key]
+	sk["_key"] = key
+	var base_skill_damage: float = 0.0
+	for hit_value in sk.get("hits", []):
+		base_skill_damage += float(hit_value)
+	base_skill_damage += float(sk.get("splash", 0.0))
+	var skill_cap: float = 1.0 if key == "basic" else 1.5 if key == "s1" else 2.1 if key == "s2" else 4.2
+	var area_factor: float = 1.0
+	if String(sk.get("target", "")) == "enemy_all" and alive_units(1 - int(u["team"])).size() >= 5:
+		area_factor = 0.48 if not sk.get("on_hit", []).is_empty() or sk.has("enemy_fx") else 0.62
+	sk["_runtime_damage_scale"] = minf(1.0, skill_cap / maxf(0.001, base_skill_damage * tier_skill_multiplier(u) * area_factor))
 	var is_repeat_ult: bool = key == "ult" and bool(u.get("repeat_ult", false))
 	if key == "ult" and not is_repeat_ult:
 		# Reset per-chain guard whenever a fresh ultimate starts; a later turn
@@ -2448,6 +2977,25 @@ func cast(u: Dictionary, key: String) -> void:
 			if get_stat(e, "atk") > get_stat(main, "atk"):
 				main = e
 		targets = [main]
+	elif tgt == "enemy_high_atk_back":
+		var backline: Array = enemies.filter(func(enemy: Dictionary): return floori(float(int(enemy.get("slot", 0))) / 3.0) == 1)
+		var candidates: Array = backline if not backline.is_empty() else enemies
+		main = candidates[0]
+		for enemy in candidates:
+			if get_stat(enemy, "atk") > get_stat(main, "atk"):
+				main = enemy
+		targets = [main]
+	elif tgt == "enemy_high_hp":
+		main = enemies[0]
+		for e in enemies:
+			if int(e["hp"]) > int(main["hp"]):
+				main = e
+		targets = [main]
+	elif tgt == "enemy_low_two":
+		var sorted_enemies: Array = enemies.duplicate()
+		sorted_enemies.sort_custom(func(a: Dictionary, b: Dictionary): return hp_frac(a) < hp_frac(b))
+		targets = sorted_enemies.slice(0, mini(2, sorted_enemies.size()))
+		main = targets[0] if not targets.is_empty() else {}
 	elif tgt == "enemy_low":
 		main = lowest_ratio(enemies)
 		targets = [main]
@@ -2536,6 +3084,10 @@ func cast(u: Dictionary, key: String) -> void:
 		u["casting_animation"] = false
 		u["node"].z_index = 0
 		return
+	if sk.get("break_shield_all", false):
+		for enemy in alive_units(1 - int(u["team"])):
+			enemy["shield"] = 0
+			refresh_unit(enemy)
 
 	# --- chuẩn bị skill: aura được phát trước khi tính damage ---
 	await play_skill_charge(u, key, sk)
@@ -2573,6 +3125,12 @@ func cast(u: Dictionary, key: String) -> void:
 		for i in hits.size():
 			if not u["alive"]:
 				break
+			if u["id"] == "zoro" and key == "ult" and not main.is_empty() and not main["alive"]:
+				var retargets: Array = alive_units(1 - int(u["team"]))
+				if retargets.is_empty():
+					break
+				main = lowest_ratio(retargets)
+				targets = [main]
 			await wait_for_hit_frame(u, key, i, hits.size())
 			if not u["alive"]:
 				break
@@ -2598,7 +3156,7 @@ func cast(u: Dictionary, key: String) -> void:
 				var hit_opts: Dictionary = {}
 				var hit_ign: float = ign
 				hit_opts["is_ultimate"] = key == "ult"
-				hit_opts["single_target_action"] = targets.size() == 1 and tgt in ["enemy", "enemy_low", "enemy_high_atk", "enemy_poisoned", "enemy_poisoned_or_low"]
+				hit_opts["single_target_action"] = targets.size() == 1 and tgt in ["enemy", "enemy_low", "enemy_high_atk", "enemy_high_atk_back", "enemy_high_hp", "enemy_poisoned", "enemy_poisoned_or_low"]
 				if u["id"] == "sabo" and has_fx(t, "burn"):
 					hit_opts["crit_chance_bonus"] = maxf(0.0, 0.12 - strongest_buff(u, "crit"))
 					hit_ign += 0.15
@@ -2610,6 +3168,8 @@ func cast(u: Dictionary, key: String) -> void:
 					hit_ign += float(sk["ignore_def_if"].get("pct", 0.0))
 				if sk.has("crit_dmg_bonus_if") and has_fx(t, String(sk["crit_dmg_bonus_if"].get("if", ""))):
 					hit_opts["crit_dmg_bonus"] = float(hit_opts.get("crit_dmg_bonus", 0.0)) + float(sk["crit_dmg_bonus_if"].get("pct", 0.0))
+				if sk.has("crit_chance_bonus"):
+					hit_opts["crit_chance_bonus"] = float(hit_opts.get("crit_chance_bonus", 0.0)) + float(sk["crit_chance_bonus"])
 				var force_crit: bool = bool(sk.get("force_crit", false)) or (bool(sk.get("force_crit_last", false)) and i == hits.size() - 1)
 				if sk.has("force_crit_below") and hp_frac(t) < float(sk["force_crit_below"]):
 					force_crit = true
@@ -2632,7 +3192,7 @@ func cast(u: Dictionary, key: String) -> void:
 					hit_opts["crit_dmg_bonus"] = float(sk.get("last_crit_dmg_bonus", 0.0))
 				var dealt_hit: int = deal_damage(u, t, stat_key, skill_mult(u, t, sk, base_mult), hit_ign, hit_opts)
 				if akainu_execute_ready and t["alive"]:
-					var execution_damage: int = mini(int(round(float(t["max_hp"]) * 0.12)), int(round(get_stat(u, "mag") * 3.0)))
+					var execution_damage: int = mini(mini(int(round(float(t["max_hp"]) * 0.12)), int(round(get_stat(u, "mag") * 3.0))), int(round(get_stat(u, "atk") * 0.8)))
 					apply_damage(t, execution_damage, true, int(u["uid"]))
 					float_text(popup_pos(t), "Kết liễu %d" % execution_damage, Color(1.0, 0.2, 0.1), 20)
 				if u["id"] == "enel" and has_fx(t, "shock") and int(u.get("enel_last_action_id", -1)) != action_id:
@@ -2738,6 +3298,7 @@ func cast(u: Dictionary, key: String) -> void:
 			for enemy in targets:
 				if highest_attack_enemy.is_empty() or get_stat(enemy, "atk") > get_stat(highest_attack_enemy, "atk"):
 					highest_attack_enemy = enemy
+		var lowest_hard_cc_target: Dictionary = lowest_ratio(enemies) if not enemies.is_empty() else {}
 		for t in damaged:
 			if t["alive"] and u["alive"]:
 				if sk.has("weaken_shield_pct"):
@@ -2747,6 +3308,8 @@ func cast(u: Dictionary, key: String) -> void:
 					for st in sk["on_hit_if"].get("effects", []):
 						apply_status(u, t, st)
 				for st in sk.get("on_hit", []):
+					if sk.has("special_target_lowest_hard_cc") and String(st.get("t", "")) == "petrify" and not lowest_hard_cc_target.is_empty() and int(t["uid"]) == int(lowest_hard_cc_target["uid"]):
+						continue
 					if st.get("t", "") == "stun" and sk.has("max_stun_targets") and stun_applied >= int(sk["max_stun_targets"]):
 						continue
 					if sk.has("special_target_high_atk") and st.get("stat", "") == "accuracy" and int(t["uid"]) == int(highest_attack_enemy.get("uid", -1)):
@@ -2759,15 +3322,21 @@ func cast(u: Dictionary, key: String) -> void:
 						stun_applied += 1
 				if sk.has("special_target_high_atk") and int(t["uid"]) == int(highest_attack_enemy.get("uid", -1)):
 					apply_status(u, t, sk["special_target_high_atk"])
+				if sk.has("special_target_lowest_hard_cc") and not lowest_hard_cc_target.is_empty() and int(t["uid"]) == int(lowest_hard_cc_target["uid"]):
+					apply_status(u, t, sk["special_target_lowest_hard_cc"])
 				if sk.has("freeze_if_chill"):
 					var previous_chill: int = int(chill_before.get(int(t["uid"]), 0))
 					var threshold: int = int(sk["freeze_if_chill"].get("stacks", 2))
 					var freeze_chance: float = 1.0 if previous_chill >= threshold else float(sk["freeze_if_chill"].get("chance", 1.0))
-					apply_status(u, t, {"t": "freeze", "turns": 1, "chance": freeze_chance})
+					apply_status(u, t, {"t": "freeze", "turns": 1, "chance": freeze_chance, "guaranteed": bool(sk["freeze_if_chill"].get("guaranteed", false)) and previous_chill >= threshold})
 				if int(sk.get("dispel", 0)) > 0:
 					dispel(t, int(sk["dispel"]))
 		if sk.has("lifesteal") and total > 0 and u["alive"]:
 			heal_unit(u, u, total * float(sk["lifesteal"]))
+		if sk.has("self_damage_pct") and u["alive"]:
+			var self_damage: int = mini(int(u["hp"]) - 1, mini(int(round(float(u["max_hp"]) * float(sk["self_damage_pct"]))), int(round(get_stat(u, "atk") * 1.1))))
+			if self_damage > 0:
+				apply_damage(u, self_damage, true, int(u["uid"]))
 		if total > 0 and u["id"] == "ace":
 			u["stacks"]["flame_ember"] = mini(3, int(u["stacks"].get("flame_ember", 0)) + 1)
 		if total > 0 and u["id"] == "rayleigh" and key in ["s1", "s2"]:
@@ -2824,6 +3393,23 @@ func cast(u: Dictionary, key: String) -> void:
 			cleanse(t, int(hl.get("cleanse", 0)))
 			if marco_ult_heal:
 				await get_tree().create_timer(0.045).timeout
+	if sk.has("hard_cc_cleanse") or sk.has("hard_cc_cleanse_lowest") or sk.has("hard_cc_cleanse_highest_atk"):
+		var hard_targets: Array = alive_units(int(u["team"]))
+		if sk.has("hard_cc_cleanse_lowest") and not hard_targets.is_empty():
+			hard_targets = [lowest_ratio(hard_targets)]
+		elif sk.has("hard_cc_cleanse_highest_atk") and not hard_targets.is_empty():
+			var highest_cc_target: Dictionary = hard_targets[0]
+			for ally in hard_targets:
+				if get_stat(ally, "atk") > get_stat(highest_cc_target, "atk"):
+					highest_cc_target = ally
+			hard_targets = [highest_cc_target]
+		var cc_limit: int = int(sk.get("hard_cc_cleanse", sk.get("hard_cc_cleanse_lowest", sk.get("hard_cc_cleanse_highest_atk", 0))))
+		for target_unit in hard_targets:
+			cleanse_hard_cc(target_unit, cc_limit)
+	if sk.get("energy_exhaust_self", false):
+		apply_status(u, u, {"t": "exhaustion", "turns": 1})
+	if sk.has("cleanse_lowest") and not allies.is_empty():
+		cleanse(lowest_ratio(allies), int(sk["cleanse_lowest"]))
 	if sk.has("revive_ally") and u["alive"]:
 		var revive: Dictionary = sk["revive_ally"]
 		revive_ally(u, float(revive.get("pct", 0.35)), bool(revive.get("once", true)))
@@ -2866,6 +3452,11 @@ func cast(u: Dictionary, key: String) -> void:
 				t["kaido_ult_shield_remaining"] = int(t.get("kaido_ult_shield_remaining", 0)) + gained_ult_shield
 				add_fx(t, {"t": "kaido_ult_shield", "turns": 2, "hidden": true, "label": "Flame Dragon shield"})
 				attach_kaido_aura(t, "kaido_guard", 7)
+	if sk.has("max_hp_increase_pct_once") and not bool(u.get("kaido_max_hp_s2_used", false)):
+		var max_hp_gain: int = int(round(float(u["max_hp"]) * float(sk["max_hp_increase_pct_once"])))
+		u["max_hp"] = int(u["max_hp"]) + max_hp_gain
+		u["hp"] = int(u["hp"]) + max_hp_gain
+		u["kaido_max_hp_s2_used"] = true
 	if sk.has("team_heal"):
 		var team_heal: Dictionary = sk["team_heal"]
 		var team_heal_basis: float = get_stat(u, String(team_heal.get("scale", "mag")))
@@ -2876,6 +3467,9 @@ func cast(u: Dictionary, key: String) -> void:
 		var team_shield_basis: float = get_stat(u, String(team_shield.get("scale", "mag")))
 		for ally in alive_units(u["team"]):
 			add_shield(ally, int(team_shield_basis * float(team_shield.get("pct", 0.0))))
+	if sk.has("energy_to_all"):
+		for ally in alive_units(u["team"]):
+			grant_external_energy(u, ally, int(sk["energy_to_all"]))
 	for enemy_effect in sk.get("enemy_fx", []):
 		for enemy in alive_units(1 - int(u["team"])):
 			apply_status(u, enemy, enemy_effect)
@@ -2910,8 +3504,12 @@ func cast(u: Dictionary, key: String) -> void:
 		for ally in allies:
 			if get_stat(ally, "atk") > get_stat(energy_target, "atk"):
 				energy_target = ally
-		energy_target["energy"] = mini(100, int(energy_target["energy"]) + int(sk["energy_to_highest_atk"]))
-		refresh_unit(energy_target)
+		grant_external_energy(u, energy_target, int(sk["energy_to_highest_atk"]))
+	if sk.has("energy_to_top_two"):
+		var ranked_allies: Array = allies.duplicate()
+		ranked_allies.sort_custom(func(a: Dictionary, b: Dictionary): return get_stat(a, "atk") > get_stat(b, "atk"))
+		for energy_target in ranked_allies.slice(0, mini(2, ranked_allies.size())):
+			grant_external_energy(u, energy_target, int(sk["energy_to_top_two"]))
 
 	# --- buff bản thân / cả đội ---
 	if u["alive"]:
@@ -2926,7 +3524,13 @@ func cast(u: Dictionary, key: String) -> void:
 			if u["id"] == "marco" and key == "s1":
 				spawn_marco_guard_spark(t)
 	if sk.has("energy_on_kill") and not main.is_empty() and not main["alive"]:
-		u["energy"] = mini(100, int(u["energy"]) + int(sk["energy_on_kill"]))
+		if u["id"] == "zoro":
+			grant_self_energy(u, int(sk["energy_on_kill"]))
+		else:
+			u["energy"] = mini(100, int(u["energy"]) + int(sk["energy_on_kill"]))
+			refresh_unit(u)
+	if sk.has("energy_on_cast"):
+		u["energy"] = mini(100, int(u["energy"]) + int(sk["energy_on_cast"]))
 		refresh_unit(u)
 
 	if sk.has("set_next_bonus"):
@@ -3459,7 +4063,7 @@ func hide_marco_ult_backdrop() -> void:
 
 
 func has_character_animation(u: Dictionary, key: String) -> bool:
-	if not USE_CHARACTER_ANIMATIONS or key == "basic" or not (u.get("body") is AnimatedSprite2D):
+	if not USE_CHARACTER_ANIMATIONS or not (u.get("body") is AnimatedSprite2D):
 		return false
 	var spr: AnimatedSprite2D = u["body"]
 	return spr.sprite_frames != null and spr.sprite_frames.has_animation(key)
@@ -3479,8 +4083,10 @@ func wait_for_hit_frame(u: Dictionary, key: String, hit_index: int, hit_count: i
 		return
 	var begin: int = 4 if key == "ult" else 2
 	var finish: int = 10 if key == "ult" else 4
-	
-	if u["id"] == "kaido" and key == "s1":
+	if u["id"] == "zoro" and key == "basic":
+		begin = 4 # Zoro lands the normal-attack hit on frame 5.
+		finish = 4
+	elif u["id"] == "kaido" and key == "s1":
 		begin = 3
 		finish = 4
 	elif u["id"] == "kaido" and key == "ult":
@@ -3517,14 +4123,14 @@ func finish_character_animation(u: Dictionary, key: String) -> void:
 				spr.play(standing_clip)
 
 func play_skill_charge(u: Dictionary, key: String, sk: Dictionary) -> void:
-	if key == "basic":
+	if key == "basic" and not has_character_animation(u, key):
 		return
 
 	if has_character_animation(u, key):
 		var spr: AnimatedSprite2D = u["body"]
 
 		# Thoi gian phat animation
-		var duration: float = 1.0
+		var duration: float = 0.64 if key == "basic" else 1.0
 
 		if key == "ult":
 			duration = 2.25

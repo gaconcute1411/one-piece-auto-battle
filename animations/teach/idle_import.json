@@ -1,0 +1,23 @@
+{
+  "source": "one_piece_idle_spritesheets.zip",
+  "frames": 8,
+  "order": "left-to-right, top row then bottom row",
+  "canvas": [
+    448,
+    576
+  ],
+  "pivot": [
+    224,
+    520
+  ],
+  "median_visible_height_px": 357.5,
+  "alignment": "shared per-character anchor; no per-frame alpha-bounds recentering",
+  "source_cell_anchor_px": [
+    182.0,
+    438.5
+  ],
+  "output_anchor_px": [
+    224,
+    520
+  ]
+}

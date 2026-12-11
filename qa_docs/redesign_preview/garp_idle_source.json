@@ -1,0 +1,18 @@
+{
+  "character": "garp",
+  "source_zip": "D:/Godot/ingame_animation.zip",
+  "source_member": "ingame_animation/Bảng sprite hoạt ảnh Thủy quân lửa đỏ.png",
+  "canvas": [448, 576],
+  "pivot": [224, 420],
+  "scale": 1.9,
+  "alpha_floor": 16,
+  "background_key": {"tolerance": 12, "feather": 5, "edge_band": 3, "palette_size": 12},
+  "clips": [
+    {
+      "name": "idle_loop",
+      "count": 7,
+      "source_indices": [1, 2, 3, 4, 5, 6, 7],
+      "grid": {"x": 0, "y": 0, "cols": 8, "cell_w": 192, "cell_h": 170}
+    }
+  ]
+}

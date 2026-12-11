@@ -1,0 +1,48 @@
+{
+  "character": "magellan",
+  "source_zip": "D:/Godot/ingame_animation.zip",
+  "source_member": "ingame_animation/Bảng sprite phản diện long thần tím.png",
+  "canvas": [
+    768,
+    576
+  ],
+  "pivot": [
+    312,
+    500
+  ],
+  "scale": 1.9,
+  "alpha_floor": 16,
+  "clips": [
+    {
+      "name": "idle_loop",
+      "count": 8,
+      "source_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "grid": {
+        "x": 0,
+        "y": 0,
+        "cols": 8,
+        "cell_w": 192,
+        "cell_h": 170
+      },
+      "erase_regions": {
+        "0": [
+          [
+            0,
+            0,
+            178,
+            37
+          ]
+        ]
+      }
+    }
+  ]
+}
