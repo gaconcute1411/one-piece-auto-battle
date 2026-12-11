@@ -83,7 +83,7 @@ profile = {
 "title": "Hell Wink - Nháy Mắt Địa Ngục"
 },
 "passive": {
-"description": "Ivankov tăng 15% hiệu quả hồi phục. Mỗi lần Ivankov tự hồi HP cho bản thân, Ivankov nhận 1 tầng Hormone (tối đa 3 tầng, mỗi tầng tăng 4% ATK).",
+"description": "Ivankov tăng 15% hiệu quả hồi phục. Mỗi lần được Ivankov hồi HP, đồng đội (kể cả Ivankov) nhận 1 tầng Hormone (tối đa 3 tầng, mỗi tầng tăng 4% ATK đến hết trận).",
 "title": "Hormone Master - Bậc Thầy Hormone"
 },
 "s1": {

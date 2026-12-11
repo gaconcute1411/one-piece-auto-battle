@@ -1086,10 +1086,11 @@ func get_stat(u: Dictionary, stat: String) -> float:
 		pct += 0.08 * stack(u, "venom_core")
 	elif u["id"] == "reiju" and stat == "mag":
 		pct += 0.03 * stack(u, "poison_absorption")
-	elif u["id"] == "ivankov" and stat == "atk":
-		pct += 0.04 * stack(u, "hormone")
 	elif u["id"] == "boa_hancock" and stat == "mag":
 		pct += 0.03 * stack(u, "petrification_mastery")
+	# Hormone của Ivankov: cộng cho bất kỳ đồng đội nào đang có tầng (mỗi tầng ATK+4%).
+	if stat == "atk":
+		pct += 0.04 * stack(u, "hormone")
 	if stat in ["crit", "crit_dmg", "accuracy", "evasion", "effect_res"]:
 		return maxf(0.0, float(u[stat]) + pct)
 	return float(u[stat]) * maxf(0.1, 1.0 + pct)
