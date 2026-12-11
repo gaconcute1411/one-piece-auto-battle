@@ -75,18 +75,21 @@ func _test_simulation_leaves_game_state_alone() -> void:
 
 
 func _test_speed_ties_follow_entry_order() -> void:
-	# Hai Zoro cùng tốc độ: Zoro đội trái vào trận trước nên luôn hành động trước.
-	for seed in range(5):
-		var r := BattleSimulator.simulate(["zoro"], ["zoro"], seed)
-		var first_action := ""
-		for line in r["log"]:
-			if line.begins_with("Zoro dùng") or line.find("Zoro") >= 0 and not line.begins_with("---") and not line.begins_with("Tran"):
-				first_action = line
-				break
-		_check(not first_action.is_empty(), "Expected an action in the log")
-	var a := BattleSimulator.simulate(["kaido", "jozu"], ["jozu", "kaido"], 11)
-	var b := BattleSimulator.simulate(["kaido", "jozu"], ["jozu", "kaido"], 11)
+	# Ace và Marco cùng tốc độ: ai vào trận trước (đội trái) luôn hành động trước.
+	_check(GameData.character("ace").spd == GameData.character("marco").spd, "Test needs Ace and Marco at equal speed")
+	_check(_first_actor(BattleSimulator.simulate(["ace"], ["marco"], 11)) == "Ace", "Left Ace should act before Marco")
+	_check(_first_actor(BattleSimulator.simulate(["marco"], ["ace"], 11)) == "Marco", "Left Marco should act before Ace")
+	var a := BattleSimulator.simulate(["kaido", "kaido"], ["kaido", "kaido"], 11)
+	var b := BattleSimulator.simulate(["kaido", "kaido"], ["kaido", "kaido"], 11)
 	_check(a["log"] == b["log"], "Turn order with equal speeds must be stable")
+
+
+func _first_actor(result: Dictionary) -> String:
+	for line in result["log"]:
+		var at: int = line.find(" dùng ")
+		if at > 0:
+			return line.substr(0, at)
+	return ""
 
 
 func _check(condition: bool, message: String) -> void:
