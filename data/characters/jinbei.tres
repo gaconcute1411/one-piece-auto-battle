@@ -7,8 +7,9 @@ script = ExtResource("1_b5hrn")
 id = "jinbei"
 display_name = "Jinbei"
 tier = "SSR"
-role = "Đỡ đòn / Chia sẻ sát thương"
+role = "Tiên phong / Hóa giải sát thương / Cứu nguy"
 cp_role = "Tank"
+battle_role = "vanguard"
 hp = 12400
 atk = 950
 mag = 200
@@ -25,23 +26,22 @@ pixel = true
 art_scale = 1.25
 skills = {
 "basic": {
-"hits": [0.7],
+"hits": [0.75],
 "name": "Five Thousand Tile True Punch",
-"shield": {
-"pct": 0.07,
-"to": "self"
-},
 "target": "enemy"
 },
 "s1": {
 "cd": 2,
 "color": Color(0.3, 0.7, 1, 0.6),
-"hits": [1.3],
+"hits": [1.35],
 "name": "Vagabond Drill",
 "on_hit": [{
-"chance": 0.75,
-"t": "taunt",
-"turns": 1
+"chance": 1.0,
+"label": "Nhiễu Loạn Áp Lực",
+"pct": -0.2,
+"stat": "dealt",
+"t": "mod",
+"turns": 2
 }],
 "self_fx": [{
 "label": "DEF+15%",
@@ -54,46 +54,39 @@ skills = {
 },
 "s2": {
 "cd": 3,
-"cleanse_self": true,
 "name": "Shark Brick Fist",
-"shield": {
-"pct": 0.11,
-"to": "allies"
-},
-"target": "ally_all"
+"target": "self"
 },
 "ult": {
 "bonus_stat": {
-"pct": 0.1,
+"per_hit": [0.005, 0.005, 0.01],
 "stat": "max_hp"
 },
-"hits": [1.2],
-"max_stun_targets": 2,
+"hits": [0.3, 0.4, 0.5],
 "name": "Ocean Current Shoulder Throw",
-"on_hit": [],
-"self_heal": 0.15,
 "target": "enemy_all"
 }
 }
 profile = {
 "basic": {
-"description": "Jinbei tung cú đấm sóng nước vào một mục tiêu gây 70% ATK sát thương và tạo Lá Chắn cho bản thân bằng 7% HP tối đa trong 1 lượt.",
+"description": "Jinbei tung cú đấm Karate Người Cá vào một kẻ địch gây 75% ATK, sau đó tạo Lá Chắn bằng 5% HP tối đa của bản thân trong 1 lượt.",
 "title": "Five Thousand Tile True Punch – Ngũ Thiên Mai Ngõa Chính Quyền"
 },
 "passive": {
-"description": "Khi bắt đầu trận, Jinbei nhận 15% Giảm Sát Thương. Mỗi khi đồng đội nhận đòn tấn công đơn mục tiêu, Jinbei kích hoạt Helmsman's Resolve (cơ chế hộ vệ riêng của Jinbei giúp chia sẻ gánh nặng sát thương cho đồng đội), gánh chịu 40% lượng sát thương thay cho đồng đội đó và hồi lại 4% HP tối đa của bản thân (tối đa 1 lần mỗi lượt).",
+"description": "Jinbei giảm 15% sát thương nhận vào.
+Hải Lưu Bảo Hộ: khi một đồng đội khác có HP dưới 40% (xét trước đòn) trở thành mục tiêu của một hành động tấn công trực tiếp từ kẻ địch (đơn mục tiêu, nhiều hit, diện rộng, theo hàng hoặc cột), Jinbei hóa giải 30% sát thương trực tiếp người đó phải chịu trong toàn bộ hành động (trước khi trừ Lá Chắn, không chuyển sang ai), rồi hồi 4% HP tối đa cho bản thân. Một lần mỗi hiệp; nhiều người đủ điều kiện thì ưu tiên người có tỷ lệ HP thấp nhất. Không áp dụng cho DoT, sát thương phản lại và sát thương nhận thay từ Hộ vệ. Vẫn hoạt động khi Jinbei bị khống chế; đòn không gây sát thương thì không tốn lượt.",
 "title": "Helmsman's Resolve - Bản Lĩnh Người Lái Tàu"
 },
 "s1": {
-"description": "Jinbei dồn áp lực nước thành mũi khoan tấn công một mục tiêu gây 130% ATK sát thương, có 75% tỷ lệ gây hiệu ứng Taunt (Khiêu Khích) lên mục tiêu trong 1 lượt và tăng 15% DEF cho bản thân trong 2 lượt.",
+"description": "Jinbei tung mũi khoan nước áp suất cao vào một kẻ địch gây 135% ATK và gây Nhiễu Loạn Áp Lực: giảm 20% sát thương trực tiếp mục tiêu gây ra trong 2 lượt (tỷ lệ cơ bản 100%, chịu Kháng hiệu ứng; không ảnh hưởng hồi máu, Lá Chắn, DoT hay phản sát thương). Sau đó Jinbei tăng 15% DEF trong 2 lượt.",
 "title": "Vagabond Drill - Lãng Nhân Khoan"
 },
 "s2": {
-"description": "Jinbei đập mạnh xuống mặt đất tạo sóng thủy triều bảo vệ toàn đội, tạo Lá Chắn bằng 11% HP tối đa của Jinbei cho toàn bộ đồng đội trong 2 lượt và xóa 1 hiệu ứng bất lợi trên bản thân.",
+"description": "Jinbei đấm xuống mặt đất tạo lớp thủy triều bảo vệ: mỗi đồng đội (kể cả bản thân) nhận Lá Chắn bằng 7% HP tối đa của Jinbei trong 2 lượt; đồng đội khác có tỷ lệ HP thấp nhất nhận thêm 5%, gộp thành Lá Chắn 12%. Jinbei xóa 1 hiệu ứng bất lợi trên bản thân.",
 "title": "Shark Brick Fist - Sa Ngõa Chính Quyền"
 },
 "ult": {
-"description": "Jinbei điều khiển dòng hải lưu quật ngã toàn bộ kẻ địch gây 155% ATK sát thương (cộng thêm 10% HP tối đa của Jinbei), 50% làm choáng của kẻ địch trong 1 lượt (tối đa 2 mục tiêu) và hồi lại 15% HP tối đa cho bản thân.",
+"description": "Jinbei quật dòng hải lưu thành ba đợt sóng liên tiếp quét qua toàn bộ kẻ địch: 30% ATK + 0,5% HP tối đa, 40% ATK + 0,5% HP tối đa và 50% ATK + 1% HP tối đa của Jinbei (tổng 120% ATK + 2% HP tối đa). Mỗi đợt kiểm tra chí mạng và né tránh riêng; kẻ địch gục ở đợt trước không nhận đợt sau. Sau đợt thứ ba, toàn đội nhận Thủy Triều Hộ Thể: giảm 12% sát thương trực tiếp nhận vào trong 2 lượt (có thể bị xóa buff).",
 "title": "Ocean Current Shoulder Throw - Hải Lưu Quá Vai Đao"
 }
 }

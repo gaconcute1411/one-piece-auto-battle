@@ -112,7 +112,7 @@ func _formation_panel() -> Control:
 	var label := UIKit.label("ĐỘI CHÍNH · 6 VỊ TRÍ", 15, Color("ffedca"))
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(label)
-	head.add_child(UIKit.label("2 cột × 3 hàng", 11, UIKit.MUTED_COLOR))
+	head.add_child(UIKit.label("Trái: hàng sau · Phải: hàng trước", 11, UIKit.MUTED_COLOR))
 	col.add_child(head)
 	_slot_grid = GridContainer.new()
 	_slot_grid.columns = 2
@@ -223,6 +223,8 @@ func _make_slot_button(slot: int) -> Button:
 	card.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.add_theme_constant_override("separation", 2)
 	button.add_child(card)
+	# Ô 3–5 (cột phải) là hàng trước: bị nhắm trước và che chắn hàng sau.
+	card.add_child(UIKit.label("HÀNG TRƯỚC" if slot >= 3 else "HÀNG SAU", 9, Color("e0b46a") if slot >= 3 else UIKit.MUTED_COLOR, HORIZONTAL_ALIGNMENT_CENTER))
 	var id := String(GameState.team_positions[slot]) if slot < GameState.team_positions.size() else ""
 	button.drag_character_id = id
 	if id != "":
@@ -230,6 +232,7 @@ func _make_slot_button(slot: int) -> Button:
 		portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		portrait.add_child(UIKit.character_view(id, 60.0, Vector2(72, 98)))
 		card.add_child(portrait)
+		card.add_child(UIKit.label(GameData.battle_role_name(id), 10, Color("d6bd93"), HORIZONTAL_ALIGNMENT_CENTER))
 	else:
 		var empty := CenterContainer.new()
 		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL

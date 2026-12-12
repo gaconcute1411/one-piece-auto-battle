@@ -9,9 +9,10 @@ display_name = "Enel"
 tier = "SP"
 role = "Pháp sư / Điện giật / Choáng"
 cp_role = "DPS"
+battle_role = "mage"
 hp = 9400
 atk = 250
-mag = 1440
+mag = 1510
 def = 420
 spd = 113
 crit = 0.14
@@ -36,7 +37,7 @@ skills = {
 },
 "s1": {
 "cd": 2,
-"hits": [1.8],
+"hits": [2.0],
 "ignore_def": 0.15,
 "name": "El Thor",
 "on_hit": [{
@@ -44,6 +45,7 @@ skills = {
 "t": "shock",
 "turns": 2
 }],
+"pierce": true,
 "target": "enemy_low"
 },
 "s2": {
@@ -52,7 +54,7 @@ skills = {
 "name": "60 Million Volt: Jamboule",
 "on_hit_if": {
 "effects": [{
-"chance": 0.25,
+"chance": 0.35,
 "t": "paralyze",
 "turns": 1
 }],
@@ -61,7 +63,7 @@ skills = {
 "target": "enemy_all"
 },
 "ult": {
-"hits": [2.05],
+"hits": [2.3],
 "name": "200 Million Volt: Amaru",
 "on_hit": [{
 "t": "shock",
@@ -79,23 +81,23 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Enel phóng chim sét từ trống sau lưng vào một mục tiêu gây 75% MAG sát thương và có 50% tỷ lệ gây hiệu ứng Shock (chịu thêm 25% MAG sát thương mỗi khi hành động) trong 2 lượt.",
+"description": "Enel phóng chim sét vào một mục tiêu gây 75% MAG, có 50% tỷ lệ gây Shock trong 2 lượt (mỗi lượt chịu thêm 25% MAG sát thương).",
 "title": "30 Million Volt: Hino – Lôi Điểu"
 },
 "passive": {
-"description": "Enel duy trì trạng thái Mantra (Tâm Võng – khả năng cảm nhận chuyển động riêng của Enel suốt trận đấu), nhận thêm 15% Tốc độ và 10% tỷ lệ né tránh. Khi tấn công mục tiêu đang chịu hiệu ứng Shock, Enel hồi 10 năng lượng (tối đa 1 lần mỗi lượt).",
+"description": "Enel duy trì Mantra, nhận thêm 15% SPD và 10% Né tránh. Khi tấn công mục tiêu đang chịu Shock, Enel hồi 10 nộ (tối đa 1 lần mỗi lượt).",
 "title": "Mantra & Lightning Speed - Tâm Võng Lôi Tốc"
 },
 "s1": {
-"description": "Enel triệu hồi cột sét từ bầu trời giáng thẳng xuống mục tiêu có HP thấp nhất gây 180% MAG sát thương (bỏ qua 15% DEF) và có 75% tỷ lệ gây hiệu ứng Shock trong 2 lượt.",
+"description": "(Xuyên hàng) Enel giáng cột sét xuống kẻ địch có HP thấp nhất gây 200% MAG (bỏ qua 15% DEF), có 75% tỷ lệ gây Shock trong 2 lượt.",
 "title": "El Thor - Phán Quyết Của Chúa"
 },
 "s2": {
-"description": "Enel phóng rồng sét càn quét toàn bộ kẻ địch gây 130% MAG sát thương. Nếu mục tiêu đang chịu hiệu ứng Shock, có 25% tỷ lệ gây hiệu ứng Paralyze (Tê Liệt) trong 1 lượt.",
+"description": "Enel phóng rồng sét càn quét toàn bộ kẻ địch gây 130% MAG. Mục tiêu đang chịu Shock có 35% tỷ lệ bị Tê Liệt trong 1 lượt.",
 "title": "60 Million Volt: Jamboule - Lôi Long"
 },
 "ult": {
-"description": "Enel hóa thân thành Lôi Thần, giải phóng sấm sét lên toàn bộ kẻ địch gây 205% MAG sát thương, áp đặt hiệu ứng Shock lên toàn đội hình địch trong 2 lượt và tăng 15% Crit Rate cho bản thân trong 2 lượt.",
+"description": "Enel hóa thân Lôi Thần, gây 230% MAG lên toàn bộ kẻ địch, áp đặt Shock lên tất cả trong 2 lượt và tăng 15% Tỷ lệ chí mạng cho bản thân trong 2 lượt.",
 "title": "200 Million Volt: Amaru - Lôi Thần Giáng Thế"
 }
 }

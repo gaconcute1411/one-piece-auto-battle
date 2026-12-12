@@ -9,7 +9,8 @@ display_name = "Reiju"
 tier = "SSR"
 role = "Hỗ trợ / Kháng độc"
 cp_role = "Healer"
-hp = 8800
+battle_role = "support"
+hp = 9200
 atk = 200
 mag = 1220
 def = 400
@@ -27,7 +28,7 @@ skills = {
 "basic": {
 "heal_lowest_ally": 0.4,
 "heal_lowest_ally_scale": "mag",
-"hits": [0.7],
+"hits": [0.9],
 "name": "Pink Hornet",
 "on_hit": [{
 "chance": 0.4,
@@ -82,10 +83,10 @@ skills = {
 }],
 "heal": {
 "cleanse": 1,
-"pct": 1.9,
+"pct": 1.4,
 "scale": "mag"
 },
-"hits": [1.7],
+"hits": [0.5],
 "name": "Vinsmoke Antidote Storm",
 "target": "ally_all",
 "team_fx": [{
@@ -93,28 +94,33 @@ skills = {
 "scale": "mag",
 "t": "heal_over_time",
 "turns": 2
-}]
+}],
+"team_shield": {
+"pct": 0.3,
+"scale": "mag"
+}
 }
 }
 profile = {
 "basic": {
-"description": "Reiju phóng luồng độc khí vào một mục tiêu gây 80% MAG sát thương và có 50% tỷ lệ gây hiệu ứng Poison (mất 4% HP tối đa mỗi lượt, không vượt quá 75% MAG của Reiju) trong 2 lượt.",
+"description": "Reiju phóng độc khí vào một mục tiêu gây 90% MAG, có 40% tỷ lệ gây 1 tầng Poison trong 2 lượt (mỗi tầng mất 4% HP tối đa mỗi lượt, không quá 75% MAG), và hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 40% MAG.",
 "title": "Pink Hornet – Ong Độc Hồng"
 },
 "passive": {
-"description": "Reiju miễn nhiễm với hiệu ứng Poison. Mỗi khi kẻ địch chịu sát thương từ hiệu ứng Poison, Reiju kích hoạt Poison Absorption (cơ chế hấp thụ độc tố riêng của Reiju giúp chuyển hóa sát thương độc thành năng lượng và cường hóa phép thuật đến hết trận), hồi 4 năng lượng (tối đa 12 năng lượng mỗi lượt) và tăng 3% MAG (tối đa 4 tầng).",
+"description": "Reiju miễn nhiễm Poison; toàn đội nhận thêm 10% Kháng hiệu ứng. Mỗi đòn đánh trúng của Reiju có 25% tỷ lệ gây thêm 1 tầng Poison.
+Mỗi khi đồng đội được giải hiệu ứng bất lợi, Reiju hồi 4 nộ cho mỗi hiệu ứng (tối đa 12 nộ mỗi hiệp) và nhận 1 tầng Poison Absorption (tối đa 4 tầng, mỗi tầng tăng 3% MAG).",
 "title": "Poison Absorption - Hấp Thụ Kịch Độc"
 },
 "s1": {
-"description": "Reiju thổi làn sương độc vào hàng trước kẻ địch gây 120% MAG sát thương, có 70% tỷ lệ gây hiệu ứng Poison (mất 4% HP tối đa, tối đa 75% MAG) và giảm 12% DEF trong 2 lượt.",
+"description": "Reiju hút độc khỏi 2 đồng đội có tỷ lệ HP thấp nhất: hồi HP bằng 110% MAG, xóa 1 hiệu ứng bất lợi và cho họ miễn nhiễm Poison trong 2 lượt.",
 "title": "Venom Breath - Hơi Thở Kịch Độc"
 },
 "s2": {
-"description": "Reiju lao tới tấn công mục tiêu có nhiều tầng Poison nhất gây 210% MAG sát thương. Nếu mục tiêu đang chịu hiệu ứng Poison, lập tức kích nổ 1 lượt sát thương Poison hiện có trên mục tiêu và tăng 20% sát thương kỹ năng.",
+"description": "Reiju tạo Lá Chắn bằng 80% MAG cho đồng đội có ATK cao nhất và đồng đội có tỷ lệ HP thấp nhất, kèm Gương Độc trong 2 lượt (kẻ tấn công họ bị nhiễm 1 tầng Poison, tối đa 1 lần mỗi hiệp).",
 "title": "Toxic Sting - Mũi Chích Tử Thần"
 },
 "ult": {
-"description": "Reiju tung cánh phát tán kịch độc lên toàn bộ kẻ địch gây 210% MAG sát thương, áp đặt hiệu ứng Poison (mất 4% HP tối đa, tối đa 75% MAG) và giảm 20% hiệu quả hồi máu nhận vào của kẻ địch trong 2 lượt.",
+"description": "Reiju phát tán kịch độc lên toàn bộ kẻ địch gây 50% MAG, gây 1 tầng Poison và giảm 15% hồi phục nhận vào của chúng trong 2 lượt. Đồng thời hồi HP cho toàn đội bằng 140% MAG, xóa 1 hiệu ứng bất lợi, tạo Lá Chắn bằng 30% MAG và hồi thêm 30% MAG mỗi lượt trong 2 lượt.",
 "title": "Vinsmoke Venom Storm - Bão Độc Vinsmoke"
 }
 }

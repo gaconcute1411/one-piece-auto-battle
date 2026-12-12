@@ -10,6 +10,7 @@ tier = "UR"
 tier_variant = "Tier 2"
 role = "Đấu sĩ / Mạnh lên khi mất máu"
 cp_role = "DPS"
+battle_role = "warrior"
 hp = 13400
 atk = 1700
 mag = 320
@@ -23,7 +24,7 @@ effect_res = 0.12
 battle_color = Color(0.45, 0.68, 0.88, 1)
 faces_right = true
 pixel = true
-art_scale = 1.4000000000000001
+art_scale = 1.4
 skills = {
 "basic": {
 "hits": [0.85],
@@ -78,20 +79,20 @@ profile = {
 "title": "Ame no Habakiri - Thiên Vũ Kiếm"
 },
 "passive": {
-"description": "Oden tăng 10% ATK suốt trận. Cứ mỗi 10% HP đã mất (tối đa 6 lần), Oden tăng thêm 4% ATK, 3% Tỷ lệ chí mạng và 6% Sát thương chí mạng.",
+"description": "Oden tăng 15% ATK suốt trận. Cứ mỗi 10% HP đã mất (tối đa 6 lần), Oden tăng thêm 4% ATK, 3% Tỷ lệ chí mạng và 6% Sát thương chí mạng.",
 "title": "Kozuki Resolve - Ý Chí Kozuki"
 },
 "s1": {
-"description": "Oden dồn sức vào thanh Enma, chém một mục tiêu gây 145% ATK (bỏ qua 15% DEF), có 30% tỷ lệ gây Bleed (mất 5% HP) trong 2 lượt.
-Oden tự mất HP bằng 5% HP tối đa (tối đa 110% ATK, không thể tự hạ gục).",
+"description": "Oden dồn sức vào Enma, chém một mục tiêu gây 145% ATK (bỏ qua 15% DEF), có 30% tỷ lệ gây Bleed trong 2 lượt (mỗi lượt mất 5% HP tối đa).
+Oden tự mất HP bằng 5% HP tối đa (không quá 110% ATK, không thể tự hạ gục).",
 "title": "Enma Slash - Diêm Ma Trảm"
 },
 "s2": {
-"description": "Oden chém quét một hàng kẻ địch (hàng của kẻ địch có HP thấp nhất), gây 140% ATK lên mỗi mục tiêu và giảm 10% DEF của chúng trong 2 lượt.",
+"description": "Oden chém quét một hàng kẻ địch gây 140% ATK lên mỗi mục tiêu và giảm 10% DEF của chúng trong 2 lượt.",
 "title": "Nitoryu: Heaven and Hell - Nhị Đao Lưu: Thiên Đường và Địa Ngục"
 },
 "ult": {
-"description": "Oden nhắm vào kẻ địch có HP cao nhất, chém gây 300% ATK (bỏ qua 25% DEF); dư chấn lan sang các kẻ địch còn lại gây 120% ATK. Mục tiêu trúng đòn có 40% tỷ lệ bị Bleed (mất 4% HP) trong 2 lượt.",
+"description": "Oden nhắm vào kẻ địch có HP cao nhất, chém gây 300% ATK (bỏ qua 25% DEF); dư chấn lan sang các kẻ địch còn lại gây 120% ATK. Mục tiêu trúng đòn có 40% tỷ lệ bị Bleed trong 2 lượt (mỗi lượt mất 4% HP tối đa, không quá 60% ATK).",
 "title": "Togen Totsuka - Đào Nguyên Thập Quyền"
 }
 }

@@ -9,9 +9,10 @@ display_name = "Magellan"
 tier = "SP"
 role = "Pháp sư / Độc / Chống hồi phục"
 cp_role = "DPS"
+battle_role = "mage"
 hp = 11200
 atk = 260
-mag = 1380
+mag = 1460
 def = 520
 spd = 94
 crit = 0.1
@@ -89,23 +90,23 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Magellan phóng một đầu rắn độc từ cánh tay, tấn công một mục tiêu gây 75% MAG sát thương và có 50% tỷ lệ gây hiệu ứng Poison (mất 4% HP tối đa mỗi lượt, không vượt quá 60% MAG của Magellan) trong 2 lượt.",
+"description": "Magellan phóng đầu rắn độc vào một mục tiêu gây 75% MAG, có 50% tỷ lệ gây 1 tầng Poison trong 2 lượt (mỗi tầng mất 4% HP tối đa mỗi lượt, không quá 60% MAG; tối đa 3 tầng).",
 "title": "Hydra - Bạch Xà Độc Long"
 },
 "passive": {
-"description": "Magellan miễn nhiễm với hiệu ứng Poison và nhận thêm 12% MAG. Mỗi khi sát thương Poison do Magellan gây ra kích hoạt, ông tích lũy 1 tầng Venom Core (Lõi Kịch Độc – trạng thái cường hóa độc tố riêng của Magellan, tối đa 4 tầng và duy trì đến hết trận; mỗi tầng tăng 8% sát thương Poison). Hiệu ứng tích tầng kích hoạt tối đa 2 lần mỗi lượt.",
+"description": "Magellan miễn nhiễm Poison và nhận thêm 12% MAG. Mỗi khi Poison của Magellan gây sát thương, ông nhận 1 tầng Venom Core (tối đa 4 tầng, đến hết trận; mỗi tầng tăng 8% sát thương Poison; tối đa 2 tầng mỗi hiệp).",
 "title": "Poisonous Body - Thân Thể Kịch Độc"
 },
 "s1": {
-"description": "Magellan biến mặt đất thành dòng độc dịch lan rộng, gây 115% MAG sát thương lên toàn bộ kẻ địch ở hàng trước và có 70% tỷ lệ gây Poison (mất 4% HP tối đa, tối đa 60% MAG của Magellan mỗi lượt) trong 2 lượt.",
+"description": "Magellan biến mặt đất thành dòng độc, gây 115% MAG lên hàng trước kẻ địch, mỗi mục tiêu có 70% tỷ lệ nhận 1 tầng Poison trong 2 lượt.",
 "title": "Venom Road - Độc Lộ"
 },
 "s2": {
-"description": "Magellan ném một khối độc cầu đặc quánh vào mục tiêu có nhiều tầng Poison nhất, gây 190% MAG sát thương. Nếu mục tiêu đang chịu Poison, có 55% tỷ lệ gây hiệu ứng Stun (Choáng) trong 1 lượt và giảm 15% hiệu quả hồi máu nhận vào trong 2 lượt.",
+"description": "Magellan ném độc cầu vào kẻ địch có nhiều tầng Poison nhất (hoặc HP thấp nhất) gây 190% MAG. Nếu mục tiêu đang trúng độc, có 40% tỷ lệ gây Choáng trong 1 lượt và giảm 15% hồi phục nhận vào trong 2 lượt.",
 "title": "Chloro Ball - Cầu Độc Ngạt"
 },
 "ult": {
-"description": "Magellan hóa thân thành Venom Demon, giải phóng biển độc bao phủ toàn bộ chiến trường gây 215% MAG sát thương lên tất cả kẻ địch và chắc chắn áp đặt Poison (mất 4% HP tối đa, tối đa 60% MAG của Magellan mỗi lượt) trong 2 lượt. Đồng thời giảm 40% hiệu quả hồi máu nhận vào của toàn bộ kẻ địch trong 2 lượt.",
+"description": "Magellan giải phóng biển độc, gây 170% MAG lên toàn bộ kẻ địch, chắc chắn gây 1 tầng Poison và giảm 40% hồi phục nhận vào của chúng trong 2 lượt.",
 "title": "Venom Demon: Hydra's Wrath - Độc Nhân Quỷ: Bạch Xà Diệt Thế"
 }
 }

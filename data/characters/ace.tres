@@ -9,9 +9,10 @@ display_name = "Ace"
 tier = "SP"
 role = "Pháp sư / Thiêu đốt"
 cp_role = "DPS"
-hp = 9800
+battle_role = "mage"
+hp = 10400
 atk = 260
-mag = 1480
+mag = 1550
 def = 450
 spd = 106
 crit = 0.16
@@ -24,7 +25,7 @@ pixel = true
 art_scale = 1.0
 skills = {
 "basic": {
-"hits": [0.8],
+"hits": [0.95],
 "name": "Higan",
 "on_hit": [{
 "chance": 0.6,
@@ -37,7 +38,7 @@ skills = {
 "cd": 2,
 "color": Color(1, 0.5, 0.1, 0.6),
 "detonate_burn": true,
-"hits": [1.8],
+"hits": [2.0],
 "name": "Hotarubi: Hidaruma",
 "on_hit": [{
 "chance": 0.75,
@@ -52,7 +53,7 @@ skills = {
 "if": "burn",
 "pct": 0.2
 },
-"hits": [1.3],
+"hits": [1.6],
 "ignore_def_if": {
 "if": "burn",
 "pct": 0.15
@@ -62,7 +63,7 @@ skills = {
 },
 "ult": {
 "detonate_burn": true,
-"hits": [3.2],
+"hits": [3.5],
 "name": "Great Flame Commandment: Flame Emperor",
 "splash": 1.3,
 "target": "enemy"
@@ -70,23 +71,23 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Ace chĩa hai ngón tay bắn liên tiếp các viên đạn lửa vào một mục tiêu gây 80% MAG sát thương và có 60% tỷ lệ gây hiệu ứng Burn (gây 30% MAG sát thương mỗi lượt) trong 2 lượt.",
+"description": "Ace bắn liên tiếp đạn lửa vào một mục tiêu gây 95% MAG, có 60% tỷ lệ gây Burn trong 2 lượt (mỗi lượt mất 4% HP tối đa, không quá 60% MAG của Ace).",
 "title": "Higan – Hỏa Thương"
 },
 "passive": {
-"description": "Ace miễn nhiễm với hiệu ứng Burn. Mỗi khi Ace sử dụng kỹ năng gây sát thương, anh nhận 1 tầng Flame Ember (Hỏa Tinh – trạng thái tích tụ hỏa lực riêng của Ace, tối đa 3 tầng và duy trì đến hết trận; mỗi tầng tăng 5% MAG và 4% Crit Rate).",
+"description": "Ace miễn nhiễm Burn. Mỗi lần Ace gây sát thương, anh nhận 1 tầng Flame Ember (tối đa 3 tầng, đến hết trận; mỗi tầng tăng 5% MAG và 4% Tỷ lệ chí mạng).",
 "title": "Logia Flame Body - Cơ Thể Lửa Nguyên Tố"
 },
 "s1": {
-"description": "Ace bao vây một mục tiêu bằng đom đóm lửa rồi kích nổ đồng loạt gây 180% MAG sát thương, kèm 75% tỷ lệ gây Burn (gây 30% MAG sát thương mỗi lượt) trong 2 lượt.",
+"description": "Ace bao vây một mục tiêu bằng đom đóm lửa rồi kích nổ gây 200% MAG, kích nổ ngay 1 lượt Burn đang có trên mục tiêu và có 75% tỷ lệ gây Burn trong 2 lượt.",
 "title": "Hotarubi: Hidaruma - Huỳnh Hỏa: Hỏa Đạt Ma"
 },
 "s2": {
-"description": "Ace đan chéo hai ngón tay bắn ra tia lửa hình chữ thập vào hàng trước kẻ địch gây 130% MAG sát thương. Nếu mục tiêu đang chịu hiệu ứng Burn, đòn đánh bỏ qua 15% DEF và tăng 20% Crit Damage.",
+"description": "Ace bắn tia lửa chữ thập vào hàng trước kẻ địch gây 160% MAG lên mỗi mục tiêu. Mục tiêu đang chịu Burn bị bỏ qua thêm 15% DEF và Ace tăng 20% Sát thương chí mạng lên mục tiêu đó.",
 "title": "Cross Fire - Thập Tự Hỏa"
 },
 "ult": {
-"description": "Ace hội tụ ngọn lửa tạo thành quả cầu mặt trời giáng xuống chiến trường, gây 320% MAG sát thương lên mục tiêu chính và 130% MAG sát thương lên các kẻ địch còn lại, đồng thời kích nổ ngay 1 lượt sát thương Burn hiện có trên mục tiêu chính.",
+"description": "Ace tạo quả cầu mặt trời giáng xuống, gây 350% MAG lên mục tiêu chính và 130% MAG lên các kẻ địch còn lại, đồng thời kích nổ ngay 1 lượt Burn đang có trên mục tiêu chính.",
 "title": "Great Flame Commandment: Flame Emperor - Đại Viêm Đế"
 }
 }

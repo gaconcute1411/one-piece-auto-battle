@@ -9,6 +9,7 @@ display_name = "Garp"
 tier = "UR"
 role = "Đấu sĩ / Choáng / Phá giáp"
 cp_role = "DPS"
+battle_role = "warrior"
 hp = 13200
 atk = 1560
 mag = 280
@@ -26,67 +27,75 @@ art_scale = 1.25
 skills = {
 "basic": {
 "hits": [0.95],
+"ignore_def": 0.2,
 "name": "Iron Fist Smash",
 "on_hit": [{
+"chance": 1.0,
 "label": "DEF-12%",
 "pct": -0.12,
 "stat": "def",
 "t": "mod",
 "turns": 2
 }],
+"shield_damage_mult": 1.3,
 "target": "enemy"
 },
 "s1": {
 "cd": 2,
-"dispel": 1,
-"hits": [1.55],
+"dispel_priority": "defensive",
+"hits": [0.4, 0.4, 0.4],
+"ignore_def": 0.2,
 "name": "Meteor Fist Shower",
-"target": "enemy_row"
+"shield_damage_mult": 1.3,
+"target": "enemy_front"
 },
 "s2": {
 "cd": 3,
-"hits": [2.25],
+"hits": [2.2],
+"ignore_def": 0.2,
 "name": "Blue Hole",
 "on_hit": [{
-"chance": 0.4,
+"chance": 0.65,
 "t": "stun",
 "turns": 1
 }, {
-"label": "Nhận thêm sát thương",
-"pct": 0.12,
-"stat": "taken",
+"chance": 1.0,
+"label": "Phá Thế · Nhận thêm 15% sát thương trực tiếp",
+"pct": 0.15,
+"stat": "taken_direct",
 "t": "mod",
 "turns": 2
 }],
-"target": "enemy"
+"shield_damage_mult": 1.3,
+"target": "enemy_garp_priority"
 },
 "ult": {
-"hits": [3.8],
-"ignore_def": 0.25,
+"hits": [2.6],
+"ignore_def": 0.2,
 "name": "Galaxy Impact",
-"splash": 1.3,
-"target": "enemy"
+"shield_damage_mult": 1.3,
+"target": "enemy_all"
 }
 }
 profile = {
 "basic": {
-"description": "Garp tung cú đấm bọc Haki Vũ Trang thuần túy vào một mục tiêu gây 95% ATK sát thương và giảm 12% DEF của mục tiêu trong 2 lượt.",
+"description": "Garp tung Thiết Quyền Haki vào một kẻ địch, gây 95% ATK. Sau đòn đánh, giảm 12% DEF của mục tiêu trong 2 lượt.",
 "title": "Iron Fist Smash – Thiết Quyền Haki"
 },
 "passive": {
-"description": "Toàn bộ đòn tấn công của Garp bỏ qua 20% DEF của mục tiêu và gây thêm 20% sát thương lên mục tiêu đang có Lá Chắn. Mỗi khi Garp hạ gục kẻ địch hoặc phá vỡ Lá Chắn, ông kích hoạt cộng dồn Heroic Haki (trạng thái cường hóa Haki thuần túy riêng của Garp duy trì đến hết trận, tối đa 3 tầng), lập tức hồi 20 nộ và tăng 12% Crit Damage  mỗi tầng.",
-"title": "Fist of Love & Iron - Thiết Quyền Anh Hùng"
+"description": "Garp giảm 10% sát thương trực tiếp nhận vào, bỏ qua 20% DEF của mục tiêu và gây thêm 30% sát thương lên Lá Chắn (chỉ phần sát thương hấp thụ bởi Lá Chắn). Khi đòn trực tiếp của Garp phá Lá Chắn thật hoặc hạ gục kẻ địch, ông nhận tối đa 1 tầng Haki Anh Hùng mỗi hành động: +12 điểm phần trăm Sát thương chí mạng và hồi 15 Nộ. Tối đa 3 tầng đến hết trận; ở 3 tầng, Galaxy Impact mạnh hơn 25%.",
+"title": "Fist of Love & Iron – Thiết Quyền Anh Hùng"
 },
 "s1": {
-"description": "Garp ném liên tiếp những quả đạn pháo bằng tay không vào hàng ngang kẻ địch gây 155% ATK sát thương và xóa 1 hiệu ứng có lợi của mỗi mục tiêu.",
-"title": "Meteor Fist Shower - Quyền Thiên Thạch"
+"description": "Mưa Quyền Thiên Thạch nã ba đợt vào hàng trước kẻ địch (nếu hàng trước trống, đánh hàng còn lại). Mỗi đợt gây 40% ATK và bỏ qua 20% DEF. Sau đợt cuối, Garp có thể phá một hiệu ứng có lợi theo thứ tự ưu tiên phòng thủ của mỗi mục tiêu sống đã trúng ít nhất một đợt.",
+"title": "Meteor Fist Shower – Quyền Thiên Thạch"
 },
 "s2": {
-"description": "Garp tóm lấy một mục tiêu và ném thẳng xuống lòng đất với lực Haki mạnh mẽ gây 285% ATK sát thương, có 65% tỷ lệ gây hiệu ứng Stun (Choáng) trong 1 lượt và khiến mục tiêu chịu thêm 15% sát thương từ mọi nguồn trong 2 lượt.",
-"title": "Blue Hole - Hố Xanh Hủy Diệt"
+"description": "Garp lao tới kẻ địch có Lá Chắn lớn nhất trong phạm vi hợp lệ; nếu không ai có Lá Chắn, chọn mục tiêu có DEF cao nhất. Gây 220% ATK, bỏ qua 20% DEF, có 65% xác suất cơ bản gây Choáng 1 lượt và áp dụng Phá Thế, khiến mục tiêu nhận thêm 15% sát thương trực tiếp trong 2 lượt.",
+"title": "Blue Hole – Hố Xanh Hủy Diệt"
 },
 "ult": {
-"description": "Garp nhảy vọt lên không trung, hội tụ Haki Bá Vương và Haki Vũ Trang thành quả cầu năng lượng giáng xuống chiến trường, gây 420% ATK sát thương lên mục tiêu chính (bỏ qua 30% DEF và chắc chắn chí mạng) và gây 150% ATK sát thương lan lên toàn bộ kẻ địch còn lại.",
-"title": "Galaxy Impact - Xung Kích Ngân Hà"
+"description": "Galaxy Impact gây sát thương lên toàn bộ kẻ địch. Mục tiêu chính được chọn theo lượng Lá Chắn cao nhất, hoặc DEF cao nhất nếu không có Lá Chắn: gây 260% ATK, bỏ qua 40% DEF và chắc chắn chí mạng nếu đòn đánh trúng. Các mục tiêu còn lại nhận 100% ATK và bỏ qua 20% DEF. Với 3 tầng Haki Anh Hùng tại thời điểm bắt đầu thi triển, tất cả hệ số sát thương tăng 25%; không tiêu hao Haki.",
+"title": "Galaxy Impact – Xung Kích Ngân Hà"
 }
 }

@@ -8,8 +8,9 @@ id = "big_mom"
 display_name = "Big Mom"
 tier = "UR"
 tier_variant = "Tier 2"
-role = "Đỡ đòn / Hút sinh lực"
+role = "Pháp sư / Hút sinh lực"
 cp_role = "Tank"
+battle_role = "mage"
 hp = 17200
 atk = 420
 mag = 1450
@@ -33,7 +34,7 @@ skills = {
 "s1": {
 "cd": 2,
 "hits": [1.25],
-"lifesteal": 0.45,
+"lifesteal": 0.4,
 "name": "Soul Pocus",
 "on_hit": [{
 "chance": 0.4,
@@ -43,11 +44,12 @@ skills = {
 "t": "mod",
 "turns": 2
 }],
+"pierce": true,
 "target": "enemy_low"
 },
 "s2": {
 "cd": 3,
-"hits": [1.5],
+"hits": [1.7],
 "name": "Zeus: Thunder Bolt",
 "on_hit": [{
 "chance": 0.4,
@@ -60,7 +62,7 @@ skills = {
 "target": "enemy_row"
 },
 "ult": {
-"hits": [1.7],
+"hits": [1.9],
 "name": "Prometheus: Heavenly Fire",
 "on_hit": [{
 "cap_pct": 0.6,
@@ -70,7 +72,7 @@ skills = {
 "turns": 2
 }],
 "shield": {
-"pct": 0.2,
+"pct": 0.12,
 "scale": "max_hp",
 "to": "self"
 },
@@ -79,24 +81,24 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Big Mom vung thanh kiếm Napoleon chém một mục tiêu gây 90% MAG.",
+"description": "Big Mom vung kiếm Napoleon chém một mục tiêu gây 90% MAG.",
 "title": "Napoleon Slash - Napoleon Trảm"
 },
 "passive": {
-"description": "Big Mom tăng 15% HP tối đa khi vào trận và hồi HP bằng 8% sát thương gây ra.
-Lần đầu tiên HP xuống dưới 40%, Big Mom nổi giận (Soul Rage), tăng 25% MAG và 15% DEF đến hết trận.",
+"description": "Big Mom tăng 8% HP tối đa khi vào trận và hồi HP bằng 5% sát thương gây ra.
+Lần đầu HP xuống dưới 40%, Big Mom nổi giận (Soul Rage), tăng 15% MAG và 10% DEF đến hết trận.",
 "title": "Soul Queen - Nữ Hoàng Linh Hồn"
 },
 "s1": {
-"description": "Big Mom tấn công kẻ địch có tỷ lệ HP thấp nhất gây 125% MAG, hút 45% sát thương gây ra thành HP, có 40% tỷ lệ giảm 15% ATK của mục tiêu trong 2 lượt.",
+"description": "(Xuyên hàng) Big Mom tấn công kẻ địch có tỷ lệ HP thấp nhất gây 125% MAG, hút 40% sát thương gây ra thành HP và có 40% tỷ lệ giảm 15% ATK của mục tiêu trong 2 lượt.",
 "title": "Soul Pocus - Đoạt Hồn"
 },
 "s2": {
-"description": "Zeus giáng sét xuống một hàng kẻ địch (hàng của kẻ địch có HP thấp nhất), gây 150% MAG lên mỗi mục tiêu, có 40% tỷ lệ giảm 15% SPD trong 2 lượt.",
+"description": "Zeus giáng sét xuống một hàng kẻ địch gây 170% MAG lên mỗi mục tiêu, có 40% tỷ lệ giảm 15% SPD trong 2 lượt.",
 "title": "Zeus: Thunder Bolt - Zeus: Lôi Kích"
 },
 "ult": {
-"description": "Prometheus thiêu đốt chiến trường, gây 170% MAG lên toàn bộ kẻ địch và gây Burn trong 2 lượt. Big Mom nhận Lá Chắn bằng 20% HP tối đa.",
+"description": "Prometheus thiêu đốt chiến trường, gây 190% MAG lên toàn bộ kẻ địch và gây Burn trong 2 lượt (mỗi lượt mất 4% HP tối đa, không quá 60% MAG của Big Mom). Big Mom nhận Lá Chắn bằng 12% HP tối đa.",
 "title": "Prometheus: Heavenly Fire - Prometheus: Thiên Hỏa"
 }
 }

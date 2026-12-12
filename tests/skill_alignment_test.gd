@@ -68,7 +68,7 @@ func _test_zoro_and_marco_rules(_battle: Node) -> void:
 	_check(not zoro["skills"]["ult"].has("extra_turn_on_kill"), "Zoro ultimate must no longer grant a repeat on a kill")
 	_check(int(zoro["skills"]["ult"].get("energy_on_kill", 0)) == 50, "Zoro ultimate must grant 50 energy on a kill")
 	var marco: Dictionary = GameData.battle_definition("marco")
-	_check(is_equal_approx(float(marco["skills"]["ult"]["revive_ally"].get("pct", 0.0)), 0.4), "Marco ultimate must revive at 40% max HP")
+	_check(is_equal_approx(float(marco["skills"]["ult"]["revive_ally"].get("pct", 0.0)), 0.3), "Marco ultimate must revive at 30% max HP")
 	_check(bool(marco["skills"]["ult"]["revive_ally"].get("once", false)), "Marco revive must be limited to once per battle")
 
 

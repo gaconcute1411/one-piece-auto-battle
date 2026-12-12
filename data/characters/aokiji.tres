@@ -7,11 +7,12 @@ script = ExtResource("1_lf8qg")
 id = "aokiji"
 display_name = "Aokiji"
 tier = "SP"
-role = "Pháp sư / Đóng băng"
+role = "Khống chế / Đóng băng"
 cp_role = "DPS"
+battle_role = "controller"
 hp = 10400
 atk = 260
-mag = 1350
+mag = 1420
 def = 500
 spd = 100
 crit = 0.1
@@ -66,7 +67,7 @@ skills = {
 "target": "enemy"
 },
 "ult": {
-"hits": [2.3],
+"hits": [2.6],
 "name": "Ice Age",
 "on_hit": [{
 "t": "chill",
@@ -77,23 +78,23 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Aokiji ngưng tụ thanh kiếm băng chém một mục tiêu gây 70% MAG sát thương và áp đặt 1 tầng Chill.",
+"description": "Aokiji chém một mục tiêu bằng kiếm băng gây 70% MAG và áp đặt 1 tầng Chill.",
 "title": "Ice Saber – Băng Kiếm"
 },
 "passive": {
-"description": "Aokiji miễn nhiễm với hiệu ứng Freeze. Mỗi đòn tấn công của Aokiji đều áp đặt 1 tầng Chill (Nhiễm Lạnh – hiệu ứng hàn khí tích lũy riêng của Aokiji tồn tại trong 2 lượt, tối đa 3 tầng; mỗi tầng giảm 5% Tốc độ và 3% ATK). Khi kẻ địch tích đủ 3 tầng Chill, lập tức chuyển hóa thành hiệu ứng Freeze (Đóng Băng) trong 1 lượt và xóa toàn bộ tầng Chill (mục tiêu vừa thoát Freeze sẽ miễn nhiễm Chill trong 1 lượt).",
+"description": "Aokiji miễn nhiễm Đóng Băng. Mỗi tầng Chill (Nhiễm Lạnh, 2 lượt, tối đa 3 tầng) giảm 5% SPD và 3% ATK. Khi đủ 3 tầng, mục tiêu bị Đóng Băng 1 lượt và mất toàn bộ tầng Chill.",
 "title": "Absolute Zero - Không Độ Tuyệt Đối"
 },
 "s1": {
-"description": "Aokiji phóng hàng loạt ngọn giáo băng đâm xuyên hàng trước kẻ địch gây 110% MAG sát thương, áp đặt 1 tầng Chill và có 70% tỷ lệ áp đặt thêm 1 tầng Chill nếu mục tiêu đã có sẵn hiệu ứng này.",
+"description": "Aokiji phóng giáo băng xuyên hàng trước kẻ địch gây 110% MAG lên mỗi mục tiêu và áp đặt 1 tầng Chill; mục tiêu đã có Chill từ trước có thêm 70% tỷ lệ nhận 1 tầng Chill nữa.",
 "title": "Ice Block: Partisan - Băng Khối: Lưỡng Cức Mâu"
 },
 "s2": {
-"description": "Aokiji đóng băng một mục tiêu trong khối băng lớn gây 180% MAG sát thương, có 20% áp đặt hiệu ứng Freeze, áp đặt thêm 1 tầng Chill kèm giảm 20% DEF.",
+"description": "Aokiji nhốt một mục tiêu trong khối băng gây 180% MAG, áp đặt 1 tầng Chill và có 20% tỷ lệ Đóng Băng mục tiêu trong 1 lượt.",
 "title": "Ice Ball - Quả Cầu Băng Giá"
 },
 "ult": {
-"description": "Aokiji giải phóng chim trĩ xanh bao trùm toàn chiến trường gây 230% MAG sát thương lên toàn bộ kẻ địch ở hàng sau cùng, áp đặt 1 tầng Chill và có 80% tỷ lệ gây Freeze trực tiếp trong 1 lượt (chắc chắn Freeze nếu mục tiêu đã có từ 2 tầng Chill trở lên)",
+"description": "Aokiji giải phóng chim trĩ băng giá quét qua hàng sau kẻ địch, gây 260% MAG lên mỗi mục tiêu và áp đặt 1 tầng Chill.",
 "title": "Ice Age - Kỷ Băng Hà"
 }
 }

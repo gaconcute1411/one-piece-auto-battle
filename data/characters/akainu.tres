@@ -7,8 +7,9 @@ script = ExtResource("1_sp7vv")
 id = "akainu"
 display_name = "Akainu"
 tier = "UR"
-role = "Pháp sư / Thiêu đốt / Kết liễu"
+role = "Sát thủ / Thiêu đốt / Kết liễu"
 cp_role = "DPS"
+battle_role = "assassin"
 hp = 11200
 atk = 300
 mag = 1680
@@ -31,6 +32,7 @@ skills = {
 "t": "magma_scorch",
 "turns": 2
 }],
+"pierce": true,
 "target": "enemy"
 },
 "s1": {
@@ -65,6 +67,7 @@ skills = {
 "t": "magma_scorch",
 "turns": 2
 }],
+"pierce": true,
 "target": "enemy"
 },
 "ult": {
@@ -76,29 +79,30 @@ skills = {
 "t": "magma_scorch",
 "turns": 2
 }],
+"pierce": true,
 "target": "enemy_all"
 }
 }
 profile = {
 "basic": {
-"description": "Akainu hóa cánh tay thành dung nham đấm thẳng một mục tiêu gây 90% MAG sát thương và có 60% tỷ lệ áp đặt Magma Scorch.",
+"description": "(Xuyên hàng) Akainu đấm dung nham vào một mục tiêu gây 90% MAG và áp đặt Magma Scorch trong 2 lượt.",
 "title": "Magma Fist – Dung Nham Quyền"
 },
 "passive": {
-"description": "Akainu miễn nhiễm với hiệu ứng Burn. Toàn bộ kỹ năng của Akainu đều áp đặt Magma Scorch (Dung Nham Thiêu Đốt – hiệu ứng thiêu đốt đặc thù riêng của Akainu tồn tại trong 2 lượt, không cộng dồn, gây 30% MAG sát thương mỗi đầu lượt, giảm 15% DEF và được tính như hiệu ứng Burn để kích hoạt các hiệu ứng cộng hưởng liên quan).
-Khi kẻ địch có HP dưới 12% chịu sát thương từ Akainu, lập tức kích hoạt kết liễu (gây thêm sát thương chuẩn bằng 12% HP tối đa của mục tiêu, không vượt quá 300% MAG của Akainu).",
+"description": "Akainu miễn nhiễm Burn. Magma Scorch (Dung Nham Thiêu Đốt) khiến mục tiêu mất 5% HP tối đa mỗi lượt (không quá 70% MAG của Akainu) và giảm 15% DEF; được tính như Burn cho các hiệu ứng liên quan.
+Khi Akainu đánh trúng kẻ địch dưới 12% HP, mục tiêu chịu thêm sát thương chuẩn bằng 12% HP tối đa (không quá 300% MAG của Akainu).",
 "title": "Absolute Justice - Công Lý Tuyệt Đối"
 },
 "s1": {
-"description": "Akainu phóng luồng dung nham hình đầu chó cắn xé hàng trước kẻ địch gây 145% MAG sát thương và giảm 20% hiệu quả Lá Chắn của mục tiêu.",
+"description": "Akainu phóng dung nham hình đầu chó cắn xé hàng trước kẻ địch gây 145% MAG (bỏ qua 12% DEF), làm Lá Chắn hiện có của mục tiêu mất 20%, giảm 20% hiệu quả Lá Chắn nhận vào trong 2 lượt và áp đặt Magma Scorch.",
 "title": "Inugami Guren - Khuyển Giảo Hồng Liên"
 },
 "s2": {
-"description": "Akainu lao tới khuếch đại dung nham trên tay và tung cú đấm dung nham tập trung vào một mục tiêu gây 265% MAG sát thương (bỏ qua 25% DEF). Nếu mục tiêu đang chịu hiệu ứng Magma Scorch hoặc Burn, kỹ năng nhận thêm 25% Crit Rate và 25% Crit Damage.",
+"description": "(Xuyên hàng) Akainu tung cú đấm dung nham vào một mục tiêu gây 200% MAG (bỏ qua 12% DEF) và áp đặt Magma Scorch. Nếu mục tiêu đang chịu Magma Scorch hoặc Burn, đòn đánh được tăng 25% Tỷ lệ chí mạng và 25% Sát thương chí mạng.",
 "title": "Meigo - Minh Cẩu"
 },
 "ult": {
-"description": "Akainu phóng hàng loạt nắm đấm dung nham lên bầu trời rồi dội xuống chiến trường, gây 300% MAG sát thương lên toàn bộ kẻ địch, thiêu rụi mặt đất trong 2 lượt (mỗi đầu lượt kẻ địch chịu thêm 30% MAG sát thương) và xóa 1 lớp Lá Chắn trên mỗi kẻ địch.",
+"description": "(Xuyên hàng) Akainu dội mưa nắm đấm dung nham xuống chiến trường, gây 170% MAG lên toàn bộ kẻ địch (bỏ qua 12% DEF), phá vỡ Lá Chắn của mỗi mục tiêu và áp đặt Magma Scorch.",
 "title": "Ryusei Kazan - Lưu Tinh Hỏa Sơn"
 }
 }

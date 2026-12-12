@@ -8,10 +8,11 @@ id = "mihawk"
 display_name = "Mihawk"
 tier = "UR"
 tier_variant = "Tier 2"
-role = "Đấu sĩ / Xuyên giáp / Phá khiên"
+role = "Sát thủ / Xuyên giáp / Phá khiên"
 cp_role = "DPS"
+battle_role = "assassin"
 hp = 12000
-atk = 1820
+atk = 1950
 mag = 320
 def = 590
 spd = 104
@@ -36,6 +37,7 @@ skills = {
 "t": "mod",
 "turns": 2
 }],
+"pierce": true,
 "target": "enemy"
 },
 "s1": {
@@ -44,7 +46,8 @@ skills = {
 "hits": [1.25],
 "ignore_def": 0.25,
 "name": "Yoru Slash",
-"splash": 0.7,
+"pierce": true,
+"splash": 0.9,
 "target": "enemy"
 },
 "s2": {
@@ -54,6 +57,7 @@ skills = {
 "hits": [1.55],
 "ignore_def": 0.35,
 "name": "Duelist's Focus",
+"pierce": true,
 "target": "enemy"
 },
 "ult": {
@@ -61,15 +65,16 @@ skills = {
 "break_shield": true,
 "energy_on_kill": 50,
 "force_crit": true,
-"hits": [3.2],
+"hits": [3.6],
 "ignore_def": 0.4,
 "name": "Hawk Eye's Judgement",
+"pierce": true,
 "target": "enemy_high_hp"
 }
 }
 profile = {
 "basic": {
-"description": "Mihawk vung Yoru chém một mục tiêu gây 100% ATK, có 20% tỷ lệ giảm 10% DEF của mục tiêu trong 2 lượt.",
+"description": "(Xuyên hàng) Mihawk vung Yoru chém một mục tiêu gây 100% ATK, có 20% tỷ lệ giảm 10% DEF của mục tiêu trong 2 lượt.",
 "title": "Kokuto Yoru - Hắc Đao Dạ"
 },
 "passive": {
@@ -77,15 +82,15 @@ profile = {
 "title": "Greatest Swordsman - Đệ Nhất Kiếm Sĩ"
 },
 "s1": {
-"description": "Mihawk tung một nhát chém gây 125% ATK lên một mục tiêu (bỏ qua 25% DEF), cộng thêm sát thương bằng 4% HP tối đa của mục tiêu (tối đa 70% ATK). Kiếm khí lan sang các kẻ địch còn lại, gây 70% ATK lên mỗi kẻ địch.",
+"description": "(Xuyên hàng) Mihawk chém một mục tiêu gây 125% ATK (bỏ qua 25% DEF), cộng thêm sát thương bằng 4% HP tối đa của mục tiêu (không quá 70% ATK). Kiếm khí lan sang các kẻ địch còn lại gây 90% ATK.",
 "title": "Yoru Slash - Dạ Trảm"
 },
 "s2": {
-"description": "Mihawk tập trung tăng thêm 20% Tỷ lệ chí mạng cho đòn này, chém một mục tiêu gây 155% ATK (bỏ qua 35% DEF), cộng thêm sát thương bằng 4% HP tối đa của mục tiêu (tối đa 70% ATK).",
+"description": "(Xuyên hàng) Mihawk tập trung tăng thêm 20% Tỷ lệ chí mạng cho đòn này, chém một mục tiêu gây 155% ATK (bỏ qua 35% DEF), cộng thêm 4% HP tối đa của mục tiêu (không quá 70% ATK).",
 "title": "Duelist's Focus - Tập Trung Quyết Đấu"
 },
 "ult": {
-"description": "Mihawk nhắm vào kẻ địch có HP cao nhất, tung một nhát chém chắc chắn chí mạng gây 320% ATK (bỏ qua 40% DEF), cộng thêm sát thương bằng 4% HP tối đa của mục tiêu (tối đa 70% ATK) và phá vỡ Lá Chắn của mục tiêu.
+"description": "(Xuyên hàng) Mihawk nhắm vào kẻ địch có HP cao nhất, tung nhát chém chắc chắn chí mạng gây 360% ATK (bỏ qua 40% DEF), cộng thêm 4% HP tối đa của mục tiêu (không quá 70% ATK) và phá vỡ Lá Chắn của mục tiêu.
 Nếu hạ gục mục tiêu, Mihawk hồi ngay 50 nộ.",
 "title": "Hawk Eye's Judgement - Phán Quyết Ưng Nhãn"
 }

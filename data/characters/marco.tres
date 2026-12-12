@@ -8,8 +8,9 @@ id = "marco"
 display_name = "Marco"
 tier = "UR"
 tier_variant = "Tier 2"
-role = "Hồi máu / Hộ vệ / Hồi sinh"
+role = "Hồi phục / Hộ vệ / Hồi sinh"
 cp_role = "Healer"
+battle_role = "healer"
 hp = 13500
 atk = 260
 mag = 1720
@@ -26,7 +27,7 @@ pixel = true
 art_scale = 1.0
 skills = {
 "basic": {
-"heal_lowest_ally": 0.9,
+"heal_lowest_ally": 0.55,
 "heal_lowest_ally_scale": "mag",
 "hits": [0.6],
 "name": "Phoenix Brand",
@@ -36,7 +37,7 @@ skills = {
 "cd": 2,
 "heal": {
 "cleanse_lowest": 1,
-"pct": 1.3,
+"pct": 0.85,
 "scale": "mag"
 },
 "name": "Blue Bird",
@@ -56,12 +57,12 @@ skills = {
 "s2": {
 "cd": 3,
 "heal": {
-"pct": 1.0,
+"pct": 0.8,
 "scale": "mag"
 },
 "name": "Blue Flame Regeneration",
 "shield": {
-"pct": 0.18,
+"pct": 0.12,
 "scale": "max_hp",
 "to": "targets"
 },
@@ -71,13 +72,13 @@ skills = {
 "hard_cc_cleanse": 99,
 "heal": {
 "cleanse": 99,
-"pct": 1.9,
+"pct": 1.3,
 "scale": "mag"
 },
 "name": "Phoenix Rebirth",
 "revive_ally": {
 "once": true,
-"pct": 0.4
+"pct": 0.3
 },
 "target": "ally_all",
 "team_fx": [{
@@ -90,25 +91,25 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Marco hóa thành Phượng Hoàng, lao vào tấn công một mục tiêu, gây 70% MAG sát thương. Hồi HP cho đồng đội có HP thấp nhất một lượng bằng 70% MAG.",
+"description": "Marco hóa Phượng Hoàng lao vào một mục tiêu gây 60% MAG và hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 55% MAG.",
 "title": "Phoenix Brand - Hỏa Điểu Trảo"
 },
 "passive": {
-"description": "Marco tăng 20% hiệu quả hồi phục. Khi bắt đầu mỗi hiệp, Marco nhận hiệu ứng Phoenix Flame (trạng thái ngọn lửa bảo hộ riêng của Marco, tối đa 3 lần: hấp thụ đòn đánh gây sát thương đầu tiên và chuyển 8% lượng sát thương hấp thụ thành HP tối đa, Phoenix Flame biến mất ngay sau khi hấp thụ đòn đánh). Marco miễn nhiễm với Burn.
-Khi nhận đòn đánh kết liễu, Marco hóa thành Phượng Hoàng, phản lại 30% sát thương nhận được chia đều lên toàn bộ kẻ địch rồi tan biến.",
+"description": "Marco tăng 15% hiệu quả hồi phục và miễn nhiễm Burn. Marco bắt đầu trận với 3 lớp Phoenix Flame và hồi 1 lớp mỗi hiệp (tối đa 3). Mỗi lớp chặn hoàn toàn một lần chịu sát thương: Marco hồi HP bằng 8% sát thương bị chặn và hồi cho đồng đội có tỷ lệ HP thấp nhất 40% MAG.
+Khi gục ngã, Marco phản lại 30% sát thương của đòn kết liễu, chia đều cho toàn bộ kẻ địch.",
 "title": "Phoenix Regeneration - Phượng Hoàng Tái Sinh"
 },
 "s1": {
-"description": "Marco tăng cho toàn đội 15% DEF và 10% Kháng Hiệu Ứng trong 2 lượt, đồng thời hồi HP cho toàn bộ đồng đội bằng 120% MAG.",
+"description": "Marco hồi HP cho toàn đội bằng 85% MAG, xóa 1 hiệu ứng bất lợi trên đồng đội có tỷ lệ HP thấp nhất và tăng 15% DEF cùng 10% Kháng hiệu ứng cho toàn đội trong 2 lượt.",
 "title": "Blue Bird - Thanh Hỏa Điểu"
 },
 "s2": {
-"description": "Marco giải phóng ngọn lửa xanh bao bọc đồng đội có Công cao nhất và đồng đội có HP thấp nhất, tạo Lá Chắn bằng 15% HP tối đa của Marco cho mỗi mục tiêu và hồi HP cho cả hai bằng 80% MAG.",
+"description": "Marco bao bọc đồng đội có ATK cao nhất và đồng đội có tỷ lệ HP thấp nhất bằng lửa xanh, hồi HP bằng 80% MAG và tạo Lá Chắn bằng 12% HP tối đa của Marco cho mỗi người.",
 "title": "Blue Flame Regeneration - Thanh Hỏa Tái Sinh"
 },
 "ult": {
-"description": "Marco hóa thành Phượng Hoàng và bao phủ toàn đội bằng ngọn lửa hồi sinh, hồi HP cho toàn bộ đồng đội bằng 380% MAG, giải toàn bộ hiệu ứng xấu và tăng 10% DEF cho toàn đội trong 2 lượt.
-Hồi sinh 1 đồng đội đã bị hạ gục với 35% Max HP (tối đa 1 lần mỗi trận).",
+"description": "Marco hồi HP cho toàn đội bằng 130% MAG, giải toàn bộ hiệu ứng xấu và khống chế cứng, tăng 10% DEF cho toàn đội trong 2 lượt.
+Hồi sinh 1 đồng đội đã gục với 30% HP tối đa (1 lần mỗi trận).",
 "title": "Phoenix Rebirth - Phượng Hoàng Tái Sinh"
 }
 }

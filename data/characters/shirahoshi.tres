@@ -8,12 +8,13 @@ id = "shirahoshi"
 display_name = "Shirahoshi"
 tier = "UR"
 tier_variant = "Tier 1"
-role = "Hồi máu / Thanh tẩy khống chế"
+role = "Hồi phục / Thanh tẩy khống chế"
 cp_role = "Healer"
-hp = 11000
+battle_role = "healer"
+hp = 13200
 atk = 200
-mag = 1380
-def = 460
+mag = 1450
+def = 560
 spd = 96
 crit = 0.05
 crit_dmg = 1.3
@@ -23,7 +24,7 @@ effect_res = 0.16
 battle_color = Color(0.45, 0.68, 0.88, 1)
 faces_right = true
 pixel = true
-art_scale = 1.4000000000000001
+art_scale = 1.4
 skills = {
 "basic": {
 "cleanse_lowest": 1,
@@ -57,10 +58,11 @@ skills = {
 "t": "mod",
 "turns": 1
 }],
+"hits": [1.3],
 "name": "Sea King's Roar",
 "target": "enemy_all",
 "team_shield": {
-"pct": 0.85,
+"pct": 0.9,
 "scale": "mag"
 }
 },
@@ -89,23 +91,23 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Shirahoshi triệu hồi dòng nước ấm xoa dịu đồng đội, hồi HP cho 2 đồng đội có HP thấp nhất một lượng bằng 45% MAG và xóa 1 hiệu ứng bất lợi trên đồng đội có HP thấp nhất.",
+"description": "Shirahoshi gọi dòng nước ấm hồi HP cho 2 đồng đội có tỷ lệ HP thấp nhất bằng 55% MAG và xóa 1 hiệu ứng bất lợi trên đồng đội có tỷ lệ HP thấp nhất.",
 "title": "Tidal Blessing – Phước Lành Thủy Triều"
 },
 "passive": {
-"description": "Tăng 15% hiệu quả hồi phục của bản thân. Mỗi khi Shirahoshi hoặc đồng đội chịu sát thương chí mạng (Crit), Shirahoshi tích lũy 1 tầng Sea King's Oath (Lời Thề Hải Vương – trạng thái cộng hưởng bảo hộ riêng của Shirahoshi, tối đa 3 tầng; khi đạt đủ 3 tầng, tự động tiêu hao toàn bộ để hồi 55% MAG HP cho toàn đội và hồi 10 năng lượng cho bản thân, tối đa 1 lần mỗi lượt).",
+"description": "Shirahoshi tăng 20% hiệu quả hồi phục và bắt đầu trận với 1 tầng Sea King's Oath. Mỗi khi đồng đội chịu đòn chí mạng, cô nhận 1 tầng; khi đủ 3 tầng, tiêu hao toàn bộ để hồi HP cho toàn đội bằng 70% MAG và hồi 15 nộ cho bản thân (tối đa 1 lần mỗi hiệp).",
 "title": "Voice of Poseidon - Tiếng Gọi Hải Vương"
 },
 "s1": {
-"description": "Shirahoshi ban phước lành đại dương cho toàn đội, hồi HP cho toàn bộ đồng đội bằng 90% MAG và ban hiệu ứng Hồi Phục Liên Tục (hồi 30% MAG mỗi đầu lượt) trong 2 lượt.",
+"description": "Shirahoshi ban phước lành đại dương, hồi HP cho toàn đội bằng 100% MAG và hồi thêm 35% MAG mỗi lượt trong 2 lượt.",
 "title": "Ocean's Embrace - Vòng Tay Đại Dương"
 },
 "s2": {
-"description": "Shirahoshi vô thức triệu hồi các Vua Biển khổng lồ trồi lên bảo vệ đội hình, tạo Lá Chắn cho toàn đội bằng 75% MAG trong 2 lượt và giảm 10% ATK của toàn bộ kẻ địch trong 1 lượt.",
+"description": "Các Vua Biển trồi lên, gây 130% MAG lên toàn bộ kẻ địch và giảm 12% ATK của chúng trong 1 lượt, đồng thời tạo Lá Chắn cho toàn đội bằng 90% MAG.",
 "title": "Sea King's Roar - Tiếng Gầm Hải Vương"
 },
 "ult": {
-"description": "Shirahoshi giải phóng toàn bộ sức mạnh cổ đại, hồi HP cho toàn bộ đồng đội bằng 215% MAG, xóa 1 hiệu ứng bất lợi trên mỗi đồng đội và tăng 15% DEF cùng 15% Kháng Hiệu Ứng cho toàn đội trong 2 lượt.",
+"description": "Shirahoshi thức tỉnh sức mạnh cổ đại, hồi HP cho toàn đội bằng 340% MAG, giải toàn bộ hiệu ứng xấu và khống chế cứng, truyền 20 nộ cho mỗi đồng đội và tăng 20% DEF cùng 20% Kháng hiệu ứng cho toàn đội trong 2 lượt.",
 "title": "Awakening of Poseidon - Thức Tỉnh Hải Thần"
 }
 }

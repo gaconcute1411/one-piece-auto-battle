@@ -7,12 +7,13 @@ script = ExtResource("1_a1rht")
 id = "jozu"
 display_name = "Jozu"
 tier = "SSR"
-role = "Đỡ đòn / Phản sát thương"
+role = "Tiên phong / Chặn đòn / Phản sát thương vật lý"
 cp_role = "Tank"
+battle_role = "vanguard"
 hp = 12200
 atk = 900
 mag = 180
-def = 700
+def = 760
 spd = 86
 crit = 0.05
 crit_dmg = 1.3
@@ -26,10 +27,10 @@ art_scale = 1.25
 skills = {
 "basic": {
 "bonus_stat": {
-"pct": 0.15,
+"pct": 0.2,
 "stat": "def"
 },
-"hits": [0.65],
+"hits": [0.75],
 "name": "Diamond Punch",
 "self_fx": [{
 "label": "DEF+12%",
@@ -42,7 +43,7 @@ skills = {
 },
 "s1": {
 "bonus_stat": {
-"pct": 0.2,
+"pct": 0.25,
 "stat": "def"
 },
 "cd": 2,
@@ -53,41 +54,42 @@ skills = {
 "t": "taunt",
 "turns": 1
 }],
-"target": "enemy"
+"target": "enemy_high_power"
 },
 "s2": {
+"block": {
+"charges": 2,
+"label": "Diamond Protection",
+"no_hard_cc": true,
+"once_per_action": true,
+"per_round": 1,
+"scope": "allies",
+"single_only": true,
+"turns": 2
+},
 "cd": 3,
 "name": "Diamond Bastion",
-"shield": {
-"pct": 0.16,
-"to": "targets"
-},
-"target": "ally_self_low",
-"target_fx": [{
-"label": "DEF+15%",
-"pct": 0.15,
-"stat": "def",
-"t": "mod",
-"turns": 2
-}]
+"target": "self"
 },
 "ult": {
 "bonus_stat": {
 "pct": 0.25,
 "stat": "def"
 },
-"hits": [1.2],
+"hits": [1.3],
 "name": "Glacier Toss",
 "on_hit": [{
-"label": "Crit Rate-15%",
-"pct": -0.15,
-"stat": "crit",
-"t": "mod",
-"turns": 2
-}, {
+"chance": 1.0,
 "label": "ATK-15%",
 "pct": -0.15,
 "stat": "atk",
+"t": "mod",
+"turns": 2
+}, {
+"chance": 1.0,
+"label": "Chí mạng-15%",
+"pct": -0.15,
+"stat": "crit",
 "t": "mod",
 "turns": 2
 }],
@@ -96,23 +98,24 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Jozu hóa cứng cánh tay thành kim cương đấm thẳng một mục tiêu gây 70% ATK sát thương (cộng thêm 15% DEF của Jozu) và tăng 12% DEF cho bản thân trong 1 lượt.",
+"description": "Jozu đấm kim cương vào một kẻ địch gây 75% ATK cộng thêm 20% DEF của bản thân, sau đó tăng 12% DEF trong 1 lượt.",
 "title": "Diamond Punch – Quyền Kim Cương"
 },
 "passive": {
-"description": "Jozu nhận thêm 18% DEF cơ bản. Mỗi khi chịu đòn tấn công trực tiếp, Jozu nhận 1 tầng Diamond Facet (Giáp Kim Cương – trạng thái cường hóa phòng ngự riêng của Jozu duy trì đến hết trận, tối đa 4 tầng; mỗi tầng tăng 4% DEF và phản lại 12% sát thương nhận vào cho kẻ tấn công, lượng sát thương phản lại không vượt quá 80% DEF của Jozu).",
+"description": "Jozu tăng 18% DEF cơ bản. Mỗi khi chịu sát thương từ một hành động tấn công trực tiếp của kẻ địch (vật lý hoặc phép, bất kể số hit, kể cả phần Lá Chắn hấp thụ), sau đòn đó Jozu nhận 1 tầng Giáp Kim Cương (tối đa 4 tầng, đến hết trận, không thể bị xóa).
+Mỗi tầng tăng 4% DEF, giảm 3% sát thương vật lý nhận vào và phản lại 6% sát thương vật lý nhận vào cho kẻ tấn công. Tổng sát thương phản lại mỗi hành động không quá 80% DEF hiện tại của Jozu. Phản sát thương không chí mạng, có thể bị Lá Chắn hấp thụ và không gây phản công dây chuyền. Sát thương theo thời gian không tính.",
 "title": "Brilliant Punk Wall - Kim Cương Bất Hoại"
 },
 "s1": {
-"description": "Jozu lao tới húc văng một mục tiêu gây 125% ATK sát thương (cộng thêm 20% DEF của Jozu), có 75% tỷ lệ gây hiệu ứng Taunt (Khiêu Khích) lên mục tiêu trong 1 lượt.",
+"description": "Jozu lao tới húc kẻ địch có chỉ số Công cao nhất (ATK với nhân vật vật lý, MAG với nhân vật phép; bằng nhau thì chọn người thấp máu hơn), kể cả khi mục tiêu ở hàng sau nhưng vẫn chịu giảm 20% sát thương hàng sau. Gây 125% ATK cộng thêm 25% DEF của bản thân, có 75% tỷ lệ Khiêu Khích mục tiêu trong 1 lượt của nó. Nếu Jozu đang bị Khiêu khích, mục tiêu Khiêu khích được ưu tiên.",
 "title": "Brilliant Punk - Kim Cương Đột Kích"
 },
 "s2": {
-"description": "Jozu dựng kết giới kim cương bảo vệ bản thân và đồng đội có HP thấp nhất, tạo Lá Chắn bằng 16% HP tối đa của Jozu trong 2 lượt và tăng 15% DEF cho cả hai mục tiêu trong 2 lượt.",
+"description": "Jozu tạo Lá Chắn bằng 12% HP tối đa của mình cho bản thân và một đồng đội khác có tỷ lệ HP thấp nhất, tồn tại 2 lượt của người nhận. Đồng thời Jozu vào trạng thái Diamond Protection trong 2 lượt của mình: khi bất kỳ đồng đội nào bị một đòn đơn mục tiêu nhắm vào (kể cả đòn Xuyên hàng), Jozu đứng ra nhận trọn cả chuỗi hit, dùng DEF và Lá Chắn của mình. Tối đa 1 lần mỗi hiệp và 2 lần mỗi lần thi triển. Không chặn đòn diện rộng, theo hàng hoặc cột và sát thương theo thời gian. Không thể chặn khi đang bị Choáng, Đóng băng hoặc Hóa đá (Câm lặng vẫn chặn được). Hiệu ứng đi kèm đòn bị chặn áp lên Jozu thay cho đồng đội; nếu Jozu gục giữa chuỗi hit, các hit còn lại không chuyển về đồng đội. Đòn đã bị chặn không chuyển tiếp sang Hộ vệ hay Chặn đòn khác.",
 "title": "Diamond Bastion - Pháo Đài Kim Cương"
 },
 "ult": {
-"description": "Jozu nhấc bổng khối băng khổng lồ ném thẳng xuống đội hình địch gây 165% ATK sát thương (cộng thêm 25% DEF của Jozu) lên toàn bộ kẻ địch, giảm 15% Crit Rate và 15% ATK của kẻ địch trong 2 lượt.",
+"description": "Jozu nhấc bổng một tảng băng lớn ném vào đội hình địch, gây 130% ATK cộng thêm 25% DEF của bản thân lên toàn bộ kẻ địch, đồng thời giảm 15% ATK và 15 điểm phần trăm Tỷ lệ chí mạng của mỗi mục tiêu trong 2 lượt (tỷ lệ cơ bản 100%, chịu Kháng hiệu ứng). Không giảm MAG và không vô hiệu các kỹ năng chắc chắn chí mạng.",
 "title": "Glacier Toss - Ném Tảng Băng Khổng Lồ"
 }
 }

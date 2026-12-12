@@ -8,9 +8,10 @@ id = "mansherry"
 display_name = "Mansherry"
 tier = "UR"
 tier_variant = "Tier 2"
-role = "Hồi máu / Giải khống chế / Hồi phục theo thời gian"
+role = "Hồi phục / Giải khống chế / Hồi phục theo thời gian"
 cp_role = "Healer"
-hp = 12400
+battle_role = "healer"
+hp = 14000
 atk = 200
 mag = 1600
 def = 560
@@ -28,7 +29,7 @@ skills = {
 "basic": {
 "heal_lowest_ally": 0.8,
 "heal_lowest_ally_scale": "mag",
-"hits": [0.5],
+"hits": [1.0],
 "name": "Watering Can",
 "target": "enemy"
 },
@@ -45,7 +46,11 @@ skills = {
 "scale": "mag",
 "t": "heal_over_time",
 "turns": 2
-}]
+}],
+"team_shield": {
+"pct": 0.5,
+"scale": "mag"
+}
 },
 "s2": {
 "cd": 3,
@@ -57,7 +62,7 @@ skills = {
 },
 "name": "Tears of Healing",
 "shield": {
-"pct": 0.4,
+"pct": 0.9,
 "scale": "mag",
 "to": "targets"
 },
@@ -82,28 +87,32 @@ skills = {
 "scale": "mag",
 "t": "heal_over_time",
 "turns": 3
-}]
+}],
+"team_shield": {
+"pct": 0.5,
+"scale": "mag"
+}
 }
 }
 profile = {
 "basic": {
-"description": "Mansherry tấn công một mục tiêu gây 50% MAG, đồng thời hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 80% MAG.",
+"description": "Mansherry tấn công một mục tiêu gây 100% MAG, đồng thời hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 80% MAG.",
 "title": "Watering Can - Bình Tưới"
 },
 "passive": {
-"description": "Mansherry tăng 25% hiệu quả hồi phục. Mỗi lần Mansherry hồi HP cho đồng đội, đồng đội đó nhận Giọt Lệ Tiên: hồi thêm HP bằng 10% MAG ở lượt kế tiếp.",
+"description": "Mansherry tăng 25% hiệu quả hồi phục. Mỗi lần Mansherry hồi HP cho đồng đội, người đó nhận Giọt Lệ Tiên: hồi thêm HP bằng 10% MAG ở lượt kế tiếp.",
 "title": "Healing Tears - Giọt Lệ Tiên"
 },
 "s1": {
-"description": "Mansherry thả hạt bồ công anh, hồi HP cho toàn đội bằng 95% MAG và hồi thêm mỗi lượt 30% MAG trong 2 lượt.",
+"description": "Mansherry thả hạt bồ công anh, hồi HP cho toàn đội bằng 95% MAG, tạo Lá Chắn bằng 50% MAG và hồi thêm 30% MAG mỗi lượt trong 2 lượt.",
 "title": "Dandelion Seeds - Hạt Bồ Công Anh"
 },
 "s2": {
-"description": "Mansherry hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 100% MAG, giải toàn bộ hiệu ứng xấu và 1 hiệu ứng khống chế cứng, đồng thời tạo Lá Chắn bằng 40% MAG.",
+"description": "Mansherry hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 100% MAG, giải toàn bộ hiệu ứng xấu và 1 hiệu ứng khống chế cứng, đồng thời tạo Lá Chắn bằng 90% MAG.",
 "title": "Tears of Healing - Nước Mắt Chữa Lành"
 },
 "ult": {
-"description": "Mansherry hồi HP cho toàn đội bằng 260% MAG, giải 1 hiệu ứng xấu và toàn bộ hiệu ứng khống chế cứng, hồi thêm mỗi lượt 35% MAG trong 3 lượt.
+"description": "Mansherry hồi HP cho toàn đội bằng 260% MAG, tạo Lá Chắn bằng 50% MAG, giải 1 hiệu ứng xấu và toàn bộ hiệu ứng khống chế cứng, hồi thêm 35% MAG mỗi lượt trong 3 lượt.
 Sau đó Mansherry bị Kiệt sức trong 1 lượt (không nhận nộ từ đồng đội).",
 "title": "Garden of Hope - Khu Vườn Hy Vọng"
 }

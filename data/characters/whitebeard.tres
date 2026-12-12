@@ -9,6 +9,7 @@ display_name = "Whitebeard"
 tier = "UR"
 role = "Đấu sĩ / Chấn động"
 cp_role = "DPS"
+battle_role = "warrior"
 hp = 13800
 atk = 1480
 mag = 280
@@ -22,24 +23,31 @@ effect_res = 0.15
 battle_color = Color(0.45, 0.68, 0.88, 1)
 faces_right = true
 pixel = true
-art_scale = 1.4000000000000001
+art_scale = 1.4
 skills = {
 "basic": {
 "hits": [0.9],
 "name": "Murakumogiri Slash",
-"splash": 0.3,
+"splash": 0.27,
 "splash_adjacent": true,
 "target": "enemy"
 },
 "s1": {
 "cd": 2,
-"hits": [1.15],
+"hits": [1.2],
+"ignore_def": 0.2,
 "name": "Gekishin",
+"on_hit": [{
+"chance": 0.25,
+"label": "Choáng",
+"t": "stun",
+"turns": 1
+}],
 "target": "enemy_all"
 },
 "s2": {
-"break_shield": true,
 "cd": 3,
+"shield_damage_mult": 1.5,
 "hits": [2.0],
 "name": "Kabutowari",
 "on_hit": [{
@@ -49,36 +57,33 @@ skills = {
 "t": "mod",
 "turns": 2
 }],
-"target": "enemy"
+	"target": "enemy_high_shield"
 },
 "ult": {
-"energy_on_cast": 20,
-"hits": [2.6],
-"missing_hp_bonus": 0.018,
+	"hits": [1.5],
 "name": "Seaquake",
 "target": "enemy_all"
 }
 }
 profile = {
 "basic": {
-"description": "Whitebeard vung thanh đại đao Murakumogiri bọc chấn động chém một mục tiêu gây 90% ATK sát thương và lan 30% sát thương sang các kẻ địch đứng cạnh.",
+	"description": "Whitebeard chém mục tiêu chính gây 90% ATK. Chấn động lan sang tối đa 2 kẻ địch liền kề trong cùng hàng, mỗi mục tiêu phụ nhận 27% ATK. Sát thương phụ được tính riêng; không lan qua hàng sau hoặc vượt qua ô trống.",
 "title": "Murakumogiri Slash – Đại Đao Chấn Động"
 },
 "passive": {
-"description": "Whitebeard nhận thêm 15% HP tối đa và tăng 20% DEF. Khi HP của Whitebeard giảm xuống các mốc 70% và 35%, ông kích hoạt Quake Counter (sóng chấn động phản kích riêng của Whitebeard), gây 40% ATK sát thương lên toàn bộ kẻ địch và tăng 10% ATK cho bản thân đến hết trận (tối đa 2 tầng).
-Khi nhận đòn đánh kết liễu, Whitebeard kích hoạt trạng thái Bất Khuất (giữ lại 1 HP và nhận ngay một lớp Lá Chắn bằng 20% HP tối đa trong 1 lượt, tối đa một lần mỗi trận đồng thời tạo tăng cho toàn đội 20 năng lượng).",
+	"description": "Whitebeard nhận thêm 10% HP tối đa và 15% DEF. Khi HP lần đầu chạm 70% hoặc 35%, mỗi mốc cho 1 tầng Ý Chí Bất Khuất: +10% ATK đến hết trận, tối đa 2 tầng. Mỗi hành động chỉ kích hoạt tối đa một đợt Chấn Động Phản Kích, gây 35% ATK lên toàn bộ kẻ địch; nếu một hành động vượt cả hai mốc thì nhận cả hai tầng nhưng chỉ phản kích một lần. Lần đầu nhận sát thương chí tử, Whitebeard giữ lại 1 HP, tạo Lá Chắn bằng 15% HP tối đa trong 1 lượt và hồi 20 nộ cho bản thân. Bất Khuất cũng kích hoạt với sát thương theo thời gian; không ngăn các hit tiếp theo và không tái kích hoạt sau hồi sinh.",
 "title": "Strongest Man in the World - Người Đàn Ông Mạnh Nhất Thế Giới"
 },
 "s1": {
-"description": "Whitebeard nắm lấy không khí và bẻ gãy không gian, gây 145% ATK sát thương lên toàn bộ kẻ địch (bỏ qua 20% DEF) và có 25% tỷ lệ gây hiệu ứng Stun (Choáng) trong 1 lượt.",
+	"description": "Whitebeard dồn sức mạnh Gura Gura no Mi vào nắm đấm, tạo sóng chấn động quét qua toàn bộ kẻ địch, gây 120% ATK và bỏ qua 20% DEF. Mỗi mục tiêu có 25% tỷ lệ bị Choáng trong 1 lượt; tỷ lệ chịu Kháng hiệu ứng và Né tránh.",
 "title": "Gekishin - Kích Chấn"
 },
 "s2": {
-"description": "Whitebeard tụ quả cầu chấn động lên đầu đại đao giáng thẳng xuống một mục tiêu gây 200% ATK sát thương, phá hủy Lá Chắn của mục tiêu và giảm 20% DEF trong 2 lượt.",
+	"description": "Kabutowari ưu tiên kẻ địch có Lá Chắn lớn nhất trong phạm vi có thể nhắm tới; nếu không có Lá Chắn, chọn kẻ có DEF cao nhất. Gây 200% ATK, mỗi điểm sát thương có hiệu quả bằng 1,5 điểm khi tiêu hao Lá Chắn. Sát thương tràn sang HP chỉ tính theo sát thương gốc, không nhận thêm 50%; đòn không xóa thẳng toàn bộ Lá Chắn. Sau đó giảm 20% DEF trong 2 lượt.",
 "title": "Kabutowari - Phá Giáp Chấn"
 },
 "ult": {
-"description": "Whitebeard chống thanh đại đao xuống đất, 2 tay tụ lực chấn động và phá hủy không gian gây 280% ATK sát thương (tăng 3% sát thương mỗi % HP đã mất của Whitebeard) và giảm toàn bộ kẻ địch 20 năng lượng.",
+	"description": "Whitebeard tung một đợt Hải Chấn lên toàn bộ kẻ địch, gây sát thương cơ bản 150% ATK. Cứ mỗi 3% HP tối đa đã mất, sát thương tăng thêm 10% theo tuyến tính, không giới hạn. Dưới 35% HP, Ultimate bỏ qua 20% DEF. Chốt HP và ATK tại thời điểm bắt đầu thi triển; Lá Chắn không tính là HP. Hồi máu sau khi bắt đầu thi triển không làm giảm sát thương đã tính. Né tránh và chí mạng được xét riêng trên từng mục tiêu.",
 "title": "Seaquake - Hải Chấn Diệt Thế"
 }
 }

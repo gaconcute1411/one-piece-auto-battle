@@ -7,9 +7,10 @@ script = ExtResource("1_mwkro")
 id = "ivankov"
 display_name = "Ivankov"
 tier = "SP"
-role = "Hồi máu / Giải khống chế / Tăng sức mạnh"
+role = "Hỗ trợ / Giải khống chế / Tăng sức mạnh"
 cp_role = "Healer"
-hp = 10300
+battle_role = "support"
+hp = 11800
 atk = 280
 mag = 1430
 def = 490
@@ -27,7 +28,7 @@ skills = {
 "basic": {
 "heal_lowest_ally": 0.45,
 "heal_lowest_ally_scale": "mag",
-"hits": [0.75],
+"hits": [1.0],
 "name": "Hell Wink",
 "target": "enemy"
 },
@@ -38,6 +39,11 @@ skills = {
 "scale": "mag"
 },
 "name": "Tension Hormone",
+"shield": {
+"pct": 0.6,
+"scale": "mag",
+"to": "targets"
+},
 "target": "ally_low_two",
 "team_fx": [{
 "pct": 0.15,
@@ -55,6 +61,11 @@ skills = {
 "scale": "mag"
 },
 "name": "Emporio Recovery",
+"shield": {
+"pct": 0.8,
+"scale": "mag",
+"to": "targets"
+},
 "target": "ally_low"
 },
 "ult": {
@@ -79,7 +90,7 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Ivankov nháy mắt tạo luồng gió mạnh tấn công một mục tiêu gây 75% MAG, đồng thời hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 45% MAG.",
+"description": "Ivankov nháy mắt tạo luồng gió tấn công một mục tiêu gây 100% MAG, đồng thời hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 45% MAG.",
 "title": "Hell Wink - Nháy Mắt Địa Ngục"
 },
 "passive": {
@@ -87,11 +98,11 @@ profile = {
 "title": "Hormone Master - Bậc Thầy Hormone"
 },
 "s1": {
-"description": "Ivankov tiêm hormone cho 2 đồng đội có tỷ lệ HP thấp nhất, hồi HP bằng 110% MAG và tăng 15% ATK cho toàn đội trong 2 lượt.",
+"description": "Ivankov tiêm hormone cho 2 đồng đội có tỷ lệ HP thấp nhất, hồi HP bằng 110% MAG và tạo Lá Chắn bằng 60% MAG cho mỗi người, đồng thời tăng 15% ATK cho toàn đội trong 2 lượt.",
 "title": "Tension Hormone - Hormone Phấn Khích"
 },
 "s2": {
-"description": "Ivankov hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 220% MAG, giải 2 hiệu ứng xấu và 1 hiệu ứng khống chế cứng.",
+"description": "Ivankov hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 220% MAG, tạo Lá Chắn bằng 80% MAG, giải 2 hiệu ứng xấu và 1 hiệu ứng khống chế cứng.",
 "title": "Emporio Recovery - Hồi Phục Emporio"
 },
 "ult": {

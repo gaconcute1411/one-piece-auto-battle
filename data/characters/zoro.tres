@@ -7,10 +7,11 @@ script = ExtResource("1_pe8im")
 id = "zoro"
 display_name = "Zoro"
 tier = "SP"
-role = "Sát thủ / Kết liễu"
+role = "Đấu sĩ / Kết liễu"
 cp_role = "DPS"
+battle_role = "warrior"
 hp = 10400
-atk = 1480
+atk = 1400
 mag = 260
 def = 500
 spd = 110
@@ -32,7 +33,7 @@ skills = {
 "s1": {
 "cd": 2,
 "color": Color(0.5, 1, 0.6, 0.6),
-"hits": [0.75, 0.75, 0.75],
+"hits": [0.65, 0.65, 0.65],
 "name": "Tatsu Maki",
 "on_hit": [{
 "chance": 0.3,
@@ -49,7 +50,7 @@ skills = {
 },
 "cd": 4,
 "color": Color(0.5, 1, 0.6, 0.6),
-"hits": [1.7],
+"hits": [1.4],
 "ignore_def": 0.2,
 "name": "Shishi Sonson",
 "pre_fx": [{
@@ -60,7 +61,7 @@ skills = {
 "turns": 1
 }, {
 "label": "Crit Damage+200%",
-"pct": 2.0,
+"pct": 0.8,
 "stat": "crit_dmg",
 "t": "mod",
 "turns": 1
@@ -71,34 +72,33 @@ skills = {
 "color": Color(0.7, 1, 0.4, 0.7),
 "energy_on_kill": 50,
 "force_crit_last": true,
-"hits": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-"last_crit_dmg_bonus": 2.5,
+"hits": [0.42, 0.42, 0.42, 0.42, 0.42, 0.42],
+"last_crit_dmg_bonus": 1.5,
 "name": "Three Thousand Worlds",
 "target": "enemy_low"
 }
 }
 profile = {
 "basic": {
-"description": "Zoro kết hợp hai thanh kiếm, tung ra một nhát chém chéo với tốc độ cao gây sát thương bằng 90% ATK lên một mục tiêu.",
+"description": "Zoro chém chéo bằng hai thanh kiếm vào một mục tiêu gây 90% ATK.",
 "title": "Oni Giri – Quỷ Trảm"
 },
 "passive": {
-"description": "Khi bắt đầu trận, Zoro nhận 1 tầng Unbreakable Will (trạng thái cường hóa riêng của Zoro, tối đa 3 tầng; mỗi tầng tăng 3% DEF và 5% ATK đến hết trận). Mỗi lần chịu sát thương nhận thêm 1 tầng.
-Khi nhận đòn đánh kết liễu, lập tức giữ lại 1 HP, đồng thời xóa toàn bộ hiệu ứng bất lợi (tối đa một lần mỗi trận) và hồi ngay 50 nộ.",
+"description": "Zoro bắt đầu trận với 1 tầng Unbreakable Will và nhận thêm 1 tầng mỗi lần chịu sát thương (tối đa 3 tầng; mỗi tầng tăng 5% ATK và 3% DEF).
+Khi nhận đòn kết liễu, Zoro giữ lại 1 HP, xóa toàn bộ hiệu ứng bất lợi và hồi 50 nộ (1 lần mỗi trận).",
 "title": "Unbreakable Will - Ý chí Kiếm Sĩ"
 },
 "s1": {
-"description": "Zoro xoay người, vung kiếm tạo thành một cơn lốc kiếm khí bao quanh và tấn công một mục tiêu 3 lần, mỗi lần gây 75% ATK (Tổng 225% ATK). Đồng thời có 30% tỷ lệ gây hiệu ứng Bleed (mất 5% HP) trong 2 lượt.",
+"description": "Zoro tạo lốc kiếm khí tấn công một mục tiêu 3 lần, mỗi lần 65% ATK (tổng 195% ATK) và có 30% tỷ lệ gây Bleed trong 2 lượt (mỗi lượt mất 5% HP tối đa).",
 "title": "Tatsu Maki - Long Quyển Phong"
 },
 "s2": {
-"description": "Zoro tập trung toàn bộ sức mạnh tăng thêm 20% Crit Rate và 200% Crit Damage, tung ra một đường chém cực nhanh quét qua hàng ngang kẻ địch gây sát thương 170% ATK (bỏ qua 20% DEF).
-Nếu mục tiêu đang chịu hiệu ứng Bleed, sát thương của kỹ năng tăng thêm 20%.",
+"description": "Zoro tăng 20% Tỷ lệ chí mạng và 80% Sát thương chí mạng cho đòn này, chém quét một hàng kẻ địch gây 140% ATK lên mỗi mục tiêu (bỏ qua 20% DEF). Mục tiêu đang chịu Bleed nhận thêm 20% sát thương.",
 "title": "Shishi Sonson - Sư Tử Ca"
 },
 "ult": {
-"description": "Zoro giải phóng sức mạnh Ashura, tạo ra hình ảnh chín thanh kiếm. Với tốc độ và sức mạnh vượt trội, Zoro nhắm vào mục tiêu có HP thấp nhất bên địch rồi vung kiếm thực hiện 6 nhát chém gây 110% ATK mỗi lần. Nhát chém cuối cùng chắc chắn chí mạng kèm thêm 250% Crit Damage.
-Nếu mục tiêu bị hạ gục bởi Ultimate, Zoro lập tức thực hiện lại Ultimate một lần nữa với sát thương giảm còn 30% (tối đa một lần).",
+"description": "Zoro giải phóng Ashura, chém kẻ địch có tỷ lệ HP thấp nhất 6 lần, mỗi lần 42% ATK; nếu mục tiêu gục giữa chừng, các nhát còn lại chuyển sang kẻ địch có tỷ lệ HP thấp nhất tiếp theo. Nhát cuối chắc chắn chí mạng và được thêm 150% Sát thương chí mạng.
+Nếu Ultimate hạ gục mục tiêu, Zoro hồi 50 nộ.",
 "title": "Three Thousand Worlds - Tam Thiên Thế Giới"
 }
 }

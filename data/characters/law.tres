@@ -9,9 +9,10 @@ display_name = "Law"
 tier = "SP"
 role = "Hỗ trợ / Giải khống chế / Tạo khiên"
 cp_role = "Healer"
+battle_role = "support"
 hp = 10200
 atk = 240
-mag = 1340
+mag = 1420
 def = 480
 spd = 108
 crit = 0.08
@@ -27,7 +28,7 @@ skills = {
 "basic": {
 "heal_lowest_ally": 0.35,
 "heal_lowest_ally_scale": "mag",
-"hits": [0.75],
+"hits": [1.0],
 "name": "Scalpel",
 "target": "enemy"
 },
@@ -36,7 +37,7 @@ skills = {
 "hard_cc_cleanse_highest_atk": 1,
 "heal": {
 "cleanse": 1,
-"pct": 0.3,
+"pct": 0.8,
 "scale": "mag"
 },
 "name": "Shambles",
@@ -53,7 +54,7 @@ skills = {
 "cd": 3,
 "heal_lowest_ally": 0.6,
 "heal_lowest_ally_scale": "mag",
-"hits": [1.4],
+"hits": [1.8],
 "ignore_def": 0.2,
 "name": "Injection Shot",
 "on_hit": [{
@@ -68,36 +69,37 @@ skills = {
 "ult": {
 "hits": [1.8],
 "name": "Gamma Knife & Curtain",
+"pierce": true,
 "target": "enemy_low",
 "team_heal": {
 "pct": 1.75,
 "scale": "mag"
 },
 "team_shield": {
-"pct": 0.6,
+"pct": 1.0,
 "scale": "mag"
 }
 }
 }
 profile = {
 "basic": {
-"description": "Law tung nhát chém phẫu thuật vào một mục tiêu gây 75% MAG sát thương và hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 35% MAG.",
+"description": "Law chém phẫu thuật một mục tiêu gây 100% MAG và hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 35% MAG.",
 "title": "Scalpel – Dao Mổ Không Gian"
 },
 "passive": {
-"description": "Khi bắt đầu trận, Law triển khai kết giới ROOM (không gian phẫu thuật đặc thù riêng của Law duy trì suốt trận khi còn trên sân, giúp toàn đội nhận thêm 10% Kháng Hiệu Ứng và tăng 10% lượng hồi phục nhận vào). Mỗi khi đồng đội được giải trừ hiệu ứng bất lợi, đồng đội đó nhận ngay Lá Chắn bằng 45% MAG của Law trong 1 lượt (tối đa 1 lần mỗi lượt cho mỗi đồng đội).",
+"description": "Law triển khai ROOM khi vào trận: toàn đội nhận thêm 10% Kháng hiệu ứng và 10% hồi phục nhận vào (mất khi Law gục). Mỗi khi đồng đội được giải hiệu ứng bất lợi, người đó nhận Lá Chắn bằng 45% MAG của Law (tối đa 1 lần mỗi hiệp cho mỗi người).",
 "title": "ROOM: Spatial Sovereignty - Không Gian Phẫu Thuật"
 },
 "s1": {
-"description": "Law hoán đổi vị trí và cân bằng sinh lực trong ROOM: xóa 1 hiệu ứng bất lợi trên 2 đồng đội có HP thấp nhất, hồi HP cho cả hai bằng 30% MAG và tăng 10% Tốc độ cho họ trong 1 lượt.",
+"description": "Law hoán đổi trong ROOM: hồi HP cho 2 đồng đội có tỷ lệ HP thấp nhất bằng 80% MAG, xóa 1 hiệu ứng bất lợi và tăng 10% SPD cho họ trong 1 lượt; giải 1 hiệu ứng khống chế cứng cho đồng đội có ATK cao nhất.",
 "title": "Shambles - Hoán Đổi Không Gian"
 },
 "s2": {
-"description": "Law dịch chuyển áp sát một mục tiêu gây 140% MAG sát thương (bỏ qua 20% DEF), giảm 20% hiệu quả hồi máu nhận vào của mục tiêu trong 2 lượt và hồi HP cho đồng đội có HP thấp nhất bằng 60% MAG.",
+"description": "Law áp sát một mục tiêu gây 180% MAG (bỏ qua 20% DEF), giảm 20% hồi phục nhận vào của mục tiêu trong 2 lượt và hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 60% MAG.",
 "title": "Injection Shot - Xạ Kích Phẫu Thuật"
 },
 "ult": {
-"description": "Law tạo lớp màng bảo hộ Antibacterial Curtain bao phủ toàn đội, hồi HP cho toàn bộ đồng đội bằng 175% MAG, tạo Lá Chắn bằng 60% MAG trong 2 lượt, đồng thời phóng lưỡi dao năng lượng đánh vào mục tiêu có HP thấp nhất bên địch gây 180% MAG sát thương.",
+"description": "(Xuyên hàng) Law hồi HP cho toàn đội bằng 175% MAG và tạo Lá Chắn bằng 100% MAG, đồng thời phóng dao Gamma vào kẻ địch có tỷ lệ HP thấp nhất gây 180% MAG.",
 "title": "Gamma Knife & Curtain - Dao Gamma Phẫu Thuật"
 }
 }

@@ -326,7 +326,7 @@ var character_data: Dictionary = {}
 # Các bảng dưới đây được dựng lại từ file .tres khi game khởi động, giữ nguyên
 # tên và cấu trúc cũ để các màn hình khác không phải thay đổi. Chỉ đọc, đừng sửa
 # trực tiếp: muốn đổi chỉ số hãy sửa file .tres của nhân vật.
-## id -> {name, tier, role, cp_role} (+ tier_variant nếu có)
+## id -> {name, tier, role, cp_role, battle_role} (+ tier_variant nếu có)
 var CHARACTERS: Dictionary = {}
 ## id -> {hp, atk, mag, def}
 var BASE_STATS: Dictionary = {}
@@ -352,7 +352,7 @@ func _load_characters() -> void:
 		for problem in data.validate():
 			push_error("Dữ liệu nhân vật lỗi: %s" % problem)
 		character_data[id] = data
-		CHARACTERS[id] = {"name": data.display_name, "tier": data.tier, "role": data.role, "cp_role": data.cp_role}
+		CHARACTERS[id] = {"name": data.display_name, "tier": data.tier, "role": data.role, "cp_role": data.cp_role, "battle_role": data.battle_role}
 		if not data.tier_variant.is_empty():
 			CHARACTERS[id]["tier_variant"] = data.tier_variant
 		BASE_STATS[id] = {"hp": data.hp, "atk": data.atk, "mag": data.mag, "def": data.def}
@@ -365,6 +365,47 @@ func _load_characters() -> void:
 
 func character(id: String) -> CharacterData:
 	return character_data.get(id) as CharacterData
+
+
+
+## Tên hiển thị vai trò chiến đấu của nhân vật (Tiên phong, Đấu sĩ, ...).
+func battle_role_name(id: String) -> String:
+	return String(CharacterData.BATTLE_ROLES.get(String(CHARACTERS.get(id, {}).get("battle_role", "")), ""))
+
+
+func prefers_front_row(id: String) -> bool:
+	return String(CHARACTERS.get(id, {}).get("battle_role", "")) in CharacterData.FRONT_ROLES
+
+
+## Xếp đội hình tự động cho đội từ 4 người trở lên (đội địch, mô phỏng): trả về ô đứng của từng người
+## theo đúng thứ tự trong `ids` (cho phép trùng id). Ô 3–5 là hàng trước, 0–2 là hàng sau.
+## Tiên phong và Đấu sĩ đứng trước, người trâu nhất trước; hàng sau dư người hoặc không ai đứng trước được
+## thì người trâu nhất còn lại lên hàng trước. Đội 1–3 người giữ nguyên ô 0..n-1 (một hàng).
+func auto_formation(ids: Array) -> Array:
+	var slots: Array = []
+	for i in ids.size():
+		slots.append(i)
+	if ids.size() <= 3:
+		return slots
+	var toughness := func(index: int) -> float:
+		var base: Dictionary = BASE_STATS.get(String(ids[index]), {})
+		return float(base.get("hp", 0)) * (1.0 + float(base.get("def", 0)) / 1000.0)
+	var by_toughness := func(a: int, b: int) -> bool: return toughness.call(a) > toughness.call(b)
+	var front: Array = []
+	var back: Array = []
+	for i in mini(ids.size(), 6):
+		(front if prefers_front_row(String(ids[i])) else back).append(i)
+	front.sort_custom(by_toughness)
+	back.sort_custom(by_toughness)
+	while back.size() > 3 or front.is_empty():
+		front.append(back.pop_front())
+	while front.size() > 3:
+		back.push_front(front.pop_back())
+	for i in front.size():
+		slots[front[i]] = [4, 3, 5][i]
+	for i in back.size():
+		slots[back[i]] = [1, 0, 2][i]
+	return slots
 
 
 ## Mô tả nội tại và kỹ năng để hiển thị (bản sao, sửa thoải mái).

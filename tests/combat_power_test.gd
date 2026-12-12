@@ -24,7 +24,7 @@ func _run() -> void:
 
 
 func _test_reference_characters() -> void:
-	var targets := {"shanks": 4200, "marco": 4174, "zoro": 3974, "jozu": 3400}
+	var targets := {"shanks": 4200, "marco": 4174, "zoro": 3927, "jozu": 3416}
 	for id in targets:
 		var actual: int = GameState.calcCharacterCP(_base_character(id))
 		_check(abs(actual - int(targets[id])) <= 1, "%s requested target %d ±1, literal formula gives %d" % [id, targets[id], actual])

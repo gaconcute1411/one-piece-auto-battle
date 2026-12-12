@@ -7,8 +7,9 @@ script = ExtResource("1_sxcdd")
 id = "sengoku"
 display_name = "Sengoku"
 tier = "UR"
-role = "Đỡ đòn / Tăng phòng thủ đội"
+role = "Tiên phong / Hộ vệ hàng sau / Câm lặng"
 cp_role = "Tank"
+battle_role = "vanguard"
 hp = 15000
 atk = 1250
 mag = 280
@@ -26,15 +27,15 @@ art_scale = 1.25
 skills = {
 "basic": {
 "bonus_stat": {
-"pct": 0.04,
+"pct": 0.02,
 "stat": "max_hp"
 },
 "hits": [0.75],
 "name": "Palm Thrust",
 "on_hit": [{
-"label": "ATK-10%",
-"pct": -0.1,
-"stat": "atk",
+"label": "Chính xác-15%",
+"pct": -0.15,
+"stat": "accuracy",
 "t": "mod",
 "turns": 1
 }],
@@ -42,7 +43,6 @@ skills = {
 },
 "s1": {
 "cd": 2,
-"hits": [1.2],
 "name": "Golden Guard",
 "self_fx": [{
 "label": "DEF+15%",
@@ -51,21 +51,15 @@ skills = {
 "t": "mod",
 "turns": 1
 }],
-"shield": {
-"pct": 0.12,
-"scale": "max_hp",
-"to": "targets"
-},
 "target": "ally_front"
 },
 "s2": {
 "bonus_stat": {
-"pct": 0.06,
+"pct": 0.02,
 "stat": "max_hp"
 },
 "cd": 3,
-"dispel": 1,
-"hits": [1.35],
+"hits": [1.2],
 "name": "Buddha's Judgment",
 "on_hit": [{
 "chance": 0.5,
@@ -76,42 +70,41 @@ skills = {
 },
 "ult": {
 "bonus_stat": {
-"pct": 0.1,
+"pct": 0.02,
 "stat": "max_hp"
 },
-"bonus_target_max_hp_pct": 0.3,
-"hits": [1.65],
-"max_hp_bonus_cap_atk": 0.7,
+"hits": [1.3],
 "name": "Infinite Shockwave",
 "on_hit": [{
-"chance": 0.4,
+"chance": 0.35,
 "t": "stun",
 "turns": 1
 }],
-"self_heal": 0.15,
+"self_heal": 0.1,
 "target": "enemy_all"
 }
 }
 profile = {
 "basic": {
-"description": "Sengoku tung chưởng lực Haki vào một mục tiêu gây 75% ATK sát thương (cộng thêm 4% HP tối đa của Sengoku) và giảm 10% ATK của mục tiêu trong 1 lượt.",
+"description": "Sengoku tung chưởng lực Haki vào một kẻ địch gây 75% ATK cộng thêm 2% HP tối đa của Sengoku, giảm 15% Chính xác của mục tiêu trong 1 lượt.",
 "title": "Palm Thrust – Phật Chưởng Xung Kích"
 },
 "passive": {
-"description": "Khi bắt đầu trận, Sengoku nhận 15% Giảm Sát Thương và kích hoạt hào quang Fleet Command (Chỉ Huy Hạm Đội – trạng thái chỉ huy riêng của Sengoku duy trì suốt trận khi ông còn trên sân, tăng 10% DEF và 15% Kháng Hiệu Ứng cho toàn đội).
-Khi HP của Sengoku lần đầu giảm xuống dưới 35%, ông lập tức hóa thân Đại Phật hoàn toàn, tạo Lá Chắn cho bản thân bằng 40% HP tối đa trong 2 lượt và xóa toàn bộ hiệu ứng bất lợi trên bản thân (tối đa một lần mỗi trận).",
+"description": "Sengoku giảm 15% sát thương nhận vào. Khi còn trên sân, hào quang Fleet Command tăng 10% DEF và 15% Kháng hiệu ứng cho toàn đội.
+Hộ vệ: khi đồng đội hàng sau chịu sát thương trực tiếp từ kẻ địch (kể cả đòn Xuyên hàng), Sengoku nhận thay 25% sát thương đó, tối đa 2 lần mỗi hiệp. Mỗi lần tính cho cả hành động trên một mục tiêu; đòn diện rộng chỉ bảo vệ đồng đội có tỷ lệ HP thấp nhất trong số bị trúng. Sát thương nhận thay không bị giảm thêm bởi DEF của Sengoku nhưng Lá Chắn của ông vẫn hấp thụ. Không áp dụng cho đồng đội hàng trước, sát thương theo thời gian và sát thương phản lại.
+Lần đầu HP xuống dưới 35% mà vẫn còn sống, Sengoku hóa Đại Phật: nhận Lá Chắn bằng 25% HP tối đa trong 2 lượt và xóa mọi hiệu ứng bất lợi (một lần mỗi trận).",
 "title": "Golden Buddha Form - Đại Phật Kim Thân"
 },
 "s1": {
-"description": "Sengoku tỏa ánh hào quang vàng che chở hàng trước đồng đội, tạo Lá Chắn bằng 12% HP tối đa của Sengoku trong 2 lượt và tăng 15% DEF cho bản thân trong 1 lượt.",
+"description": "Sengoku tỏa hào quang vàng bao phủ đồng đội hàng trước (kể cả bản thân), tạo cho mỗi người Lá Chắn bằng 10% HP tối đa của Sengoku, tồn tại 2 lượt của người nhận. Sengoku tăng 15% DEF trong 1 lượt.",
 "title": "Golden Guard - Kim Cang Hộ Thể"
 },
 "s2": {
-"description": "Sengoku đập mạnh hai lòng bàn tay tạo sóng xung kích đánh vào hàng trước kẻ địch gây 140% ATK sát thương (cộng thêm 6% HP tối đa của Sengoku), xóa 1 hiệu ứng có lợi trên mỗi mục tiêu và có 50% tỷ lệ gây hiệu ứng Silence (Câm Lặng) trong 1 lượt.",
+"description": "Sengoku giải phóng sóng xung kích quét qua hàng trước kẻ địch, gây 120% ATK cộng thêm 2% HP tối đa của Sengoku lên mỗi mục tiêu, có 50% tỷ lệ gây Câm Lặng trong 1 lượt (chỉ được đánh thường, không mất nộ). Hàng trước địch không còn ai thì đánh hàng còn lại.",
 "title": "Buddha's Judgment - Phán Quyết Đại Phật"
 },
 "ult": {
-"description": "Sengoku dồn toàn lực phóng chưởng sóng xung kích khổng lồ quét qua toàn bộ kẻ địch gây 210% ATK sát thương (cộng thêm 10% HP tối đa của Sengoku), có 40% tỷ lệ gây hiệu ứng Stun (Choáng) trong 1 lượt và hồi phục 15% HP tối đa cho bản thân.",
+"description": "Sengoku hóa Đại Phật khổng lồ, phóng sóng xung kích lên toàn bộ kẻ địch gây 130% ATK cộng thêm 2% HP tối đa của Sengoku lên mỗi mục tiêu, có 35% tỷ lệ gây Choáng trong 1 lượt, sau đó hồi 10% HP tối đa cho bản thân.",
 "title": "Infinite Shockwave - Sóng Xung Kích Vô Tận"
 }
 }

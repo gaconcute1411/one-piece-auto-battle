@@ -9,9 +9,10 @@ display_name = "Sabo"
 tier = "SP"
 role = "Pháp sư / Phá giáp"
 cp_role = "DPS"
+battle_role = "mage"
 hp = 10000
 atk = 260
-mag = 1460
+mag = 1530
 def = 470
 spd = 102
 crit = 0.15
@@ -36,7 +37,7 @@ skills = {
 },
 "s1": {
 "cd": 2,
-"hits": [1.15],
+"hits": [1.3],
 "name": "Hiken",
 "on_hit": [{
 "chance": 0.7,
@@ -51,12 +52,12 @@ skills = {
 "pct": 0.2
 },
 "cd": 3,
-"hits": [0.85],
+"hits": [1.15],
 "name": "Dragon's Breath",
 "target": "enemy_all"
 },
 "ult": {
-"hits": [1.7],
+"hits": [1.9],
 "name": "Flaming Dragon King",
 "on_hit": [{
 "t": "burn",
@@ -73,23 +74,23 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Sabo tung cú đánh bọc Haki và ngọn lửa vào một mục tiêu gây 80% MAG sát thương, có 50% tỷ lệ gây hiệu ứng Burn (gây 30% MAG sát thương mỗi lượt) trong 2 lượt.",
+"description": "Sabo tung Long Trảo bọc lửa vào một mục tiêu gây 80% MAG, có 50% tỷ lệ gây Burn trong 2 lượt (mỗi lượt mất 4% HP tối đa, không quá 60% MAG của Sabo).",
 "title": "Dragon Claw Fist – Long Trảo Quyền"
 },
 "passive": {
-"description": "Sabo miễn nhiễm với hiệu ứng Burn. Khi tấn công mục tiêu đang chịu hiệu ứng Burn, Sabo nhận thêm 12% Crit Rate và bỏ qua 15% DEF của mục tiêu.",
+"description": "Sabo miễn nhiễm Burn. Khi tấn công mục tiêu đang chịu Burn, Sabo được tăng Tỷ lệ chí mạng lên ít nhất 12% và bỏ qua thêm 15% DEF.",
 "title": "Inheritor of Will - Kế Thừa Ý Chí"
 },
 "s1": {
-"description": "Sabo phóng nắm đấm lửa khổng lồ quét qua hàng ngang kẻ địch gây 110% MAG sát thương và có 70% tỷ lệ gây hiệu ứng Burn (gây 30% MAG sát thương mỗi lượt) trong 2 lượt.",
+"description": "Sabo phóng nắm đấm lửa quét qua một hàng kẻ địch gây 130% MAG lên mỗi mục tiêu, có 70% tỷ lệ gây Burn trong 2 lượt.",
 "title": "Hiken - Hỏa Quyền"
 },
 "s2": {
-"description": "Sabo cắm hai bàn tay xuống mặt đất, kích nổ lõi chấn động từ bên trong gây 120% MAG sát thương lên toàn bộ kẻ địch. Nếu mục tiêu đang chịu hiệu ứng Burn, sát thương của kỹ năng tăng thêm 20%.",
+"description": "Sabo kích nổ lõi chấn động dưới mặt đất gây 115% MAG lên toàn bộ kẻ địch. Mục tiêu đang chịu Burn nhận thêm 20% sát thương.",
 "title": "Dragon's Breath - Hơi Thở Của Rồng"
 },
 "ult": {
-"description": "Sabo kết hợp Long Trảo Quyền và năng lực Mera Mera no Mi, tạo ra cột xoáy lửa thiêu rụi toàn bộ kẻ địch gây 240% MAG sát thương, áp đặt Burn (gây 30% MAG sát thương mỗi lượt) và giảm 15% DEF của mục tiêu trong 2 lượt.",
+"description": "Sabo tạo cột xoáy lửa thiêu rụi toàn bộ kẻ địch, gây 190% MAG, gây Burn và giảm 20% DEF của mục tiêu trong 2 lượt.",
 "title": "Flaming Dragon King - Hỏa Long Vương"
 }
 }

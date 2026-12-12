@@ -7,12 +7,13 @@ script = ExtResource("1_boaoo")
 id = "chopper"
 display_name = "Chopper · Monster Point"
 tier = "SP"
-role = "Hồi máu / Lá chắn"
+role = "Hồi phục / Lá chắn"
 cp_role = "Healer"
-hp = 8800
+battle_role = "healer"
+hp = 9800
 atk = 180
-mag = 1180
-def = 380
+mag = 1300
+def = 430
 spd = 104
 crit = 0.05
 crit_dmg = 1.3
@@ -26,7 +27,7 @@ skills = {
 "basic": {
 "heal_lowest_ally": 0.5,
 "heal_lowest_ally_scale": "mag",
-"hits": [0.7],
+"hits": [1.0],
 "name": "Hoof Roseo",
 "target": "enemy"
 },
@@ -46,7 +47,7 @@ skills = {
 "cd": 3,
 "name": "Guard Point",
 "shield": {
-"pct": 0.8,
+"pct": 1.2,
 "scale": "mag",
 "to": "allies"
 },
@@ -77,28 +78,32 @@ skills = {
 "scale": "mag",
 "t": "heal_over_time",
 "turns": 2
-}]
+}],
+"team_shield": {
+"pct": 0.8,
+"scale": "mag"
+}
 }
 }
 profile = {
 "basic": {
-"description": "Chopper tung cú đá chính xác vào một mục tiêu gây 70% MAG sát thương, đồng thời hồi HP cho đồng đội có HP thấp nhất một lượng bằng 40% MAG.",
+"description": "Chopper đá một mục tiêu gây 100% MAG, đồng thời hồi HP cho đồng đội có tỷ lệ HP thấp nhất bằng 50% MAG.",
 "title": "Hoof Roseo – Cước Hoa Đào"
 },
 "passive": {
-"description": "Tăng 12% hiệu quả hồi phục. Khi đồng đội đầu tiên trong trận có HP giảm xuống dưới 40%, Chopper lập tức kích hoạt trạng thái phòng thủ Guard Point (dạng biến hình lông dày đặc thù của Chopper giúp tạo lớp Lá Chắn hấp thụ sát thương và gia tăng phòng ngự), tạo Lá Chắn cho đồng đội đó bằng 90% MAG và tăng 15% DEF trong 2 lượt (tối đa 1 lần mỗi trận).",
+"description": "Chopper tăng 15% hiệu quả hồi phục. Lần đầu tiên một đồng đội xuống dưới 40% HP, Chopper kích hoạt Guard Point cho đồng đội đó: tạo Lá Chắn bằng 110% MAG và tăng 15% DEF trong 2 lượt (1 lần mỗi trận).",
 "title": "Rumble Ball - Viên Thuốc Biến Hình"
 },
 "s1": {
-"description": "Chopper điều chế thảo dược đặc trị, hồi HP cho 2 đồng đội có HP thấp nhất bằng 120% MAG và tăng cho đồng đội có công cao nhất 30 năng lượng.",
+"description": "Chopper tiêm thuốc cho 2 đồng đội có tỷ lệ HP thấp nhất, hồi HP bằng 130% MAG và xóa 1 hiệu ứng bất lợi trên mỗi người, đồng thời truyền 30 nộ cho đồng đội có ATK cao nhất. Chỉ dùng khi có đồng đội bị thương.",
 "title": "Injection Shot - Mũi Tiêm Chữa Trị"
 },
 "s2": {
-"description": "Chopper phồng lớp lông dày kích hoạt Guard Point diện rộng, tạo Lá Chắn bảo vệ toàn đội bằng 70% MAG và tăng 10% DEF cho toàn đội trong 1 lượt.",
+"description": "Chopper kích hoạt Guard Point diện rộng, tạo Lá Chắn cho toàn đội bằng 120% MAG và tăng 10% DEF cho toàn đội trong 2 lượt.",
 "title": "Guard Point - Phòng Thủ Tuyệt Đối"
 },
 "ult": {
-"description": "Chopper giải phóng dược lực tối đa, hồi HP cho toàn bộ đồng đội bằng 230% MAG, xóa 1 hiệu ứng bất lợi trên mỗi đồng đội và ban hiệu ứng Hồi Phục Liên Tục (hồi 35% MAG mỗi đầu lượt) trong 2 lượt.",
+"description": "Chopper giải phóng dược lực tối đa, hồi HP cho toàn đội bằng 260% MAG, xóa 1 hiệu ứng bất lợi trên mỗi đồng đội, tạo Lá Chắn bằng 80% MAG và ban Hồi Phục Liên Tục (hồi 35% MAG mỗi lượt) trong 2 lượt. Chopper tăng 25% MAG trong 2 lượt.",
 "title": "Cherry Blossom Miracle - Kỳ Tích Hoa Anh Đào"
 }
 }

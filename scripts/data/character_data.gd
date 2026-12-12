@@ -6,6 +6,14 @@ extends Resource
 ## của Godot hoặc trình soạn thảo văn bản để sửa. Đây là nguồn dữ liệu duy nhất:
 ## GameData và battle.gd đều đọc từ đây.
 
+## Tên hiển thị của các vai trò chiến đấu, theo thứ tự hiển thị.
+const BATTLE_ROLES := {
+	"vanguard": "Tiên phong", "warrior": "Đấu sĩ", "assassin": "Sát thủ", "mage": "Pháp sư",
+	"controller": "Khống chế", "support": "Hỗ trợ", "healer": "Hồi phục",
+}
+## Vai trò đứng hàng trước khi xếp đội hình tự động.
+const FRONT_ROLES := ["vanguard", "warrior"]
+
 @export var id: String = ""
 
 @export_group("Thông tin")
@@ -15,8 +23,12 @@ extends Resource
 ## Biến thể trong cùng bậc, ví dụ "Tier 2" (để trống nếu không có).
 @export var tier_variant: String = ""
 @export var role: String = ""
-## Tank / DPS / Healer – dùng cho công thức lực chiến.
+## Tank / DPS / Healer – chỉ dùng cho công thức lực chiến.
 @export var cp_role: String = ""
+## Vai trò chiến đấu: vanguard (Tiên phong), warrior (Đấu sĩ), assassin (Sát thủ), mage (Pháp sư),
+## controller (Khống chế), support (Hỗ trợ), healer (Hồi phục). Tiên phong và Đấu sĩ đứng hàng
+## trước khi đội hình được xếp tự động (đội địch, mô phỏng).
+@export var battle_role: String = ""
 
 @export_group("Chỉ số gốc")
 # Mặc định cố ý để 0/rỗng: Godot không ghi giá trị trùng mặc định vào file .tres,
@@ -73,6 +85,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: thiếu tên" % id)
 	if not tier in ["UR", "SP", "SSR"]:
 		errors.append("%s: bậc không hợp lệ '%s'" % [id, tier])
+	if not battle_role in BATTLE_ROLES:
+		errors.append("%s: battle_role không hợp lệ '%s'" % [id, battle_role])
 	if not cp_role in ["Tank", "DPS", "Healer"]:
 		errors.append("%s: cp_role không hợp lệ '%s'" % [id, cp_role])
 	if hp <= 0 or def < 0 or atk < 0 or mag < 0 or spd <= 0:

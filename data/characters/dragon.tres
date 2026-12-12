@@ -10,6 +10,7 @@ tier = "UR"
 tier_variant = "Tier 2"
 role = "Hỗ trợ / Nạp nộ và tăng tốc"
 cp_role = "Healer"
+battle_role = "support"
 hp = 12800
 atk = 300
 mag = 1500
@@ -27,7 +28,7 @@ art_scale = 1.25
 skills = {
 "basic": {
 "energy_to_highest_atk": 10,
-"hits": [0.8],
+"hits": [1.0],
 "name": "Wind Blade",
 "target": "enemy"
 },
@@ -45,7 +46,7 @@ skills = {
 },
 "s2": {
 "cd": 3,
-"hits": [1.2],
+"hits": [1.5],
 "name": "Storm Wall",
 "on_hit": [{
 "label": "SPD-12%",
@@ -58,7 +59,7 @@ skills = {
 },
 "ult": {
 "energy_to_all": 10,
-"hits": [1.75],
+"hits": [2.0],
 "name": "Storm of the Revolution",
 "on_hit": [{
 "label": "SPD-15%",
@@ -83,12 +84,12 @@ skills = {
 }
 profile = {
 "basic": {
-"description": "Dragon phóng lưỡi gió vào một mục tiêu gây 80% MAG và truyền 10 nộ cho đồng đội có ATK cao nhất.",
+"description": "Dragon phóng lưỡi gió vào một mục tiêu gây 100% MAG và truyền 10 nộ cho đồng đội có ATK cao nhất.",
 "title": "Wind Blade - Phong Nhận"
 },
 "passive": {
 "description": "Toàn đội tăng 8% ATK và 8% SPD suốt trận. Đầu mỗi hiệp, Dragon truyền 35 nộ cho đồng đội có ATK cao nhất.
-Dragon miễn nhiễm Chill và các hiệu ứng giảm SPD.",
+Dragon miễn nhiễm Chill và mọi hiệu ứng giảm SPD.",
 "title": "Revolutionary Army - Quân Cách Mạng"
 },
 "s1": {
@@ -96,11 +97,11 @@ Dragon miễn nhiễm Chill và các hiệu ứng giảm SPD.",
 "title": "Gale Command - Hiệu Lệnh Cuồng Phong"
 },
 "s2": {
-"description": "Dragon dựng bức tường bão đánh vào một hàng kẻ địch (hàng của kẻ địch có HP thấp nhất), gây 120% MAG lên mỗi mục tiêu và giảm 12% SPD của chúng trong 2 lượt.",
+"description": "Dragon dựng tường bão đánh vào một hàng kẻ địch gây 150% MAG lên mỗi mục tiêu và giảm 12% SPD của chúng trong 2 lượt.",
 "title": "Storm Wall - Tường Bão"
 },
 "ult": {
-"description": "Dragon gây 175% MAG lên toàn bộ kẻ địch và giảm 15% SPD của chúng trong 2 lượt. Toàn đội tăng 15% ATK và 15% SPD trong 2 lượt, đồng thời nhận 10 nộ.",
+"description": "Dragon gây 200% MAG lên toàn bộ kẻ địch và giảm 15% SPD của chúng trong 2 lượt. Toàn đội tăng 15% ATK và 15% SPD trong 2 lượt, đồng thời nhận 10 nộ.",
 "title": "Storm of the Revolution - Bão Táp Cách Mạng"
 }
 }

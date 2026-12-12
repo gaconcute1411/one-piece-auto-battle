@@ -7,11 +7,12 @@ script = ExtResource("1_l04mo")
 id = "boa_hancock"
 display_name = "Boa Hancock"
 tier = "SP"
-role = "Pháp sư / Hóa đá"
+role = "Khống chế / Hóa đá"
 cp_role = "DPS"
+battle_role = "controller"
 hp = 9800
 atk = 220
-mag = 1470
+mag = 1530
 def = 450
 spd = 108
 crit = 0.12
@@ -62,7 +63,7 @@ skills = {
 "target": "enemy_high_atk"
 },
 "ult": {
-"hits": [1.5],
+"hits": [1.7],
 "name": "Empress' Gaze",
 "on_hit": [{
 "chance": 0.4,
@@ -84,19 +85,19 @@ profile = {
 },
 "passive": {
 "description": "Mỗi lần Hóa đá thành công, Boa Hancock nhận 1 tầng Petrification Mastery (tối đa 4 tầng, mỗi tầng tăng 3% MAG) và hồi 10 nộ (tối đa 1 lần mỗi hiệp).
-Boa Hancock gây thêm 15% sát thương lên kẻ địch đang bị khống chế (Choáng hoặc Hóa đá).",
+Boa Hancock gây thêm 15% sát thương lên kẻ địch đang bị khống chế cứng.",
 "title": "Love-Love Fruit - Trái Mero Mero"
 },
 "s1": {
-"description": "Boa Hancock bắn mũi tên tình yêu vào hàng trước của kẻ địch, gây 110% MAG lên mỗi mục tiêu, mỗi mục tiêu có 35% tỷ lệ bị Hóa đá trong 1 lượt.",
+"description": "Boa Hancock bắn mũi tên tình yêu vào hàng trước kẻ địch gây 110% MAG lên mỗi mục tiêu, mỗi mục tiêu có 35% tỷ lệ bị Hóa đá trong 1 lượt.",
 "title": "Slave Arrow - Mũi Tên Nô Lệ"
 },
 "s2": {
-"description": "Boa Hancock tung cú đá vào kẻ địch có ATK cao nhất, gây 200% MAG và giảm 15% DEF của mục tiêu trong 2 lượt. Sát thương tăng 25% nếu mục tiêu đang bị khống chế.",
+"description": "Boa Hancock đá kẻ địch có ATK cao nhất gây 200% MAG và giảm 15% DEF của mục tiêu trong 2 lượt. Sát thương tăng 25% nếu mục tiêu đang bị khống chế cứng.",
 "title": "Perfume Femur - Cú Đá Hương Thơm"
 },
 "ult": {
-"description": "Boa Hancock gây 150% MAG lên toàn bộ kẻ địch, mỗi mục tiêu có 40% tỷ lệ bị Hóa đá trong 1 lượt. Kẻ địch có tỷ lệ HP thấp nhất chắc chắn bị Hóa đá.",
+"description": "Boa Hancock gây 170% MAG lên toàn bộ kẻ địch, mỗi mục tiêu có 40% tỷ lệ bị Hóa đá trong 1 lượt. Kẻ địch có tỷ lệ HP thấp nhất chắc chắn bị Hóa đá.",
 "title": "Empress' Gaze - Ánh Nhìn Nữ Hoàng"
 }
 }

@@ -8,10 +8,11 @@ id = "buggy"
 display_name = "Buggy"
 tier = "UR"
 tier_variant = "Tier 2"
-role = "Đấu sĩ / Né tránh / Phản kích"
+role = "Sát thủ / Né tránh / Phản kích"
 cp_role = "DPS"
-hp = 11200
-atk = 1510
+battle_role = "assassin"
+hp = 12000
+atk = 1650
 mag = 300
 def = 520
 spd = 112
@@ -28,12 +29,14 @@ skills = {
 "basic": {
 "hits": [0.8],
 "name": "Bara Bara Hands",
+"pierce": true,
 "target": "enemy"
 },
 "s1": {
 "cd": 2,
-"hits": [1.15],
+"hits": [1.3],
 "name": "Bara Bara Festival",
+"pierce": true,
 "target": "enemy_low_two"
 },
 "s2": {
@@ -41,10 +44,11 @@ skills = {
 "hits": [1.6],
 "name": "Bara Bara Cannon",
 "splash": 0.7,
+"pierce": true,
 "target": "enemy"
 },
 "ult": {
-"hits": [1.9],
+"hits": [2.7],
 "name": "Muggy Ball: Great Chaos",
 "on_hit": [{
 "pct": -0.15,
@@ -57,29 +61,30 @@ skills = {
 "t": "mod",
 "turns": 2
 }],
+"pierce": true,
 "target": "enemy_column"
 }
 }
 profile = {
 "basic": {
-"description": "Buggy phóng bàn tay rời ra tấn công một mục tiêu gây 80% ATK.",
+"description": "(Xuyên hàng) Buggy phóng bàn tay rời ra tấn công một mục tiêu gây 80% ATK.",
 "title": "Bara Bara Hands - Tay Phân Mảnh"
 },
 "passive": {
 "description": "Buggy được cộng thêm 22% Né tránh và giảm 15% sát thương nhận vào từ các đòn đánh đơn mục tiêu.
-Khi né được đòn, Buggy hồi 10 nộ và phản kích kẻ tấn công gây 90% ATK (mỗi hiệu ứng tối đa 1 lần mỗi hiệp).",
+Khi né được đòn, Buggy hồi 10 nộ và phản kích kẻ tấn công gây 120% ATK (mỗi hiệu ứng tối đa 1 lần mỗi hiệp).",
 "title": "Bara Bara Body - Cơ Thể Phân Mảnh"
 },
 "s1": {
-"description": "Buggy tách cơ thể thành nhiều mảnh, tấn công 2 kẻ địch có tỷ lệ HP thấp nhất, gây 115% ATK lên mỗi mục tiêu.",
+"description": "(Xuyên hàng) Buggy tách cơ thể thành nhiều mảnh, tấn công 2 kẻ địch có tỷ lệ HP thấp nhất gây 130% ATK lên mỗi mục tiêu.",
 "title": "Bara Bara Festival - Lễ Hội Phân Mảnh"
 },
 "s2": {
-"description": "Buggy bắn pháo vào một mục tiêu gây 160% ATK, vụ nổ lan sang các kẻ địch còn lại gây 70% ATK.",
+"description": "(Xuyên hàng) Buggy bắn pháo vào một mục tiêu gây 160% ATK, vụ nổ lan sang các kẻ địch còn lại gây 70% ATK.",
 "title": "Bara Bara Cannon - Đại Pháo Phân Mảnh"
 },
 "ult": {
-"description": "Buggy bắn quả đạn đặc biệt vào một cột kẻ địch (cột của kẻ địch có HP thấp nhất), gây 190% ATK lên mỗi mục tiêu, giảm 15% Chính xác và khiến chúng nhận thêm 10% sát thương trong 2 lượt.",
+"description": "(Xuyên hàng) Buggy bắn quả đạn đặc biệt vào một cột kẻ địch gây 270% ATK lên mỗi mục tiêu, giảm 15% Chính xác và khiến chúng nhận thêm 10% sát thương trong 2 lượt.",
 "title": "Muggy Ball: Great Chaos - Đạn Buggy: Đại Hỗn Loạn"
 }
 }
