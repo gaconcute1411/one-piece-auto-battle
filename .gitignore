@@ -12,3 +12,6 @@ tools/reports/
 .DS_Store
 Thumbs.db
 
+
+# Local AI handoff files
+/.ai/
