@@ -9,9 +9,9 @@ var _energy_value: Label
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
-	_coin_value = _add_chip("C", Color("ffc83d"), 78, "res://assets/currency/coin_vang.png")
-	_beri_value = _add_chip("B", Color("74c8a4"), 88, "res://assets/currency/beri_bac.png")
-	_energy_value = _add_chip("EN", Color("69c6ed"), 112)
+	_coin_value = _add_chip("C", Color("ffc83d"), 60, "res://assets/currency/coin_vang.png")
+	_beri_value = _add_chip("B", Color("74c8a4"), 56, "res://assets/currency/beri_bac.png")
+	_energy_value = _add_chip("EN", Color("69c6ed"), 72, "res://assets/ui/stats/rage.png")
 	GameState.coins_changed.connect(_on_coins_changed)
 	GameState.beri_changed.connect(_on_beri_changed)
 	GameState.energy_changed.connect(_refresh_energy)
@@ -24,7 +24,7 @@ func _ready() -> void:
 
 func _add_chip(symbol: String, tint: Color, value_width: float, icon_path: String = "") -> Label:
 	var chip := PanelContainer.new()
-	chip.add_theme_stylebox_override("panel", UIKit.style(Color(0, 0, 0, 0.58), 12, tint, 1, 4.0))
+	chip.add_theme_stylebox_override("panel", HakiUI.box("counter"))
 	add_child(chip)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
@@ -32,7 +32,7 @@ func _add_chip(symbol: String, tint: Color, value_width: float, icon_path: Strin
 	var mark: Control
 	if icon_path != "" and ResourceLoader.exists(icon_path):
 		var icon := TextureRect.new()
-		icon.custom_minimum_size = Vector2(30, 30)
+		icon.custom_minimum_size = Vector2(26, 26)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture = load(icon_path) as Texture2D

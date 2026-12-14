@@ -9,6 +9,7 @@ var cp_label: Label
 var _active_page: int = 0
 var _page_content: VBoxContainer
 var _page_tabs: Array[Button] = []
+var _header_row: HBoxContainer
 var _level_label: Label
 
 
@@ -20,12 +21,12 @@ func _ready() -> void:
 	else:
 		GameState.selected_character = character_id
 	_ensure_power_change_popup()
-	UIKit.add_background(self, 0.42)
+	HakiUI.background(self, "menu_wood")
 	var root := VBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.offset_left = 24
 	root.offset_right = -24
-	root.offset_top = 16
+	root.offset_top = 0
 	root.offset_bottom = -16
 	root.add_theme_constant_override("separation", 10)
 	add_child(root)
@@ -41,6 +42,9 @@ func _ready() -> void:
 
 func _header() -> Control:
 	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = 72
+	_header_row = row
+	_page_tabs.clear()
 	row.add_theme_constant_override("separation", 6)
 	for index in range(PAGE_NAMES.size()):
 		var tab := _tab_button(PAGE_NAMES[index], index == _active_page)
@@ -50,10 +54,9 @@ func _header() -> Control:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
-	row.add_child(CoinBar.new())
-	var close := _close_button()
-	close.pressed.connect(func(): SceneManager.change_scene(GameData.SCENE_ROSTER))
-	row.add_child(close)
+	row.add_child(HakiUI.coin_counter())
+	row.add_child(HakiUI.beri_counter())
+	row.add_child(HakiUI.close_button(func(): SceneManager.change_scene(GameData.SCENE_ROSTER)))
 	return row
 
 
@@ -75,8 +78,11 @@ func _page_panel() -> Control:
 
 func _set_page(index: int) -> void:
 	_active_page = index
-	for tab_index in range(_page_tabs.size()):
-		_page_tabs[tab_index].add_theme_stylebox_override("normal", _tab_style(tab_index == _active_page))
+	var old := _header_row
+	var fresh := _header()
+	old.add_sibling(fresh)
+	old.get_parent().remove_child(old)
+	old.queue_free()
 	_refresh_page()
 
 
@@ -197,20 +203,31 @@ func _awakening_panel() -> Control:
 
 
 func _portrait_panel() -> Control:
-	var panel := _wood_panel(Color("332114"), UIKit.tier_color(GameData.char_tier(character_id)))
+	var panel := HakiUI.panel("wood_panel")
 	panel.custom_minimum_size = Vector2(300, 0)
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 3)
+	col.add_theme_constant_override("separation", 4)
 	panel.add_child(col)
-	col.add_child(UIKit.tier_badge(GameData.char_tier(character_id), 18))
-	col.add_child(UIKit.character_view(character_id, 286.0, Vector2(260, 326)))
-	col.add_child(UIKit.label(GameData.char_name(character_id), 25, Color("fff0d6"), HORIZONTAL_ALIGNMENT_CENTER))
-	col.add_child(UIKit.label(String(GameData.CHARACTERS[character_id]["role"]), 12, Color("d6bd93"), HORIZONTAL_ALIGNMENT_CENTER))
-	_level_label = UIKit.label("CẤP %d   ·   ★ %d" % [GameState.level_of(character_id), GameState.stars_of(character_id)], 13, Color("e7cf9f"), HORIZONTAL_ALIGNMENT_CENTER)
+	var plate := HakiUI.picture("res://assets/ui/nameplate.png", Vector2(246, 112))
+	col.add_child(plate)
+	var names := VBoxContainer.new()
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.add_theme_constant_override("separation", -2)
+	HakiUI.anchor(plate, names, 0.1, 0.3, 0.9, 0.9)
+	names.add_child(HakiUI.text(GameData.char_name(character_id), 16, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER))
+	names.add_child(HakiUI.text(GameData.char_tier(character_id), 15, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	var body := UIKit.character_view(character_id, 250.0, Vector2(246, 280))
+	body.size_flags_vertical = Control.SIZE_SHRINK_CENTER | Control.SIZE_EXPAND
+	col.add_child(body)
+	_level_label = HakiUI.text("", 16, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(_level_label)
-	cp_label = UIKit.label("⚔ CHIẾN LỰC  %s" % _number(GameState.calcCharacterCP(character_id)), 18, Color("ffe08a"), HORIZONTAL_ALIGNMENT_CENTER)
-	col.add_child(cp_label)
+	col.add_child(HakiUI.text(String(GameData.CHARACTERS[character_id]["role"]), 14, HakiUI.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+	var power := HakiUI.power(0, 20)
+	power.alignment = BoxContainer.ALIGNMENT_CENTER
+	cp_label = power.get_child(1) as Label
+	col.add_child(power)
+	_refresh_character_header()
 	return panel
 
 
@@ -225,59 +242,50 @@ func _open_equipment() -> void:
 func _stats_panel() -> Control:
 	var panel := _wood_panel(Color("f0dfbd"), Color("ae7d3d"))
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 5)
+	col.add_theme_constant_override("separation", 10)
 	panel.add_child(col)
-	col.add_child(_info_label("THUỘC TÍNH", 20, Color("d28a22")))
-	col.add_child(_info_label("⚔ CHIẾN LỰC  %s" % _number(GameState.calcCharacterCP(character_id)), 17, Color("d28a22")))
+	col.add_child(HakiUI.text("THUỘC TÍNH", 20, HakiUI.INK))
 	var base: Dictionary = GameData.BASE_STATS[character_id]
 	var bonus: Dictionary = GameState.character_flat_bonus(character_id)
-	var stars := GameState.stars_of(character_id)
-	var source_bonus: Dictionary = GameData.star_bonus(stars)
-	var percent_bonus: Dictionary = GameState.character_percent_bonus(character_id)
-	var support_bonus: Dictionary = GameState.support_team_bonus() if GameState.team.has(character_id) else {"hp": 0, "atk": 0, "mag": 0, "def": 0}
-	var gear_pet_bonus: Dictionary = {}
+	var percent: Dictionary = GameState.character_percent_bonus(character_id)
+	var support: Dictionary = GameState.team_stat_bonus() if GameState.team.has(character_id) else {}
+	var final: Dictionary = GameState.final_stats(character_id)
 	for stat in ["hp", "atk", "mag", "def"]:
-		var level_bonus: int = int(GameData.CHARACTER_LEVEL_STAT_PER_STEP.get(stat, 0)) * maxi(0, GameState.level_of(character_id) - 1)
-		gear_pet_bonus[stat] = int(bonus[stat]) - int(source_bonus[stat]) - level_bonus
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	for stat in ["hp", "atk", "mag", "def"]:
-		var col_stat := VBoxContainer.new()
-		col_stat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col_stat.add_child(_info_label(_stat_name(stat), 13, Color("a4783d"), HORIZONTAL_ALIGNMENT_CENTER))
-		var after_percent: int = int(round((float(base[stat]) + float(bonus[stat])) * (1.0 + float(percent_bonus[stat]))))
-		var final_value: int = after_percent + int(support_bonus[stat])
-		col_stat.add_child(_info_label(_fmt(final_value), 17, Color("35586b"), HORIZONTAL_ALIGNMENT_CENTER))
-		col_stat.add_child(_info_label("+%d cố định · +%.1f%%" % [int(gear_pet_bonus[stat]), float(percent_bonus[stat]) * 100.0], 10, Color("32a45e"), HORIZONTAL_ALIGNMENT_CENTER))
-		if int(support_bonus[stat]) > 0:
-			col_stat.add_child(_info_label("+%d đội cổ vũ" % int(support_bonus[stat]), 10, Color("9a68cf"), HORIZONTAL_ALIGNMENT_CENTER))
-		row.add_child(col_stat)
-	col.add_child(row)
-	var secondary: Dictionary = GameData.SECONDARY_STATS[character_id]
-	var secondary_bonus: Dictionary = GameState.character_secondary_flat_bonus(character_id)
-	var secondary_percent: Dictionary = GameState.character_percent_bonus(character_id)
-	var total_crit: float = (float(secondary["crit"]) * (1.0 + float(secondary_percent["crit"]))) + float(secondary_bonus["crit"])
-	var total_crit_dmg: float = (float(secondary["crit_dmg"]) * (1.0 + float(secondary_percent["crit_dmg"]))) + float(secondary_bonus["crit_dmg"])
-	var total_spd: int = int(round(float(secondary["spd"]) + float(secondary_bonus["spd"])))
-	var total_accuracy: float = float(secondary["accuracy"]) + float(secondary_bonus["accuracy"])
-	var total_evasion: float = float(secondary["evasion"]) + float(secondary_bonus["evasion"])
-	var total_effect_res: float = float(secondary["effect_res"]) + float(secondary_bonus["effect_res"])
-	var secondary_label := _info_label("Tốc độ %d   ·   Crit %.1f%% / %.1f%%   ·   Chính xác %.0f%%   ·   Né %.0f%%   ·   Kháng hiệu ứng %.0f%%" % [total_spd, total_crit * 100.0, total_crit_dmg * 100.0, total_accuracy * 100.0, total_evasion * 100.0, total_effect_res * 100.0], 13, Color("80613c"), HORIZONTAL_ALIGNMENT_CENTER)
-	secondary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(secondary_label)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		col.add_child(row)
+		row.add_child(HakiUI.stat_icon(stat, 34))
+		var title := HakiUI.text(_stat_name(stat), 17, HakiUI.INK)
+		title.custom_minimum_size.x = 52
+		row.add_child(title)
+		var total := roundi(float(final.get(stat, 0.0)))
+		var value := HakiUI.text(HakiUI.number(total), 21, Color("7a2f0c"))
+		value.custom_minimum_size.x = 92
+		row.add_child(value)
+		var parts := ["gốc %s" % HakiUI.number(int(base[stat]))]
+		if int(bonus[stat]) != 0:
+			parts.append("rèn luyện +%s" % HakiUI.number(int(bonus[stat])))
+		if float(percent[stat]) > 0.0:
+			parts.append(("+%.1f%%" % (float(percent[stat]) * 100.0)).replace(".", ","))
+		if int(support.get(stat, 0)) > 0:
+			parts.append("cổ vũ và tàu +%s" % HakiUI.number(int(support[stat])))
+		row.add_child(HakiUI.wrapped(" · ".join(parts), 13, HakiUI.INK_SOFT))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 8)
+	col.add_child(grid)
+	for entry in [["spd", "Tốc độ"], ["crit", "Bạo kích"], ["crit_dmg", "ST bạo kích"], ["accuracy", "Chính xác"], ["evasion", "Né"], ["effect_res", "Kháng hiệu ứng"]]:
+		var stat := String(entry[0])
+		var amount := float(final.get(stat, 0.0))
+		var shown := str(roundi(amount)) if stat == "spd" else ("%.1f%%" % (amount * 100.0)).replace(".", ",")
+		var cell := HakiUI.stat_value(stat, "%s %s" % [entry[1], shown], 15, HakiUI.INK)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(cell)
 	var skill_names: Array = GameData.SKILL_NAMES.get(character_id, [])
 	if not skill_names.is_empty():
-		var skill_label := _info_label("Chiêu thức: %s" % " · ".join(skill_names), 13, Color("80613c"))
-		skill_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(skill_label)
+		col.add_child(HakiUI.wrapped("Chiêu thức: %s" % " · ".join(skill_names), 14, HakiUI.INK_SOFT))
 	return panel
-
-
-func _info_label(text: String, size: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
-	var label := UIKit.label(text, size, color, align)
-	label.add_theme_constant_override("outline_size", 2)
-	label.add_theme_color_override("font_outline_color", Color("49351f"))
-	return label
 
 
 func _star_panel() -> Control:
@@ -287,19 +295,28 @@ func _star_panel() -> Control:
 	panel.add_child(col)
 	var current: int = GameState.stars_of(character_id)
 	col.add_child(UIKit.label("THĂNG SAO · %d/%d" % [current, GameData.MAX_STARS], 20, Color("8a5a20")))
-	col.add_child(UIKit.label("Dùng bản sao của nhân vật để tăng cấp sao và chỉ số cố định.", 12, Color("755d42")))
+	var base: Dictionary = GameData.BASE_STATS[character_id]
+	var per_step_parts: Array[String] = []
+	for stat in ["hp", "atk", "mag", "def"]:
+		var pct := float(GameData.STAR_RATE_PER_STEP[stat]) * 100.0
+		var gain := roundi(float(base[stat]) * float(GameData.STAR_RATE_PER_STEP[stat]))
+		per_step_parts.append("%s +%s%% (+%s)" % [stat.to_upper(), String.num(pct, 1).replace(".", ","), _fmt(gain)])
+	col.add_child(UIKit.label("Mỗi sao cộng theo %% chỉ số gốc: %s" % " · ".join(per_step_parts), 12, Color("755d42")))
 	var grid := GridContainer.new()
 	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 2)
 	for label_text in ["Sao", "HP", "ATK", "MAG", "DEF"]:
-		grid.add_child(UIKit.label(label_text, 12, Color("d3c7ae"), HORIZONTAL_ALIGNMENT_CENTER))
+		grid.add_child(UIKit.label(label_text, 12, Color("63472b"), HORIZONTAL_ALIGNMENT_CENTER))
 	for star in range(1, GameData.MAX_STARS + 1):
-		var values: Dictionary = GameData.star_bonus(star)
+		var values: Dictionary = GameData.star_bonus(star, character_id)
+		var steps := star - 1
 		var tint: Color = Color("9a641d") if star == current else Color("755d42")
 		grid.add_child(UIKit.label("%d★" % star, 13, tint, HORIZONTAL_ALIGNMENT_CENTER))
 		for stat in ["hp", "atk", "mag", "def"]:
-			grid.add_child(UIKit.label("+%s" % _fmt(int(values[stat])), 12, tint, HORIZONTAL_ALIGNMENT_CENTER))
+			var total_pct := float(GameData.STAR_RATE_PER_STEP[stat]) * 100.0 * steps
+			var cell_text := "+%s%% (+%s)" % [String.num(total_pct, 1).trim_suffix(".0").replace(".", ","), _fmt(int(values[stat]))]
+			grid.add_child(UIKit.label(cell_text, 11, tint, HORIZONTAL_ALIGNMENT_CENTER))
 	col.add_child(grid)
 	var next_star: int = current + 1
 	var next_cost: int = int(GameData.STAR_COPY_COST.get(next_star, 0))
@@ -370,14 +387,33 @@ func _level_panel() -> Control:
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
 	var level: int = GameState.level_of(character_id)
-	col.add_child(UIKit.label("CẤP NHÂN VẬT · %d / %d" % [level, GameData.MAX_CHARACTER_LEVEL], 18, Color("754414")))
-	col.add_child(UIKit.label("Mỗi cấp tăng chỉ số cơ bản và cập nhật chiến lực.", 12, Color("755d42")))
+	col.add_child(HakiUI.text("CẤP NHÂN VẬT · %d / %d" % [level, GameData.MAX_CHARACTER_LEVEL], 18, HakiUI.INK))
+	col.add_child(HakiUI.text("Mỗi cấp tăng chỉ số cơ bản và cập nhật chiến lực. Có thể Tẩy Cấp để hoàn 100% Beri.", 12, HakiUI.INK_SOFT))
 	var cost: int = GameState.level_up_cost(character_id)
-	var button := _gold_button("NÂNG CẤP · %d Beri" % cost if level < GameData.MAX_CHARACTER_LEVEL else "ĐÃ ĐẠT CẤP TỐI ĐA", Vector2(230, 40))
+	var refund: int = GameState.character_level_refund_beri(character_id)
+	var btn_row := HBoxContainer.new()
+	btn_row.add_theme_constant_override("separation", 10)
+	var button := _gold_button("NÂNG CẤP · %s Beri" % HakiUI.number(cost) if level < GameData.MAX_CHARACTER_LEVEL else "ĐÃ ĐẠT CẤP TỐI ĐA", Vector2(230, 42))
 	button.disabled = level >= GameData.MAX_CHARACTER_LEVEL or GameState.beri < cost
 	button.pressed.connect(_level_up)
-	col.add_child(button)
+	btn_row.add_child(button)
+	var reset_btn := HakiUI.button("TẨY CẤP (+%s Beri)" % HakiUI.number(refund) if refund > 0 else "TẨY CẤP", "blue" if refund > 0 else "grey", Vector2(210, 42), 13)
+	reset_btn.disabled = refund <= 0
+	reset_btn.pressed.connect(_reset_level)
+	btn_row.add_child(reset_btn)
+	col.add_child(btn_row)
 	return panel
+
+
+func _reset_level() -> void:
+	_ensure_power_change_popup()
+	var refund := GameState.reset_character_level(character_id)
+	if refund <= 0:
+		UIKit.toast(self, "Nhân vật đang ở cấp 1, không thể tẩy cấp.")
+		return
+	_refresh_character_header()
+	_refresh_page()
+	UIKit.toast(self, "Đã tẩy cấp %s về Lv1 · Hoàn trả %s Beri!" % [GameData.char_name(character_id), HakiUI.number(refund)])
 
 
 func _level_up() -> void:
@@ -591,53 +627,28 @@ func _on_equipment_selected(index: int, id: String, slot: String, options: Array
 
 func _refresh_character_header() -> void:
 	if cp_label != null:
-		cp_label.text = "⚔ CHIẾN LỰC  %s" % _number(GameState.calcCharacterCP(character_id))
+		cp_label.text = HakiUI.number(GameState.calcCharacterCP(character_id))
 	if _level_label != null:
 		_level_label.text = "CẤP %d   ·   ★ %d" % [GameState.level_of(character_id), GameState.stars_of(character_id)]
 
 
-func _wood_panel(bg: Color, border: Color) -> PanelContainer:
-	var panel := UIKit.panel(bg, 10, border, 2)
-	panel.add_theme_stylebox_override("panel", UIKit.style(bg, 10, border, 2, 8.0))
+## Màu nền sáng = tờ giấy da (chữ đổi sang màu mực khi vào cây), màu tối = tấm gỗ viền dây vàng.
+func _wood_panel(bg: Color, _border: Color) -> PanelContainer:
+	var paper := bg.get_luminance() > 0.5
+	var panel := HakiUI.panel("parchment" if paper else "wood_panel")
+	if paper:
+		panel.ready.connect(HakiUI.inkify.bind(panel))
 	return panel
 
 
 func _gold_button(text: String, size: Vector2) -> Button:
-	var button := UIKit.button(text, Color("916127"), 13, size)
-	button.add_theme_stylebox_override("normal", UIKit.style(Color("a87935"), 7, Color("e7c172"), 2, 4.0))
-	button.add_theme_stylebox_override("hover", UIKit.style(Color("be914b"), 7, Color("ffebac"), 2, 4.0))
-	button.add_theme_color_override("font_color", Color("fff2d2"))
+	var button := HakiUI.button(text, "orange", Vector2(size.x, maxf(size.y, 44.0)), 15)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return button
 
 
 func _tab_button(text: String, active: bool) -> Button:
-	var button := UIKit.button(text, Color("57341f"), 12, Vector2(118, 42))
-	button.add_theme_stylebox_override("normal", _tab_style(active))
-	button.add_theme_stylebox_override("hover", UIKit.style(Color("176caa").lightened(0.12) if active else Color("68452c"), 7, Color("80d8ff") if active else Color("d4a75e"), 2, 4.0))
-	return button
-
-
-func _tab_style(active: bool) -> StyleBoxFlat:
-	var fill := Color("176caa") if active else Color("57341f")
-	var rim := Color("80d8ff") if active else Color("b5844a")
-	return UIKit.style(fill, 7, rim, 2, 4.0)
-
-
-func _close_button() -> Button:
-	var button := UIKit.button("×", Color("ad202b"), 25, Vector2(42, 40))
-	button.add_theme_stylebox_override("normal", UIKit.style(Color("b6202a"), 20, Color("ffd4a3"), 3, 0.0))
-	button.add_theme_stylebox_override("hover", UIKit.style(Color("e54942"), 20, Color.WHITE, 3, 0.0))
-	return button
-
-
-func _number(value: int) -> String:
-	var raw := str(value)
-	var output := ""
-	for index in range(raw.length()):
-		if index > 0 and (raw.length() - index) % 3 == 0:
-			output += ","
-		output += raw[index]
-	return output
+	return HakiUI.tab(text, active, 140.0)
 
 
 func _stat_name(stat: String) -> String:

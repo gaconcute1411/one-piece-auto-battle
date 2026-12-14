@@ -1,66 +1,60 @@
 extends Control
 ## Màn hình triệu hồi nhân vật.
 
+const RATE_INK_COLORS := {
+	"UR": Color("b01c34"),
+	"SP": Color("6a2ca8"),
+	"SSR": Color("965508"),
+}
+
 var _pity_label: Label
+var _coin_counter: Control
 var _btn_1: Button
 var _btn_10: Button
+var _wish_buttons: Dictionary = {}
 var _overlay: Control = null
 var _busy: bool = false
 var _skip: bool = false
 
 
 func _ready() -> void:
-	UIKit.add_background(self, 0.5)
-
-	var root := MarginContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("margin_left", 24)
-	root.add_theme_constant_override("margin_right", 24)
-	root.add_theme_constant_override("margin_top", 14)
-	root.add_theme_constant_override("margin_bottom", 18)
-	add_child(root)
+	_coin_counter = HakiUI.coin_counter()
+	var content := HakiUI.titled_screen(self, "CHIÊU MỘ", [_coin_counter, HakiUI.beri_counter()], func(): SceneManager.change_scene(GameData.SCENE_LOBBY))
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
-	root.add_child(col)
-
-	# --- thanh trên
-	var top := HBoxContainer.new()
-	col.add_child(top)
-	var back := UIKit.button("< Sảnh", Color("4a4f63"), 20, Vector2(120, 48))
-	back.pressed.connect(func(): SceneManager.change_scene(GameData.SCENE_LOBBY))
-	top.add_child(back)
-	var title := UIKit.label("TRIỆU HỒI NHÂN VẬT", 32, Color("ffe08a"), HORIZONTAL_ALIGNMENT_CENTER)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title)
-	top.add_child(CoinBar.new())
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.add_theme_constant_override("separation", 10)
+	content.add_child(col)
 
 	# --- phần giữa: danh sách nhân vật trong pool + bảng tỉ lệ
 	var mid := HBoxContainer.new()
 	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mid.add_theme_constant_override("separation", 16)
+	mid.add_theme_constant_override("separation", 14)
 	col.add_child(mid)
 
-	var pool_panel := UIKit.panel()
+	var pool_panel := HakiUI.panel("wood_panel")
 	pool_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pool_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mid.add_child(pool_panel)
 	pool_panel.add_child(_build_pool_view())
 
-	var rate_panel := UIKit.panel()
-	rate_panel.custom_minimum_size = Vector2(300, 0)
+	var rate_panel := HakiUI.panel("parchment")
+	rate_panel.custom_minimum_size = Vector2(316, 0)
+	rate_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mid.add_child(rate_panel)
 	rate_panel.add_child(_build_rate_view())
 
 	# --- nút triệu hồi
 	var bottom := HBoxContainer.new()
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
-	bottom.add_theme_constant_override("separation", 30)
+	bottom.add_theme_constant_override("separation", 28)
 	col.add_child(bottom)
 
-	_btn_1 = UIKit.button("Triệu hồi x1\n%d coin" % GachaSystem.cost_for(1), Color("2f6fed"), 24, Vector2(280, 78))
+	_btn_1 = HakiUI.button("TRIỆU HỒI x1 · %s XU" % HakiUI.number(GachaSystem.cost_for(1)), "blue", Vector2(280, 56), 17)
 	_btn_1.pressed.connect(_on_pull.bind(1))
 	bottom.add_child(_btn_1)
-	_btn_10 = UIKit.button("Triệu hồi x10\n%d coin" % GachaSystem.cost_for(10), Color("d9392b"), 24, Vector2(280, 78))
+
+	_btn_10 = HakiUI.button("TRIỆU HỒI x10 · %s XU" % HakiUI.number(GachaSystem.cost_for(10)), "orange", Vector2(290, 56), 17)
 	_btn_10.pressed.connect(_on_pull.bind(10))
 	bottom.add_child(_btn_10)
 
@@ -70,17 +64,23 @@ func _ready() -> void:
 func _build_pool_view() -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
-	col.add_child(UIKit.label("Nhân vật có thể nhận · kéo thanh ngang để xem hết", 21, UIKit.MUTED_COLOR))
+	col.add_child(HakiUI.text("Nhân vật có thể nhận · kéo ngang từng hàng để xem hết", 15, HakiUI.GOLD))
+
 	for tier in GameData.TIER_ORDER:
+		var band := HakiUI.inset(6.0)
+		band.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		band.custom_minimum_size.y = 114
+		col.add_child(band)
+
 		var row := HBoxContainer.new()
-		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		row.custom_minimum_size.y = 132
-		row.add_theme_constant_override("separation", 6)
+		row.add_theme_constant_override("separation", 8)
+		band.add_child(row)
+
 		var badge_box := VBoxContainer.new()
 		badge_box.alignment = BoxContainer.ALIGNMENT_CENTER
-		badge_box.custom_minimum_size.x = 70
-		var badge := UIKit.tier_badge(tier, 22)
-		badge.custom_minimum_size = Vector2(62, 34)
+		badge_box.custom_minimum_size.x = 64
+		var badge := UIKit.tier_badge(tier, 18)
+		badge.custom_minimum_size = Vector2(58, 32)
 		badge_box.add_child(badge)
 		row.add_child(badge_box)
 
@@ -96,35 +96,65 @@ func _build_pool_view() -> Control:
 		strip.add_theme_constant_override("separation", 8)
 		for id in GameData.ids_by_tier(tier):
 			var cell := VBoxContainer.new()
-			cell.custom_minimum_size.x = 122
+			cell.custom_minimum_size.x = 124
 			cell.alignment = BoxContainer.ALIGNMENT_END
-			cell.add_child(UIKit.character_view(id, 92.0, Vector2(116, 96)))
-			cell.add_child(UIKit.label(GameData.char_name(id), 15, UIKit.TEXT_COLOR, HORIZONTAL_ALIGNMENT_CENTER))
+			cell.add_theme_constant_override("separation", 1)
+			var view_holder := CenterContainer.new()
+			view_holder.add_child(UIKit.character_view(id, 68.0, Vector2(96, 70)))
+			cell.add_child(view_holder)
+			var name_lbl := HakiUI.wrapped(GameData.char_name(id), 12, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+			name_lbl.custom_minimum_size.x = 120
+			cell.add_child(name_lbl)
 			strip.add_child(cell)
 		scroll.add_child(strip)
-		col.add_child(row)
 	return col
+
 
 func _build_rate_view() -> Control:
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
-	col.add_child(UIKit.label("Tỉ lệ", 22, UIKit.MUTED_COLOR))
+	col.add_theme_constant_override("separation", 8)
+	col.add_child(HakiUI.text("TỈ LỆ CHIÊU MỘ", 19, HakiUI.INK, HORIZONTAL_ALIGNMENT_CENTER))
+
+	var line_top := ColorRect.new()
+	line_top.color = Color("9e7545")
+	line_top.custom_minimum_size.y = 2
+	col.add_child(line_top)
+
 	for tier in GameData.TIER_ORDER:
 		var row := HBoxContainer.new()
-		row.add_child(UIKit.tier_badge(tier, 18))
+		row.add_child(UIKit.tier_badge(tier, 16))
 		var sp := Control.new()
 		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(sp)
-		row.add_child(UIKit.label("%s%%" % _fmt_pct(float(GameData.TIER_RATES[tier]) * 100.0), 20, UIKit.tier_color(tier)))
+		var pct_color: Color = RATE_INK_COLORS.get(tier, HakiUI.INK)
+		row.add_child(HakiUI.text("%s%%" % _fmt_pct(float(GameData.TIER_RATES[tier]) * 100.0), 18, pct_color))
 		col.add_child(row)
-	col.add_child(HSeparator.new())
-	_pity_label = UIKit.label("", 17, UIKit.TEXT_COLOR)
-	_pity_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	var line_mid := ColorRect.new()
+	line_mid.color = Color("9e7545")
+	line_mid.custom_minimum_size.y = 2
+	col.add_child(line_mid)
+
+	_pity_label = HakiUI.wrapped("", 14, HakiUI.INK)
 	col.add_child(_pity_label)
-	var rules := UIKit.label("x10: đảm bảo ít nhất 1 nhân vật %s trở lên.\nTrùng nhân vật nhận 1 bản sao để dùng nâng sao (tối đa %d sao)." % [
-		GameData.TEN_PULL_MIN_TIER, GameData.MAX_STARS], 15, UIKit.MUTED_COLOR)
-	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	var rules := HakiUI.wrapped("x10: đảm bảo ít nhất 1 nhân vật %s trở lên.\nTrùng nhân vật nhận 1 bản sao nâng sao (tối đa %d sao)." % [
+		GameData.TEN_PULL_MIN_TIER, GameData.MAX_STARS], 12, HakiUI.INK_SOFT)
 	col.add_child(rules)
+
+	var line_wish := ColorRect.new()
+	line_wish.color = Color("9e7545")
+	line_wish.custom_minimum_size.y = 2
+	col.add_child(line_wish)
+
+	col.add_child(HakiUI.text("ƯỚC NGUYỆN (40% KHI RA BẬC)", 14, HakiUI.INK, HORIZONTAL_ALIGNMENT_CENTER))
+	_wish_buttons.clear()
+	for wtier in ["UR", "SP"]:
+		var btn := HakiUI.button("", "purple" if wtier == "SP" else "red", Vector2(0, 38), 13)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.pressed.connect(_open_wishlist_picker.bind(wtier))
+		_wish_buttons[wtier] = btn
+		col.add_child(btn)
 	return col
 
 
@@ -135,6 +165,81 @@ static func _fmt_pct(v: float) -> String:
 func _refresh_info() -> void:
 	_pity_label.text = "Bảo hiểm UR: còn %d lượt nữa chắc chắn ra UR.\nĐã triệu hồi: %d lượt." % [
 		GachaSystem.pulls_until_pity(), GameState.total_pulls]
+	if is_instance_valid(_coin_counter):
+		var value_label := _coin_counter.find_child("Value", true, false) as Label
+		if value_label != null:
+			value_label.text = HakiUI.number(GameState.coins)
+	for wtier in ["UR", "SP"]:
+		var btn := _wish_buttons.get(wtier) as Button
+		if is_instance_valid(btn):
+			var wid := GameState.gacha_wishlist_id(wtier)
+			btn.text = "%s: %s" % [wtier, GameData.char_name(wid) if wid != "" else "Chưa chọn (Bấm chọn)"]
+
+
+func _open_wishlist_picker(tier: String) -> void:
+	var prev := get_node_or_null("WishlistOverlay")
+	if is_instance_valid(prev):
+		prev.queue_free()
+	var overlay := ColorRect.new()
+	overlay.name = "WishlistOverlay"
+	overlay.color = Color(0, 0, 0, 0.72)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 60
+	add_child(overlay)
+
+	var frame := HakiUI.panel("wood_panel")
+	frame.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	frame.offset_left = -360
+	frame.offset_right = 360
+	frame.offset_top = -230
+	frame.offset_bottom = 230
+	overlay.add_child(frame)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	frame.add_child(col)
+	col.add_child(HakiUI.text("CHỌN ƯỚC NGUYỆN BẬC %s (40%% KHI RA %s)" % [tier, tier], 19, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(grid)
+
+	var current_wish := GameState.gacha_wishlist_id(tier)
+	for id in GameData.ids_by_tier(tier):
+		var cid := String(id)
+		var is_cur := cid == current_wish
+		var btn := HakiUI.button(("✓ " if is_cur else "") + GameData.char_name(cid), "orange" if is_cur else "blue", Vector2(0, 44), 13)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.pressed.connect(func():
+			GameState.set_gacha_wishlist(tier, cid)
+			overlay.queue_free()
+			_refresh_info()
+			UIKit.toast(self, "Đã đặt ước nguyện %s: %s!" % [tier, GameData.char_name(cid)])
+		)
+		grid.add_child(btn)
+
+	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	foot.add_theme_constant_override("separation", 12)
+	var clear_btn := HakiUI.button("BỎ CHỌN", "grey", Vector2(140, 42), 14)
+	clear_btn.pressed.connect(func():
+		GameState.set_gacha_wishlist(tier, "")
+		overlay.queue_free()
+		_refresh_info()
+	)
+	foot.add_child(clear_btn)
+	var close_btn := HakiUI.button("ĐÓNG", "red", Vector2(140, 42), 14)
+	close_btn.pressed.connect(overlay.queue_free)
+	foot.add_child(close_btn)
+	col.add_child(foot)
 
 
 # ---------------------------------------------------------------- triệu hồi
@@ -143,7 +248,7 @@ func _on_pull(count: int) -> void:
 		return
 	var cost := GachaSystem.cost_for(count)
 	if GameState.coins < cost:
-		UIKit.toast(self, "Không đủ coin (cần %d). Chiến đấu hoặc điểm danh để kiếm thêm!" % cost)
+		UIKit.toast(self, "Không đủ xu (cần %d). Chiến đấu hoặc điểm danh để kiếm thêm!" % cost)
 		return
 	_busy = true
 	var results := GachaSystem.pull(count)
@@ -162,7 +267,7 @@ func _show_results(results: Array) -> void:
 	add_child(_overlay)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.07, 0.93)
+	dim.color = Color(0.05, 0.03, 0.02, 0.88)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(dim)
@@ -189,7 +294,7 @@ func _show_results(results: Array) -> void:
 		grid.add_child(card)
 		cards.append(card)
 
-	var ok := UIKit.button("Xác nhận", Color("2f6fed"), 24, Vector2(220, 60))
+	var ok := HakiUI.button("XÁC NHẬN", "orange", Vector2(220, 56), 19)
 	ok.visible = false
 	var ok_row := HBoxContainer.new()
 	ok_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -197,10 +302,10 @@ func _show_results(results: Array) -> void:
 	col.add_child(ok_row)
 
 	_skip = false
-	var skip_btn := UIKit.button("Bỏ qua", Color("4a4f63"), 18, Vector2(110, 44))
+	var skip_btn := HakiUI.button("BỎ QUA", "grey", Vector2(124, 44), 15)
 	skip_btn.pressed.connect(func(): _skip = true)
 	skip_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	skip_btn.offset_left = -130
+	skip_btn.offset_left = -144
 	skip_btn.offset_top = -64
 	skip_btn.offset_right = -20
 	skip_btn.offset_bottom = -20
@@ -238,12 +343,12 @@ func _make_result_card(r: Dictionary, big: bool) -> Control:
 	var tier: String = r["tier"]
 	var id: String = r["id"]
 	var tcolor := UIKit.tier_color(tier)
-	var card_size := Vector2(300, 400) if big else Vector2(190, 248)
-	var body_h: float = 250.0 if big else 140.0
+	var card_size := Vector2(300, 396) if big else Vector2(190, 248)
+	var body_h: float = 240.0 if big else 136.0
 
 	var card := PanelContainer.new()
 	card.custom_minimum_size = card_size
-	card.add_theme_stylebox_override("panel", UIKit.style(Color(0.08, 0.10, 0.17, 1.0), 14, tcolor, 4, 8.0))
+	card.add_theme_stylebox_override("panel", UIKit.style(Color("2b190d"), 14, tcolor, 4, 8.0))
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
@@ -251,21 +356,23 @@ func _make_result_card(r: Dictionary, big: bool) -> Control:
 
 	var head := HBoxContainer.new()
 	head.alignment = BoxContainer.ALIGNMENT_CENTER
-	head.add_child(UIKit.tier_badge(tier, 22 if big else 16))
+	head.add_child(UIKit.tier_badge(tier, 20 if big else 15))
 	col.add_child(head)
 
-	col.add_child(UIKit.character_view(id, body_h, Vector2(card_size.x - 16, body_h + 12)))
-	col.add_child(UIKit.label(GameData.char_name(id), 28 if big else 19, UIKit.TEXT_COLOR, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(UIKit.character_view(id, body_h, Vector2(card_size.x - 16, body_h + 10)))
+	var name_lbl := HakiUI.text(GameData.char_name(id), 24 if big else 17, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	name_lbl.clip_text = true
+	col.add_child(name_lbl)
 
 	var note: String
-	var note_color: Color = UIKit.MUTED_COLOR
+	var note_color: Color = HakiUI.MUTED
 	if r["is_new"]:
 		note = "MỚI!"
-		note_color = Color("5df08a")
+		note_color = HakiUI.GREEN
 	elif r.get("copy", false):
-		note = "Bản sao +1  ·  tổng %d" % GameState.copies_of(id)
-		note_color = Color("ffe08a")
+		note = "Bản sao +1 · tổng %d" % GameState.copies_of(id)
+		note_color = HakiUI.GOLD
 	else:
 		note = "Nhận nhân vật"
-	col.add_child(UIKit.label(note, 22 if big else 15, note_color, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(HakiUI.text(note, 18 if big else 13, note_color, HORIZONTAL_ALIGNMENT_CENTER))
 	return card

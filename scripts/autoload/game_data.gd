@@ -23,6 +23,13 @@ const SCENE_PETS := "res://scenes/pets.tscn"
 const SCENE_EQUIPMENT := "res://scenes/equipment.tscn"
 const SCENE_SHOP := "res://scenes/shop.tscn"
 const SCENE_SUPPORT_FORMATION := "res://scenes/support_formation.tscn"
+const SCENE_BOUNTY := "res://scenes/bounty.tscn"
+const SCENE_TOWER := "res://scenes/impel_down.tscn"
+const SCENE_EXAM := "res://scenes/marine_exam.tscn"
+const SCENE_SHIP := "res://scenes/ship.tscn"
+const SCENE_LOG_POSE := "res://scenes/log_pose.tscn"
+const SCENE_JOURNEY := "res://scenes/journey.tscn"
+const SCENE_ARENA := "res://scenes/arena.tscn"
 const SCENE_BATTLE := "res://battle.tscn"
 
 # ---- Bậc nhân vật: thứ tự từ cao xuống thấp ----
@@ -44,7 +51,7 @@ const TEN_PULL_MIN_TIER := "SP"       # lượt cuối của x10 ít nhất bậ
 const MAX_STARS := 15
 const MAX_CHARACTER_LEVEL := 100
 const CHARACTER_LEVEL_UP_BASE_COST := 25
-const CHARACTER_LEVEL_STAT_PER_STEP := {"hp": 220, "atk": 20, "mag": 20, "def": 14}
+const LEVEL_RATE_PER_STEP := {"hp": 0.0185, "atk": 0.015, "mag": 0.015, "def": 0.025}
 
 # Công thức chiến lực; tách riêng để tiện cân bằng mà không chạm chỉ số chiến đấu.
 const CHARACTER_CP_CONFIG := {
@@ -53,12 +60,12 @@ const CHARACTER_CP_CONFIG := {
 	"evasion_cap": 0.75,
 	"crit_rate_cap": 1.0,
 	"speed_scale": 200.0,
-	"coefficient": 103.35,
-	"exponent": 0.429,
+	"coefficient": 0.811077,
+	"exponent": 1.0,
 }
 # Bản sao cần để lên bậc sao kế tiếp, khóa theo số sao đích.
 const STAR_COPY_COST := {2: 1, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 4, 9: 4, 10: 5, 11: 5, 12: 6, 13: 6, 14: 7, 15: 8}
-const STAR_STAT_PER_STEP := {"hp": 650, "atk": 70, "mag": 70, "def": 45}
+const STAR_RATE_PER_STEP := {"hp": 0.055, "atk": 0.052, "mag": 0.052, "def": 0.080}
 
 const CHARACTER_SHARD_COST := {"SSR": 90, "SP": 120, "UR": 150}
 const SP_CHOICE_CHEST_IDS := ["teach", "shirahoshi", "magellan", "enel", "aokiji"]
@@ -124,12 +131,12 @@ const RESONANCE_GROUPS := {
 	"martial": {"name": "Võ thuật", "members": ["zoro", "shanks", "garp", "rayleigh", "jinbei", "reiju", "shirahoshi"], "tiers": {2: {"atk": 0.05}, 3: {"atk": 0.08, "crit_dmg": 0.10}, 4: {"atk": 0.12, "crit": 0.05, "crit_dmg": 0.15}}},
 }
 const DEVIL_FRUITS := {
-	"mera_mera": {"name": "Mera Mera no Mi", "description": "Lửa bùng mạnh, tăng ATK và MAG.", "stats": {"atk": 0.04, "mag": 0.04, "crit_dmg": 0.05}},
-	"goro_goro": {"name": "Goro Goro no Mi", "description": "Lôi điện tăng MAG, tốc độ và chính xác.", "stats": {"mag": 0.08, "spd": 5, "accuracy": 0.03}},
-	"hie_hie": {"name": "Hie Hie no Mi", "description": "Băng giá tăng HP, DEF và kháng hiệu ứng.", "stats": {"hp": 0.05, "def": 0.05, "effect_res": 0.04}},
-	"suna_suna": {"name": "Suna Suna no Mi", "description": "Cát chuyển động linh hoạt, tăng né tránh và DEF.", "stats": {"def": 0.04, "evasion": 0.04, "accuracy": 0.02}},
-	"yami_yami": {"name": "Yami Yami no Mi", "description": "Bóng tối khuếch đại MAG và sát thương chí mạng.", "stats": {"mag": 0.06, "crit": 0.025, "crit_dmg": 0.08}},
-	"tori_tori_phoenix": {"name": "Tori Tori no Mi · Phượng hoàng", "description": "Ngọn lửa hồi sinh tăng HP và hiệu quả hồi phục.", "stats": {"hp": 0.06, "mag": 0.04, "effect_res": 0.03}},
+	"mera_mera": {"name": "Mera Mera no Mi", "icon": "res://assets/fruits/mera.png", "description": "Lửa bùng mạnh, tăng ATK và MAG.", "stats": {"atk": 0.04, "mag": 0.04, "crit_dmg": 0.05}},
+	"goro_goro": {"name": "Goro Goro no Mi", "icon": "res://assets/fruits/goro.png", "description": "Lôi điện tăng MAG, tốc độ và chính xác.", "stats": {"mag": 0.08, "spd": 5, "accuracy": 0.03}},
+	"hie_hie": {"name": "Hie Hie no Mi", "icon": "res://assets/fruits/hie.png", "description": "Băng giá tăng HP, DEF và kháng hiệu ứng.", "stats": {"hp": 0.05, "def": 0.05, "effect_res": 0.04}},
+	"suna_suna": {"name": "Suna Suna no Mi", "icon": "res://assets/fruits/suna.png", "description": "Cát chuyển động linh hoạt, tăng né tránh và DEF.", "stats": {"def": 0.04, "evasion": 0.04, "accuracy": 0.02}},
+	"yami_yami": {"name": "Yami Yami no Mi", "icon": "res://assets/fruits/yami.png", "description": "Bóng tối khuếch đại MAG và sát thương chí mạng.", "stats": {"mag": 0.06, "crit": 0.025, "crit_dmg": 0.08}},
+	"tori_tori_phoenix": {"name": "Tori Tori no Mi · Phượng hoàng", "icon": "res://assets/fruits/tori.png", "description": "Ngọn lửa hồi sinh tăng HP và hiệu quả hồi phục.", "stats": {"hp": 0.06, "mag": 0.04, "effect_res": 0.03}},
 }
 const ACTIVITY_DAILY_LIMITS := {"trial": 3, "boss": 1}
 const ACTIVITY_BERI_REWARDS := {"trial": 1500, "boss": 4000}
@@ -194,29 +201,32 @@ const ITEMS := {
 	"meat": {"name": "Thịt", "description": "Dùng để hồi 50 năng lượng.", "energy": 50, "icon": "res://assets/items/thit.png"},
 	"feast": {"name": "Bữa tiệc hải tặc", "description": "Bữa tiệc lớn hồi 120 năng lượng.", "energy": 120, "icon": "res://assets/items/tiec_hai_tac.png"},
 	"jar_ticket": {"name": "Vé lắc hũ", "description": "Dùng cho một lượt lắc hũ kho báu.", "icon": "res://assets/items/ve_hu.png"},
-	"equipment_chest": {"name": "Rương trang bị", "kind": "equipment_chest"},
+	"equipment_chest": {"name": "Rương trang bị", "description": "Mở ra một trang bị ngẫu nhiên, mọi phẩm bậc.", "kind": "equipment_chest", "icon": "res://assets/items/ruong_trang_bi.png"},
 	"equipment_chest_orange": {"name": "Rương trang bị Cam", "description": "Rương trang bị phẩm Cam.", "kind": "equipment_chest_rarity", "rarity": "orange", "icon": "res://assets/items/trang_bi_cam.png"},
 	"equipment_chest_red": {"name": "Rương trang bị Đỏ", "description": "Rương trang bị phẩm Đỏ.", "kind": "equipment_chest_rarity", "rarity": "red", "icon": "res://assets/items/trang_bi_do.png"},
 	"equipment_chest_apex": {"name": "Rương trang bị Cực phẩm", "description": "Rương trang bị phẩm Cực phẩm.", "kind": "equipment_chest_rarity", "rarity": "apex", "icon": "res://assets/items/trang_bi_cuc_pham.png"},
 	"chest_ssr": {"name": "Rương tướng SSR", "description": "Mở để nhận ngẫu nhiên một nhân vật bậc SSR.", "kind": "character_chest", "tier": "SSR", "icon": "res://assets/items/ruong_ssr.png"},
 	"chest_sp": {"name": "Rương tướng SP", "description": "Mở để nhận ngẫu nhiên một nhân vật bậc SP.", "kind": "character_chest", "tier": "SP", "icon": "res://assets/items/ruong_sp.png"},
 	"chest_ur": {"name": "Rương tướng UR", "description": "Mở để nhận ngẫu nhiên một nhân vật bậc UR.", "kind": "character_chest", "tier": "UR", "icon": "res://assets/items/ruong_ur.png"},
-	"sp_choice_shards": {"name": "Mảnh SP chỉ định", "kind": "choice_shards", "tier": "SP"},
-	"devil_fruit_chest": {"name": "Rương trái ác quỷ", "kind": "devil_fruit_chest"},
-	"weapon_awakening_stone": {"name": "Đá thức tỉnh vũ khí"},
-	"gem_pickaxe": {"name": "Cuốc khai ngọc", "description": "Dùng để mở thêm ô ngọc trên trang bị."},
-	"breakthrough_stone_green": {"name": "Đá đột phá Lục", "kind": "breakthrough_stone", "tier": "green"},
-	"breakthrough_stone_blue": {"name": "Đá đột phá Lam", "kind": "breakthrough_stone", "tier": "blue"},
-	"breakthrough_stone_purple": {"name": "Đá đột phá Tím", "kind": "breakthrough_stone", "tier": "purple"},
-	"breakthrough_stone_orange": {"name": "Đá đột phá Cam", "kind": "breakthrough_stone", "tier": "orange"},
-	"breakthrough_stone_red": {"name": "Đá đột phá Đỏ", "kind": "breakthrough_stone", "tier": "red"},
-	"breakthrough_stone_apex": {"name": "Đá đột phá Cực phẩm", "kind": "breakthrough_stone", "tier": "apex"},
-	"talent_stone_green": {"name": "Đá thiên phú thường · Lục"}, "talent_stone_blue": {"name": "Đá thiên phú thường · Lam"},
-	"talent_stone_purple": {"name": "Đá thiên phú thường · Tím"}, "talent_stone_orange": {"name": "Đá thiên phú thường · Cam"},
-	"talent_stone_red": {"name": "Đá thiên phú thường · Đỏ"}, "talent_stone_apex": {"name": "Đá thiên phú thường · Cực phẩm"},
-	"talent_rare_stone_green": {"name": "Đá thiên phú hiếm · Lục"}, "talent_rare_stone_blue": {"name": "Đá thiên phú hiếm · Lam"},
-	"talent_rare_stone_purple": {"name": "Đá thiên phú hiếm · Tím"}, "talent_rare_stone_orange": {"name": "Đá thiên phú hiếm · Cam"},
-	"talent_rare_stone_red": {"name": "Đá thiên phú hiếm · Đỏ"}, "talent_rare_stone_apex": {"name": "Đá thiên phú hiếm · Cực phẩm"},
+	"sp_choice_shards": {"name": "Mảnh SP chỉ định", "description": "Đổi thành 1 mảnh của nhân vật SP bạn chọn.", "icon": "res://assets/items/manh_sp.png", "kind": "choice_shards", "tier": "SP"},
+	"devil_fruit_chest": {"name": "Rương trái ác quỷ", "description": "Mở ra một trái ác quỷ ngẫu nhiên.", "kind": "devil_fruit_chest", "icon": "res://assets/items/ruong_trai_ac_quy.png"},
+	"weapon_awakening_stone": {"name": "Đá thức tỉnh vũ khí", "description": "Nâng thức tỉnh vũ khí trong hồ sơ nhân vật.", "icon": "res://assets/items/da_thuc_tinh.png"},
+	"gem_pickaxe": {"name": "Cuốc khai ngọc", "description": "Dùng để mở thêm ô ngọc trên trang bị.", "icon": "res://assets/items/cuoc_ngoc.png"},
+	"wood": {"name": "Gỗ", "description": "Dùng để nâng cấp và nâng bậc sao cho tàu.", "icon": "res://assets/items/go.png"},
+	"ship_blueprint": {"name": "Bản vẽ tàu", "description": "Mở thêm một chỗ thuyền viên trên tàu.", "icon": "res://assets/items/ban_ve_tau.png"},
+	"event_badge": {"name": "Huy hiệu sự kiện", "description": "Kiếm từ Săn Boss Truy Nã và Thử Thách Tuần. Dùng đổi quà hiếm ở Chợ Sự Kiện.", "icon": "res://assets/items/ve_su_kien.png"},
+	"breakthrough_stone_green": {"name": "Đá đột phá Lục", "description": "Đột phá nhân vật trong hồ sơ nhân vật.", "icon": "res://assets/items/dot_pha_green.png", "kind": "breakthrough_stone", "tier": "green"},
+	"breakthrough_stone_blue": {"name": "Đá đột phá Lam", "description": "Đột phá nhân vật trong hồ sơ nhân vật.", "icon": "res://assets/items/dot_pha_blue.png", "kind": "breakthrough_stone", "tier": "blue"},
+	"breakthrough_stone_purple": {"name": "Đá đột phá Tím", "description": "Đột phá nhân vật trong hồ sơ nhân vật.", "icon": "res://assets/items/dot_pha_purple.png", "kind": "breakthrough_stone", "tier": "purple"},
+	"breakthrough_stone_orange": {"name": "Đá đột phá Cam", "description": "Đột phá nhân vật trong hồ sơ nhân vật.", "icon": "res://assets/items/dot_pha_orange.png", "kind": "breakthrough_stone", "tier": "orange"},
+	"breakthrough_stone_red": {"name": "Đá đột phá Đỏ", "description": "Đột phá nhân vật trong hồ sơ nhân vật.", "icon": "res://assets/items/dot_pha_red.png", "kind": "breakthrough_stone", "tier": "red"},
+	"breakthrough_stone_apex": {"name": "Đá đột phá Cực phẩm", "description": "Đột phá nhân vật trong hồ sơ nhân vật.", "icon": "res://assets/items/dot_pha_apex.png", "kind": "breakthrough_stone", "tier": "apex"},
+	"talent_stone_green": {"name": "Đá thiên phú thường · Lục", "description": "Nâng thiên phú thường trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_green.png"}, "talent_stone_blue": {"name": "Đá thiên phú thường · Lam", "description": "Nâng thiên phú thường trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_blue.png"},
+	"talent_stone_purple": {"name": "Đá thiên phú thường · Tím", "description": "Nâng thiên phú thường trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_purple.png"}, "talent_stone_orange": {"name": "Đá thiên phú thường · Cam", "description": "Nâng thiên phú thường trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_orange.png"},
+	"talent_stone_red": {"name": "Đá thiên phú thường · Đỏ", "description": "Nâng thiên phú thường trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_red.png"}, "talent_stone_apex": {"name": "Đá thiên phú thường · Cực phẩm", "description": "Nâng thiên phú thường trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_apex.png"},
+	"talent_rare_stone_green": {"name": "Đá thiên phú hiếm · Lục", "description": "Nâng thiên phú hiếm trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_hiem_green.png"}, "talent_rare_stone_blue": {"name": "Đá thiên phú hiếm · Lam", "description": "Nâng thiên phú hiếm trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_hiem_blue.png"},
+	"talent_rare_stone_purple": {"name": "Đá thiên phú hiếm · Tím", "description": "Nâng thiên phú hiếm trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_hiem_purple.png"}, "talent_rare_stone_orange": {"name": "Đá thiên phú hiếm · Cam", "description": "Nâng thiên phú hiếm trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_hiem_orange.png"},
+	"talent_rare_stone_red": {"name": "Đá thiên phú hiếm · Đỏ", "description": "Nâng thiên phú hiếm trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_hiem_red.png"}, "talent_rare_stone_apex": {"name": "Đá thiên phú hiếm · Cực phẩm", "description": "Nâng thiên phú hiếm trong hồ sơ nhân vật.", "icon": "res://assets/items/thien_phu_hiem_apex.png"},
 }
 
 # Trang bị có 4 ô chỉ số chính và 2 ô phụ dành cho bộ trang bị cao phẩm chất.
@@ -263,11 +273,11 @@ const EQUIPMENT := {
 }
 const TREASURE_SLOTS := ["Bảo vật"]
 const TREASURES := {
-	"eternal_compass": {"name": "La bàn vĩnh cửu", "stats": {"hp": 500, "atk": 0, "mag": 0, "def": 45}},
-	"phoenix_feather": {"name": "Lông phượng hoàng", "stats": {"hp": 300, "atk": 0, "mag": 130, "def": 0}},
-	"conqueror_medal": {"name": "Huy chương Bá Vương", "stats": {"hp": 0, "atk": 130, "mag": 0, "def": 20}},
-	"sea_prism": {"name": "Thạch biển sâu", "stats": {"hp": 250, "atk": 0, "mag": 80, "def": 35}},
-	"ancient_map": {"name": "Bản đồ cổ đại", "stats": {"hp": 0, "atk": 70, "mag": 70, "def": 0}},
+	"eternal_compass": {"name": "La bàn vĩnh cửu", "icon": "res://assets/treasures/eternal_compass.png", "stats": {"hp": 500, "atk": 0, "mag": 0, "def": 45}},
+	"phoenix_feather": {"name": "Lông phượng hoàng", "icon": "res://assets/treasures/phoenix_feather.png", "stats": {"hp": 300, "atk": 0, "mag": 130, "def": 0}},
+	"conqueror_medal": {"name": "Huy chương Bá Vương", "icon": "res://assets/treasures/conqueror_medal.png", "stats": {"hp": 0, "atk": 130, "mag": 0, "def": 20}},
+	"sea_prism": {"name": "Thạch biển sâu", "icon": "res://assets/treasures/sea_prism.png", "stats": {"hp": 250, "atk": 0, "mag": 80, "def": 35}},
+	"ancient_map": {"name": "Bản đồ cổ đại", "icon": "res://assets/treasures/ancient_map.png", "stats": {"hp": 0, "atk": 70, "mag": 70, "def": 0}},
 }
 const GEM_LEVELS := 10
 const GEMS := {
@@ -468,11 +478,13 @@ func character_display_height(id: String) -> float:
 	return CHARACTER_ART_REFERENCE_HEIGHT * character_art_scale(id)
 
 
-func star_bonus(stars: int) -> Dictionary:
+func star_bonus(stars: int, id: String = "") -> Dictionary:
 	var steps: int = clampi(stars, 1, MAX_STARS) - 1
 	var bonus: Dictionary = {}
-	for stat in STAR_STAT_PER_STEP:
-		bonus[stat] = int(STAR_STAT_PER_STEP[stat]) * steps
+	var base: Dictionary = BASE_STATS.get(id, {})
+	for stat in STAR_RATE_PER_STEP:
+		var rate: float = float(STAR_RATE_PER_STEP[stat]) * steps
+		bonus[stat] = int(round(float(base[stat]) * rate)) if base.has(stat) else 0
 	return bonus
 
 

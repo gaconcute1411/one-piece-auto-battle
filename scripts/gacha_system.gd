@@ -52,7 +52,12 @@ static func _roll_one(force_min_tier: bool) -> Dictionary:
 		GameState.pity_ur = 0
 
 	var pool: Array = GameData.ids_by_tier(tier)
-	var id: String = pool[randi() % pool.size()]
+	var wished: String = GameState.gacha_wishlist_id(tier)
+	var id: String
+	if wished != "" and pool.has(wished) and randf() < 0.40:
+		id = wished
+	else:
+		id = pool[randi() % pool.size()]
 	var res: Dictionary = GameState.add_character(id)
 	res["id"] = id
 	res["tier"] = tier

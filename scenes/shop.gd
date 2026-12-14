@@ -1,10 +1,10 @@
 extends Control
+## Cửa hàng: mua trang bị dùng chung và ngọc cấp 1 bằng Beri.
 
-var _items: GridContainer
+const TABS := ["TRANG BỊ", "NGỌC"]
+const CATEGORIES := ["equipment", "gems"]
+
 var _category: String = "equipment"
-var _hint: Label
-const EQUIPMENT_ICON_SCRIPT := preload("res://scripts/ui/equipment_icon.gd")
-const GEM_ICON_SCRIPT := preload("res://scripts/ui/gem_icon.gd")
 
 
 func _ready() -> void:
@@ -12,148 +12,170 @@ func _ready() -> void:
 		UIKit.toast(self, "Cửa hàng mở ở Cấp Thuyền Trưởng %d." % GameState.feature_unlock_level("shop"))
 		SceneManager.change_scene(GameData.SCENE_LOBBY)
 		return
-	UIKit.add_background(self, 0.58)
+	_build()
+
+
+func _build() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	var tabs: Array = []
+	for i in range(TABS.size()):
+		tabs.append({"text": TABS[i], "active": CATEGORIES[i] == _category, "action": _set_category.bind(CATEGORIES[i])})
+	var content := HakiUI.screen(self, tabs, [HakiUI.coin_counter(), HakiUI.beri_counter()], func(): SceneManager.change_scene(GameData.SCENE_LOBBY))
+
 	var root := VBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 24
-	root.offset_right = -24
-	root.offset_top = 16
-	root.offset_bottom = -16
-	root.add_theme_constant_override("separation", 10)
-	add_child(root)
-	root.add_child(_header())
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 10)
-	var gear_tab := UIKit.button("TRANG BỊ", Color("47795d"), 16, Vector2(170, 42))
-	gear_tab.pressed.connect(_set_category.bind("equipment"))
-	tabs.add_child(gear_tab)
-	var gem_tab := UIKit.button("NGỌC", Color("76539b"), 16, Vector2(170, 42))
-	gem_tab.pressed.connect(_set_category.bind("gems"))
-	tabs.add_child(gem_tab)
-	root.add_child(tabs)
-	_hint = UIKit.label("Mua trang bị dùng chung hoặc ngọc cấp 1 bằng Beri.", 14, UIKit.MUTED_COLOR)
-	root.add_child(_hint)
+	root.add_theme_constant_override("separation", 8)
+	content.add_child(root)
+
+	root.add_child(HakiUI.text("Mua trang bị dùng chung hoặc ngọc cấp 1 bằng Beri.", 14, HakiUI.CREAM))
+
 	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
-	_items = GridContainer.new()
-	_items.columns = 3
-	_items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_items.add_theme_constant_override("h_separation", 12)
-	_items.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(_items)
-	_refresh()
 
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_right", 8)
+	scroll.add_child(margin)
 
-func _header() -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	var back := UIKit.button("‹ SẢNH", Color("4a4f63"), 17, Vector2(120, 46))
-	back.pressed.connect(func(): SceneManager.change_scene(GameData.SCENE_LOBBY))
-	row.add_child(back)
-	var title := UIKit.label("CỬA HÀNG", 28, Color("ffe08a"), HORIZONTAL_ALIGNMENT_CENTER)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(title)
-	row.add_child(CoinBar.new())
-	return row
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 10)
+	margin.add_child(grid)
 
-
-func _refresh() -> void:
-	for child in _items.get_children():
-		_items.remove_child(child)
-		child.queue_free()
 	if _category == "equipment":
 		for item_id in GameData.EQUIPMENT:
 			if not GameData.EQUIPMENT[item_id].get("legacy", false):
-				_items.add_child(_equipment_card(String(item_id)))
+				grid.add_child(_equipment_card(String(item_id)))
 	else:
 		for gem_type in GameData.GEMS:
-			_items.add_child(_gem_card(String(gem_type)))
+			grid.add_child(_gem_card(String(gem_type)))
 
 
 func _set_category(category: String) -> void:
 	_category = category
-	_refresh()
+	_build()
+
+
+func _paper_row(icon: Control, title_text: String, subtitle_text: String, detail_text: String, price: int, on_buy: Callable) -> Control:
+	var affordable := GameState.beri >= price
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.custom_minimum_size.y = 114
+	card.add_theme_stylebox_override("panel", UIKit.style(Color("f3c987"), 8, Color("7a4a22"), 2, 0.0, 3))
+
+	var layer := Control.new()
+	layer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.add_child(layer)
+
+	var head := ColorRect.new()
+	head.color = Color("dea05a")
+	head.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	head.offset_left = 4
+	head.offset_right = -4
+	head.offset_top = 4
+	head.offset_bottom = 42
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(head)
+
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 8
+	row.offset_right = -10
+	row.offset_top = 6
+	row.offset_bottom = -6
+	row.add_theme_constant_override("separation", 10)
+	layer.add_child(row)
+
+	var icon_holder := CenterContainer.new()
+	icon_holder.add_child(icon)
+	row.add_child(icon_holder)
+
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 3)
+	row.add_child(info)
+
+	var title := HakiUI.text(title_text, 16, HakiUI.CREAM)
+	title.custom_minimum_size.y = 34
+	title.clip_text = true
+	info.add_child(title)
+
+	var sub := HakiUI.wrapped(subtitle_text, 13, HakiUI.INK)
+	info.add_child(sub)
+
+	var det := HakiUI.wrapped(detail_text, 12, HakiUI.INK_SOFT)
+	info.add_child(det)
+
+	var right := VBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.custom_minimum_size.x = 122
+	right.add_theme_constant_override("separation", 6)
+	row.add_child(right)
+
+	var price_row := HBoxContainer.new()
+	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	price_row.add_theme_constant_override("separation", 4)
+	price_row.add_child(HakiUI.picture("res://assets/currency/beri_bac.png", Vector2(24, 24)))
+	price_row.add_child(HakiUI.text(HakiUI.number(price), 15, HakiUI.INK if affordable else Color("a81c1c")))
+	right.add_child(price_row)
+
+	var buy := HakiUI.button("MUA", "green" if affordable else "grey", Vector2(114, 42), 15)
+	buy.disabled = not affordable
+	buy.pressed.connect(on_buy)
+	right.add_child(buy)
+
+	return card
 
 
 func _equipment_card(item_id: String) -> Control:
 	var item: Dictionary = GameData.EQUIPMENT[item_id]
 	var price: int = int(GameData.SHOP_EQUIPMENT_PRICES.get(item_id, 0))
-	var rarity := String(item.get("rarity", "legacy"))
-	var rarity_color := Color("#" + String(GameData.EQUIPMENT_RARITY_COLORS.get(rarity, "aab2c5")))
-	var card := UIKit.panel(Color("0a1524"), 13, rarity_color, 2)
-	card.custom_minimum_size = Vector2(300, 205)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 5)
-	card.add_child(col)
-	var preview_row := HBoxContainer.new()
-	preview_row.add_theme_constant_override("separation", 9)
-	var icon_path := String(item.get("icon", ""))
-	if icon_path != "" and ResourceLoader.exists(icon_path):
-		var preview: Control = EQUIPMENT_ICON_SCRIPT.new(icon_path, Vector2(88, 82))
-		preview_row.add_child(preview)
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_child(UIKit.label(String(item["name"]), 16, Color("d5f5dc")))
-	info.add_child(UIKit.label("%s · %s" % [String(GameData.EQUIPMENT_RARITY_NAMES.get(rarity, rarity)), String(item["slot"])], 12, rarity_color))
+	var rarity := String(item.get("rarity", "green"))
+	var rarity_name := String(GameData.EQUIPMENT_RARITY_NAMES.get(rarity, rarity))
 	var set_name := GameData.equipment_set_name(item)
-	if set_name != "":
-		info.add_child(UIKit.label("Bộ " + set_name, 11, Color("d9c4ff")))
-	preview_row.add_child(info)
-	col.add_child(preview_row)
-	col.add_child(UIKit.label("%s · Cường hóa +%d" % [_stats_text(GameState.equipment_effective_stats(item_id)), GameState.equipment_enhancement_level(item_id)], 12, UIKit.MUTED_COLOR))
-	col.add_child(UIKit.label("Trong túi: %d  ·  Đang lắp: %d" % [GameState.equipment_count(item_id), GameState.equipment_item_use_count(item_id)], 12, Color("a8b9c8")))
-	var buy := UIKit.button("MUA · %d Beri" % price, Color("397b52"), 14, Vector2(190, 38))
-	buy.disabled = GameState.beri < price
-	buy.pressed.connect(_buy_equipment.bind(item_id))
-	col.add_child(buy)
-	return card
+	var subtitle := "%s · %s%s" % [rarity_name, String(item["slot"]), (" · Bộ " + set_name) if set_name != "" else ""]
+	var detail := "%s · Cường hóa +%d\nTrong túi: %d · Đang lắp: %d" % [
+		_stats_text(GameState.equipment_effective_stats(item_id)),
+		GameState.equipment_enhancement_level(item_id),
+		GameState.equipment_count(item_id),
+		GameState.equipment_item_use_count(item_id),
+	]
+	return _paper_row(HakiUI.gear_item(item_id, 88), String(item["name"]), subtitle, detail, price, _buy_equipment.bind(item_id))
 
 
 func _gem_card(gem_type: String) -> Control:
 	var gem: Dictionary = GameData.GEMS[gem_type]
 	var price: int = GameData.SHOP_GEM_FLAT_PRICE if String(gem["mode"]) == "flat" else GameData.SHOP_GEM_PERCENT_PRICE
-	var tint := Color("#" + String(gem["color"]))
-	var edge_tint := tint.lightened(0.65) if String(gem["stat"]) == "crit_dmg" else tint.darkened(0.25)
-	var text_tint := tint.lightened(0.55) if String(gem["stat"]) == "crit_dmg" else tint.lightened(0.2)
-	var card := UIKit.panel(Color("0a1524"), 13, edge_tint, 2)
-	card.custom_minimum_size = Vector2(300, 156)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
-	card.add_child(col)
-	var preview_row := HBoxContainer.new()
-	preview_row.add_theme_constant_override("separation", 8)
-	preview_row.add_child(GEM_ICON_SCRIPT.make(gem_type, 1, Vector2(64, 64)))
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_child(UIKit.label("%s  %s" % [String(gem["shape"]), String(gem["name"])], 16, text_tint))
-	info.add_child(UIKit.label("%s · %s" % [String(gem["label"]), _gem_value_text(gem)], 12, UIKit.MUTED_COLOR))
-	preview_row.add_child(info)
-	col.add_child(preview_row)
-	col.add_child(UIKit.label("Cấp 1 trong túi: %d" % GameState.gem_count(gem_type, 1), 12, Color("a8b9c8")))
-	var buy := UIKit.button("MUA 1 VIÊN · %d Beri" % price, Color("67508b"), 13, Vector2(200, 38))
-	buy.disabled = GameState.beri < price
-	buy.pressed.connect(_buy_gem.bind(gem_type))
-	col.add_child(buy)
-	return card
+	var title := "%s %s" % [String(gem["shape"]), String(gem["name"])]
+	var subtitle := "%s · %s" % [String(gem["label"]), _gem_value_text(gem)]
+	var detail := "Cấp 1 trong túi: %d" % GameState.gem_count(gem_type, 1)
+	return _paper_row(HakiUI.gem_item(gem_type, 1, 88), title, subtitle, detail, price, _buy_gem.bind(gem_type))
 
 
 func _buy_equipment(item_id: String) -> void:
 	if not GameState.buy_equipment(item_id):
-		_hint.text = "Không đủ Beri để mua trang bị này."
+		UIKit.toast(self, "Không đủ Beri để mua trang bị này.")
 		return
-	_hint.text = "Đã mua %s. Mở mục Trang bị để lắp cho nhân vật." % GameData.EQUIPMENT[item_id]["name"]
-	_refresh()
+	var item_name := String(GameData.EQUIPMENT[item_id]["name"])
+	_build()
+	HakiUI.congrats(self, [{"icon": HakiUI.gear_item(item_id, 92, "x1"), "name": item_name}])
 
 
 func _buy_gem(gem_type: String) -> void:
 	if not GameState.buy_gem(gem_type):
-		_hint.text = "Không đủ Beri để mua viên ngọc này."
+		UIKit.toast(self, "Không đủ Beri để mua viên ngọc này.")
 		return
-	_hint.text = "Đã mua %s cấp 1." % GameData.GEMS[gem_type]["name"]
-	_refresh()
+	var gem_name := "%s cấp 1" % String(GameData.GEMS[gem_type]["name"])
+	_build()
+	HakiUI.congrats(self, [{"icon": HakiUI.gem_item(gem_type, 1, 92, "x1"), "name": gem_name}])
 
 
 func _stats_text(stats: Dictionary) -> String:

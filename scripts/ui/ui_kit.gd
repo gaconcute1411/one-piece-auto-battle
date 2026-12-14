@@ -4,10 +4,21 @@ extends RefCounted
 ## nên không cần chỉnh tay trong editor; muốn đổi giao diện thì sửa ở đây.
 
 const CHARACTER_ANIMATIONS = preload("res://scripts/character_animations.gd")
-const BACKGROUND_PATH := "res://background.jpg"
-const TEXT_COLOR := Color("f4f1ea")
-const MUTED_COLOR := Color("aab2c5")
-const PANEL_COLOR := Color(0.07, 0.09, 0.15, 0.82)
+const BACKGROUND_PATH := "res://assets/backgrounds/cabin.png"
+const TEXT_COLOR := Color("fff9ec")
+const MUTED_COLOR := Color("e6d8be")
+const PANEL_COLOR := Color(0.06, 0.09, 0.16, 0.90)
+const GOLD_COLOR := Color("ffe175")
+const GOLD_BRIGHT := Color("fff3c4")
+const BORDER_SUBTLE := Color(0.95, 0.82, 0.52, 0.24)
+const BORDER_GOLD := Color("e6b85c")
+const ACCENT_PRIMARY := Color("d94e2a")
+const ACCENT_SECONDARY := Color("2b5a9e")
+const ACCENT_NEUTRAL := Color("3b4459")
+const DANGER_COLOR := Color("c9383e")
+const SUCCESS_COLOR := Color("4cd98b")
+
+static var _gradient_cache: Dictionary = {}
 
 
 static func tier_color(tier: String) -> Color:
@@ -20,13 +31,56 @@ static func tier_color(tier: String) -> Color:
 			return Color("ffc83d")
 
 
-static func style(bg: Color, radius: int = 12, border: Color = Color(0, 0, 0, 0), border_w: int = 0, margin: float = 10.0) -> StyleBoxFlat:
+static func style(
+	bg: Color,
+	radius: int = 12,
+	border: Color = Color(0, 0, 0, 0),
+	border_w: int = 0,
+	margin: float = 10.0,
+	shadow_size: int = 0,
+	shadow_offset: Vector2 = Vector2(0, 3)
+) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.set_corner_radius_all(radius)
 	s.set_border_width_all(border_w)
 	s.border_color = border
 	s.set_content_margin_all(margin)
+	s.anti_aliasing = true
+	s.anti_aliasing_size = 1.0
+	if shadow_size > 0:
+		s.shadow_color = Color(0, 0, 0, 0.38)
+		s.shadow_size = shadow_size
+		s.shadow_offset = shadow_offset
+	return s
+
+
+static func _button_style(
+	bg: Color,
+	border: Color,
+	bottom_bevel: int,
+	shadow_size: int,
+	shadow_offset_y: float
+) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.set_corner_radius_all(12)
+	s.border_width_left = 1
+	s.border_width_top = 2
+	s.border_width_right = 1
+	s.border_width_bottom = bottom_bevel
+	s.border_color = border
+	var press_shift := float(3 - bottom_bevel)
+	s.content_margin_left = 10.0
+	s.content_margin_right = 10.0
+	s.content_margin_top = 10.0 + press_shift
+	s.content_margin_bottom = 10.0 - press_shift
+	s.anti_aliasing = true
+	s.anti_aliasing_size = 1.0
+	if shadow_size > 0:
+		s.shadow_color = Color(0, 0, 0, 0.36)
+		s.shadow_size = shadow_size
+		s.shadow_offset = Vector2(0, shadow_offset_y)
 	return s
 
 
@@ -34,49 +88,153 @@ static func label(text: String, size: int = 20, color: Color = TEXT_COLOR, align
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = align
+	l.add_theme_font_override("font", HakiUI.display_font() if size >= 22 else HakiUI.bold_font())
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	l.add_theme_constant_override("outline_size", 4)
+	if color.get_luminance() > 0.36:
+		l.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.01, 0.92))
+		var outline := 2
+		if size >= 36:
+			outline = 5
+		elif size >= 24:
+			outline = 4
+		elif size >= 16:
+			outline = 3
+		l.add_theme_constant_override("outline_size", outline)
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.52))
+		l.add_theme_constant_override("shadow_offset_x", 0)
+		l.add_theme_constant_override("shadow_offset_y", 1 if size < 18 else 2)
 	return l
 
 
-static func button(text: String, color: Color = Color("2f6fed"), font_size: int = 22, min_size: Vector2 = Vector2(160, 54)) -> Button:
+static func _button_tone(color: Color) -> String:
+	if color.s < 0.36:
+		return "grey"
+	if color.h < 0.045 or color.h > 0.93:
+		return "red"
+	if color.h < 0.18:
+		return "orange"
+	if color.h < 0.47:
+		return "green"
+	return "blue" if color.h < 0.69 else "purple"
+
+
+static func button(text: String, color: Color = ACCENT_SECONDARY, font_size: int = 22, min_size: Vector2 = Vector2(160, 54)) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = min_size
 	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_override("font", HakiUI.display_font())
 	b.add_theme_font_size_override("font_size", font_size)
-	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_color", Color("fffdf7"))
 	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_pressed_color", Color.WHITE)
-	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.45))
-	b.add_theme_stylebox_override("normal", style(color))
-	b.add_theme_stylebox_override("hover", style(color.lightened(0.15)))
-	b.add_theme_stylebox_override("pressed", style(color.darkened(0.2)))
-	b.add_theme_stylebox_override("disabled", style(color.darkened(0.55)))
+	b.add_theme_color_override("font_pressed_color", Color("f2ead8"))
+	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.52))
+	b.add_theme_color_override("font_outline_color", Color("1f0d05"))
+	b.add_theme_constant_override("outline_size", 4)
+	b.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.50))
+	b.add_theme_constant_override("shadow_offset_x", 0)
+	b.add_theme_constant_override("shadow_offset_y", 2)
+	# Nút đủ cao dùng ảnh nút bóng của HakiUI, chọn màu theo sắc của `color`; nút nhỏ giữ kiểu phẳng.
+	if min_size.y >= 34.0:
+		var skin := "btn_" + _button_tone(color)
+		b.add_theme_stylebox_override("normal", HakiUI.box(skin))
+		b.add_theme_stylebox_override("hover", HakiUI.box(skin, Color(1.12, 1.12, 1.12)))
+		b.add_theme_stylebox_override("pressed", HakiUI.box(skin, Color(0.8, 0.8, 0.8)))
+		b.add_theme_stylebox_override("disabled", HakiUI.box("btn_grey", Color(0.75, 0.75, 0.75)))
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		return b
+	var normal_rim := color.lightened(0.28)
+	normal_rim.a = 0.85
+	var hover_rim := GOLD_BRIGHT.lerp(color.lightened(0.45), 0.45)
+	var pressed_rim := color.darkened(0.32)
+	var disabled_bg := color.darkened(0.55)
+	disabled_bg.s *= 0.45
+	b.add_theme_stylebox_override("normal", _button_style(color, normal_rim, 3, 3, 2.0))
+	b.add_theme_stylebox_override("hover", _button_style(color.lightened(0.14), hover_rim, 3, 4, 2.0))
+	b.add_theme_stylebox_override("pressed", _button_style(color.darkened(0.16), pressed_rim, 1, 1, 1.0))
+	b.add_theme_stylebox_override("disabled", _button_style(disabled_bg, Color(1, 1, 1, 0.14), 1, 0, 0.0))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	return b
 
 
-static func panel(color: Color = PANEL_COLOR, radius: int = 14, border: Color = Color(1, 1, 1, 0.10), border_w: int = 2) -> PanelContainer:
+static func panel(color: Color = PANEL_COLOR, radius: int = 14, border: Color = BORDER_SUBTLE, border_w: int = 2) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", style(color, radius, border, border_w, 14.0))
+	# Khung xanh đen đời cũ đổi sang nâu gỗ cho hợp bộ giao diện HakiUI.
+	if color.get_luminance() < 0.16 and color.b > color.r:
+		color = Color(0.16, 0.085, 0.045, color.a)
+	p.add_theme_stylebox_override("panel", style(color, radius, border, border_w, 14.0, 4, Vector2(0, 2)))
 	return p
 
 
-## Ảnh nền + lớp phủ tối. Thêm vào đầu tiên để nằm dưới cùng.
-static func add_background(parent: Control, dim: float = 0.5) -> void:
+static func divider(color: Color = BORDER_SUBTLE, height: int = 2) -> ColorRect:
+	var line := ColorRect.new()
+	line.color = color
+	line.custom_minimum_size = Vector2(0, height)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
+
+
+static func pill(
+	text: String,
+	bg: Color = Color(0.08, 0.13, 0.22, 0.9),
+	border: Color = BORDER_SUBTLE,
+	font_size: int = 14,
+	text_color: Color = TEXT_COLOR
+) -> PanelContainer:
+	var box := PanelContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s := style(bg, 999, border, 1, 6.0)
+	s.content_margin_left = 12.0
+	s.content_margin_right = 12.0
+	s.content_margin_top = 4.0
+	s.content_margin_bottom = 4.0
+	box.add_theme_stylebox_override("panel", s)
+	var lbl := label(text, font_size, text_color, HORIZONTAL_ALIGNMENT_CENTER)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(lbl)
+	return box
+
+
+static func _get_background_gradient(dim: float) -> GradientTexture2D:
+	var key := clampi(roundi(dim * 100.0), 0, 100)
+	if _gradient_cache.has(key):
+		return _gradient_cache[key] as GradientTexture2D
+	var d := float(key) / 100.0
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([
+		Color(0.02, 0.05, 0.11, clampf(d + 0.14, 0.0, 0.92)),
+		Color(0.03, 0.06, 0.12, clampf(d - 0.06, 0.0, 0.90)),
+		Color(0.02, 0.04, 0.09, clampf(d + 0.20, 0.0, 0.95)),
+	])
+	grad.offsets = PackedFloat32Array([0.0, 0.48, 1.0])
+	var grad_tex := GradientTexture2D.new()
+	grad_tex.gradient = grad
+	grad_tex.fill_from = Vector2(0.5, 0.0)
+	grad_tex.fill_to = Vector2(0.5, 1.0)
+	grad_tex.width = 16
+	grad_tex.height = 128
+	_gradient_cache[key] = grad_tex
+	return grad_tex
+
+
+## Ảnh nền + lớp phủ tối có độ chuyển sắc nhẹ để UI nổi bật hơn. Thêm vào đầu tiên để nằm dưới cùng.
+static func add_background(parent: Control, dim: float = 0.5, path: String = BACKGROUND_PATH) -> void:
 	var tex := TextureRect.new()
-	if ResourceLoader.exists(BACKGROUND_PATH):
-		tex.texture = load(BACKGROUND_PATH)
+	if ResourceLoader.exists(path):
+		tex.texture = load(path)
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(tex)
-	var shade := ColorRect.new()
-	shade.color = Color(0.03, 0.05, 0.10, dim)
+
+	var shade := TextureRect.new()
+	shade.texture = _get_background_gradient(dim)
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(shade)
@@ -84,27 +242,51 @@ static func add_background(parent: Control, dim: float = 0.5) -> void:
 
 ## Một dòng thông báo nhỏ ở giữa phía trên, tự biến mất.
 static func toast(host: Control, text: String) -> void:
+	if not is_instance_valid(host) or not host.is_inside_tree():
+		return
+	var previous := host.get_node_or_null("UIKitToast")
+	if is_instance_valid(previous):
+		host.remove_child(previous)
+		previous.queue_free()
+
 	var toast_box := CenterContainer.new()
+	toast_box.name = "UIKitToast"
 	toast_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	toast_box.offset_top = 96
-	toast_box.offset_bottom = 160
+	toast_box.offset_left = 20.0
+	toast_box.offset_right = -20.0
+	toast_box.offset_top = 82.0
+	toast_box.offset_bottom = 82.0
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast_box.z_index = 50
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_theme_stylebox_override("panel", style(Color(0, 0, 0, 0.85), 10, Color(1, 1, 1, 0.2), 1, 12.0))
-	p.add_child(label(text, 22))
+	var s := style(Color(0.05, 0.08, 0.15, 0.94), 12, BORDER_GOLD, 2, 12.0, 8, Vector2(0, 4))
+	s.content_margin_left = 20.0
+	s.content_margin_right = 20.0
+	p.add_theme_stylebox_override("panel", s)
+	var lbl := label(text, 20, GOLD_BRIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(lbl)
 	toast_box.add_child(p)
 	host.add_child(toast_box)
+
+	var max_w := clampf(host.size.x - 96.0, 180.0, 560.0)
+	var font := lbl.get_theme_font("font")
+	if font != null and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 20).x > max_w:
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.custom_minimum_size.x = max_w
+
 	toast_box.modulate.a = 0.0
 	var tw := toast_box.create_tween()
-	tw.tween_property(toast_box, "modulate:a", 1.0, 0.15)
-	tw.tween_interval(1.5)
-	tw.tween_property(toast_box, "modulate:a", 0.0, 0.3)
+	tw.tween_property(toast_box, "modulate:a", 1.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(toast_box, "offset_top", 96.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(toast_box, "offset_bottom", 96.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(1.55)
+	tw.tween_property(toast_box, "modulate:a", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(toast_box.queue_free)
 
 
-## Hàng ô vuông nhỏ biểu diễn số sao (không dùng ký tự ★ để khỏi phụ thuộc font).
+## Hàng ô biểu diễn số sao (không dùng ký tự ★ để khỏi phụ thuộc font).
 static func star_row(stars: int, max_stars: int = 5) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -116,15 +298,34 @@ static func star_row(stars: int, max_stars: int = 5) -> HBoxContainer:
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var filled := i < stars
 		dot.add_theme_stylebox_override("panel", style(
-			Color("ffc83d") if filled else Color(1, 1, 1, 0.18), 3, Color(0, 0, 0, 0.5), 1, 0.0))
+			Color("ffc83d") if filled else Color(0.12, 0.16, 0.24, 0.65),
+			4,
+			Color("fff1b0") if filled else Color(1, 1, 1, 0.16),
+			1,
+			0.0))
 		row.add_child(dot)
 	return row
 
 
+static func _contrast_text(bg: Color) -> Color:
+	return Color("1a1206") if bg.srgb_to_linear().get_luminance() > 0.179 else Color.WHITE
+
+
 ## Pill nhỏ hiển thị bậc nhân vật (UR / SP / SSR).
 static func tier_badge(tier: String, font_size: int = 16) -> Label:
-	var l := label(tier, font_size, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	l.add_theme_stylebox_override("normal", style(tier_color(tier).darkened(0.1), 6, Color(1, 1, 1, 0.5), 1, 5.0))
+	var base := tier_color(tier)
+	var badge_bg := base.darkened(0.14)
+	var fg := _contrast_text(badge_bg)
+	var l := label(tier, font_size, fg, HORIZONTAL_ALIGNMENT_CENTER)
+	if fg != Color.WHITE:
+		l.add_theme_constant_override("outline_size", 0)
+		l.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	var s := style(badge_bg, 7, base.lightened(0.45), 1, 4.0)
+	s.content_margin_left = 8.0
+	s.content_margin_right = 8.0
+	s.content_margin_top = 3.0
+	s.content_margin_bottom = 3.0
+	l.add_theme_stylebox_override("normal", s)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 

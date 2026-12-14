@@ -16,6 +16,8 @@ const BATTLE_SCRIPT := preload("res://battle.gd")
 ## team_a / team_b: danh sách id nhân vật (1–6 mỗi đội), theo thứ tự ô 0..5.
 ## options:
 ##   "enemy_scale": float – nhân chỉ số đội phải (như ải chiến dịch).
+##   "weather", "boss_rule": luật riêng của trận, xem scripts/battle_rules.gd.
+##   "relics", "hero_hp": cổ vật và HP mang theo của đội trái (Log Pose).
 ## Trả về {seed, finished, winner, rounds, units: [...], log: PackedStringArray}.
 static func simulate(team_a: Array, team_b: Array, seed: int, options: Dictionary = {}) -> Dictionary:
 	var battle: Node2D = BATTLE_SCRIPT.new()
@@ -24,6 +26,12 @@ static func simulate(team_a: Array, team_b: Array, seed: int, options: Dictionar
 	var context := {"seed": seed}
 	if options.has("enemy_scale"):
 		context["enemy_scale"] = float(options["enemy_scale"])
+	for rule_key in ["weather", "boss_rule"]:
+		if options.has(rule_key):
+			context[rule_key] = String(options[rule_key])
+	for carry_key in ["relics", "hero_hp"]:
+		if options.has(carry_key):
+			context[carry_key] = options[carry_key]
 	battle.battle_context = context
 	battle.team_a_ids = team_a.duplicate()
 	battle.team_b_ids = team_b.duplicate()

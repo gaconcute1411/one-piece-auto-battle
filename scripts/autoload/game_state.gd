@@ -12,6 +12,9 @@ signal power_changed(character_id: String, personal_before: int, personal_after:
 
 const SAVE_PATH := "user://save.json"
 const SAVE_VERSION := 9
+const JOURNEY_DATA := preload("res://scripts/data/journey_data.gd")
+const EVENT_DATA := preload("res://scripts/data/event_data.gd")
+const ARENA_DATA := preload("res://scripts/data/arena_data.gd")
 
 var player_name: String = "Thuyền trưởng"
 var coins: int = 0
@@ -40,6 +43,44 @@ var jar_paid_shakes_today: int = 0
 var jar_date: String = ""
 var campaign_first_clear_claimed: Dictionary = {}
 var campaign_stage_stars: Dictionary = {} # stage number -> best star rating (0..3)
+var campaign_star_masks: Dictionary = {}  # số ải -> bit mục tiêu đã đạt (VoyageData.STAR_*)
+var bounty_claimed: Dictionary = {}       # chỉ số mốc truy nã -> đã nhận thưởng
+var chapter_star_chests_claimed: Dictionary = {} # "<chapter>_<threshold>" -> đã nhận rương sao chương
+var journey_claimed: Dictionary = {}      # id mốc Lộ Trình Thuyền Trưởng -> đã nhận thưởng
+var patrol_last_ts: int = 0               # unix time lần thu hoạch Tuần Tra Biển gần nhất
+var event_boss_date: String = ""
+var event_boss_attempts: int = 0
+var event_boss_wins_today: int = 0
+var event_boss_milestones_claimed: Dictionary = {}
+var weekly_cycle_id: String = ""
+var weekly_progress: Dictionary = {}
+var weekly_claimed: Dictionary = {}
+var weekly_points: int = 0
+var weekly_point_claimed: Dictionary = {}
+var exchange_bought: Dictionary = {}
+var arena_rank: int = ARENA_DATA.START_RANK
+var arena_best_rank: int = ARENA_DATA.START_RANK
+var arena_date: String = ""
+var arena_attempts_used: int = 0
+var arena_daily_claimed_date: String = ""
+var arena_milestones_claimed: Dictionary = {}
+var arena_refresh_salt: int = 0
+var codex_claimed: Dictionary = {}
+var codex_milestones_claimed: Dictionary = {}
+var gacha_wishlist: Dictionary = {}
+var tower_floor: int = 0                  # tầng Impel Down cao nhất đã vượt (0..100)
+var ship_level: int = 1
+var ship_stars: int = 1
+var ship_slots: int = ShipData.FREE_SLOTS   # số chỗ thuyền viên đã mở
+var ship_crew: Array = []                 # id theo ô, "" = trống; không dùng người của đội chính
+var exam_medals: Dictionary = {}          # id đề thi -> cấp huy chương cao nhất (1..3), giữ mãi
+var exam_week: int = -1                   # tuần của exam_week_best
+var exam_week_best: Dictionary = {}       # id đề thi -> cấp đã nhận thưởng trong tuần
+var exam_teams: Dictionary = {}           # id đề thi -> đội đã xếp, 6 ô ("" = trống)
+var log_run: Dictionary = {}              # chuyến Log Pose đang đi (LogPoseRun), rỗng = không có
+var log_best: Dictionary = {}             # cấp viễn chinh -> số trận thắng nhiều nhất trong một chuyến (0..10)
+var log_week: int = -1                    # tuần của log_paid
+var log_paid: int = 0                     # số chuyến có tính thưởng đã khởi hành trong tuần
 var owned: Dictionary = {}          # id -> số sao (1..MAX_STARS)
 var character_levels: Dictionary = {} # id -> cấp nhân vật (1..MAX_CHARACTER_LEVEL)
 var character_copies: Dictionary = {} # id -> bản sao dùng nâng sao
@@ -79,6 +120,7 @@ var _cp_snapshot: Dictionary = {}
 var _cp_tracking_ready: bool = false
 
 # --- Dữ liệu tạm, KHÔNG lưu ---
+var disk_save_enabled: bool = true      # test tắt đi để không đụng save thật của người chơi
 var pending_battle: Dictionary = {}     # {"team_a": [...], "team_b": [...]}
 var pending_activity_tab: String = ""   # Trang cần mở khi chuyển đến màn Hoạt động
 var pending_event_tab: String = ""
@@ -129,6 +171,44 @@ func new_game() -> void:
 	jar_date = today()
 	campaign_first_clear_claimed = {}
 	campaign_stage_stars = {}
+	campaign_star_masks = {}
+	bounty_claimed = {}
+	chapter_star_chests_claimed = {}
+	journey_claimed = {}
+	patrol_last_ts = int(Time.get_unix_time_from_system()) - 1800
+	event_boss_date = today()
+	event_boss_attempts = 0
+	event_boss_wins_today = 0
+	event_boss_milestones_claimed = {}
+	weekly_cycle_id = _current_spend_event_cycle_id()
+	weekly_progress = {}
+	weekly_claimed = {}
+	weekly_points = 0
+	weekly_point_claimed = {}
+	exchange_bought = {}
+	arena_rank = ARENA_DATA.START_RANK
+	arena_best_rank = ARENA_DATA.START_RANK
+	arena_date = today()
+	arena_attempts_used = 0
+	arena_daily_claimed_date = ""
+	arena_milestones_claimed = {}
+	arena_refresh_salt = 0
+	codex_claimed = {}
+	codex_milestones_claimed = {}
+	gacha_wishlist = {}
+	tower_floor = 0
+	ship_level = 1
+	ship_stars = 1
+	ship_slots = ShipData.FREE_SLOTS
+	ship_crew = _empty_crew()
+	exam_medals = {}
+	exam_week = -1
+	exam_week_best = {}
+	exam_teams = {}
+	log_run = {}
+	log_best = {}
+	log_week = -1
+	log_paid = 0
 	owned = {}
 	character_levels = {}
 	character_copies = {}
@@ -181,6 +261,9 @@ func new_game() -> void:
 
 
 func save_game() -> void:
+	if not disk_save_enabled:
+		_track_cp_changes()
+		return
 	var data := {
 		"version": SAVE_VERSION,
 		"player_name": player_name,
@@ -210,6 +293,44 @@ func save_game() -> void:
 		"jar_date": jar_date,
 		"campaign_first_clear_claimed": campaign_first_clear_claimed,
 		"campaign_stage_stars": campaign_stage_stars,
+		"campaign_star_masks": campaign_star_masks,
+		"bounty_claimed": bounty_claimed,
+		"chapter_star_chests_claimed": chapter_star_chests_claimed,
+		"journey_claimed": journey_claimed,
+		"patrol_last_ts": patrol_last_ts,
+		"event_boss_date": event_boss_date,
+		"event_boss_attempts": event_boss_attempts,
+		"event_boss_wins_today": event_boss_wins_today,
+		"event_boss_milestones_claimed": event_boss_milestones_claimed,
+		"weekly_cycle_id": weekly_cycle_id,
+		"weekly_progress": weekly_progress,
+		"weekly_claimed": weekly_claimed,
+		"weekly_points": weekly_points,
+		"weekly_point_claimed": weekly_point_claimed,
+		"exchange_bought": exchange_bought,
+		"arena_rank": arena_rank,
+		"arena_best_rank": arena_best_rank,
+		"arena_date": arena_date,
+		"arena_attempts_used": arena_attempts_used,
+		"arena_daily_claimed_date": arena_daily_claimed_date,
+		"arena_milestones_claimed": arena_milestones_claimed,
+		"arena_refresh_salt": arena_refresh_salt,
+		"codex_claimed": codex_claimed,
+		"codex_milestones_claimed": codex_milestones_claimed,
+		"gacha_wishlist": gacha_wishlist,
+		"tower_floor": tower_floor,
+		"ship_level": ship_level,
+		"ship_stars": ship_stars,
+		"ship_slots": ship_slots,
+		"ship_crew": ship_crew,
+		"exam_medals": exam_medals,
+		"exam_week": exam_week,
+		"exam_week_best": exam_week_best,
+		"exam_teams": exam_teams,
+		"log_run": log_run,
+		"log_best": log_best,
+		"log_week": log_week,
+		"log_paid": log_paid,
 		"owned": owned,
 		"character_levels": character_levels,
 		"character_copies": character_copies,
@@ -388,6 +509,51 @@ func load_game() -> bool:
 		var parsed_stage := int(stage_key)
 		if parsed_stage >= 1:
 			campaign_stage_stars[str(parsed_stage)] = clampi(int(saved_campaign_stars[stage_key]), 0, 3)
+	campaign_star_masks = {}
+	var saved_star_masks: Dictionary = d.get("campaign_star_masks", {})
+	for stage_key in campaign_stage_stars:
+		# Save trước Đại Hải Trình chỉ có số sao: giữ nguyên số sao đó (1, 2, 3 sao -> bit 1, 3, 7).
+		var legacy_mask := (1 << int(campaign_stage_stars[stage_key])) - 1
+		campaign_star_masks[stage_key] = clampi(int(saved_star_masks.get(stage_key, legacy_mask)), 0, 7)
+	bounty_claimed = d.get("bounty_claimed", {})
+	chapter_star_chests_claimed = d.get("chapter_star_chests_claimed", {})
+	journey_claimed = d.get("journey_claimed", {})
+	var now_patrol := int(Time.get_unix_time_from_system())
+	var raw_patrol_ts := int(d.get("patrol_last_ts", 0))
+	patrol_last_ts = raw_patrol_ts if raw_patrol_ts > 0 and raw_patrol_ts <= now_patrol else (now_patrol - 1800)
+	event_boss_date = String(d.get("event_boss_date", today()))
+	event_boss_attempts = maxi(0, int(d.get("event_boss_attempts", 0)))
+	event_boss_wins_today = maxi(0, int(d.get("event_boss_wins_today", 0)))
+	event_boss_milestones_claimed = d.get("event_boss_milestones_claimed", {})
+	weekly_cycle_id = String(d.get("weekly_cycle_id", _current_spend_event_cycle_id()))
+	weekly_progress = d.get("weekly_progress", {})
+	weekly_claimed = d.get("weekly_claimed", {})
+	weekly_points = maxi(0, int(d.get("weekly_points", 0)))
+	weekly_point_claimed = d.get("weekly_point_claimed", {})
+	exchange_bought = d.get("exchange_bought", {})
+	arena_rank = clampi(int(d.get("arena_rank", ARENA_DATA.START_RANK)), 1, ARENA_DATA.START_RANK)
+	arena_best_rank = clampi(int(d.get("arena_best_rank", arena_rank)), 1, arena_rank)
+	arena_date = String(d.get("arena_date", today()))
+	arena_attempts_used = maxi(0, int(d.get("arena_attempts_used", 0)))
+	arena_daily_claimed_date = String(d.get("arena_daily_claimed_date", ""))
+	arena_milestones_claimed = d.get("arena_milestones_claimed", {})
+	arena_refresh_salt = int(d.get("arena_refresh_salt", 0))
+	codex_claimed = d.get("codex_claimed", {})
+	codex_milestones_claimed = d.get("codex_milestones_claimed", {})
+	gacha_wishlist = d.get("gacha_wishlist", {})
+	tower_floor = clampi(int(d.get("tower_floor", 0)), 0, TowerData.FLOORS)
+	exam_medals = d.get("exam_medals", {})
+	ship_stars = clampi(int(d.get("ship_stars", 1)), 1, ShipData.TIERS.size())
+	ship_level = clampi(int(d.get("ship_level", 1)), 1, int(ShipData.tier(ship_stars)["max_level"]))
+	ship_slots = clampi(int(d.get("ship_slots", ShipData.FREE_SLOTS)), ShipData.FREE_SLOTS, ShipData.SLOTS)
+	ship_crew = d.get("ship_crew", [])
+	exam_week = int(d.get("exam_week", -1))
+	exam_week_best = d.get("exam_week_best", {})
+	exam_teams = d.get("exam_teams", {})
+	log_run = LogPoseRun.restore(d.get("log_run", {}))
+	log_best = d.get("log_best", {})
+	log_week = int(d.get("log_week", -1))
+	log_paid = int(d.get("log_paid", 0))
 	pity_ur = int(d.get("pity_ur", 0))
 	total_pulls = int(d.get("total_pulls", 0))
 	login_total = int(d.get("login_total", 0))
@@ -541,6 +707,7 @@ func load_game() -> bool:
 		var empty_slot := team_positions.find("")
 		if empty_slot >= 0:
 			team_positions[empty_slot] = id
+	_clean_ship_crew()
 	support_team = ["", "", "", "", "", ""]
 	var raw_support: Array = d.get("support_team", [])
 	for slot in range(mini(raw_support.size(), GameData.SUPPORT_SLOT_STATS.size())):
@@ -837,6 +1004,7 @@ func sweep_campaign_stage(stage: int, sweep_count: int = 1) -> Dictionary:
 		var amount := randi_range(1, 3) * (2 if stage % 5 == 0 else 1)
 		var stone_id := "breakthrough_stone_%s" % tier
 		reward_items[stone_id] = int(reward_items.get(stone_id, 0)) + amount
+	reward_items["wood"] = (20 + stage * 2) * sweep_count
 	var beri_reward := 100 * stage * sweep_count
 	grant_bundle({"beri": beri_reward, "items": reward_items})
 	track("campaign_sweep", sweep_count)
@@ -846,6 +1014,227 @@ func sweep_campaign_stage(stage: int, sweep_count: int = 1) -> Dictionary:
 
 func campaign_star_rating(stage: int) -> int:
 	return clampi(int(campaign_stage_stars.get(str(stage), 0)), 0, 3)
+
+
+## Mục tiêu sao đã đạt của ải, dạng bit (VoyageData.STAR_WIN | STAR_ALIVE | STAR_GOAL).
+func campaign_star_mask(stage: int) -> int:
+	return clampi(int(campaign_star_masks.get(str(stage), 0)), 0, 7)
+
+
+## Ải đã thắng ít nhất một lần.
+func is_stage_cleared(stage: int) -> bool:
+	return VoyageData.has_stage(stage) and stage < campaign_stage
+
+
+func chapter_stars(index: int) -> int:
+	var total := 0
+	var first := VoyageData.first_stage(index)
+	for stage in range(first, first + VoyageData.STAGES_PER_CHAPTER):
+		total += campaign_star_rating(stage)
+	return total
+
+
+func is_chapter_unlocked(index: int) -> bool:
+	return campaign_stage >= VoyageData.first_stage(index)
+
+
+## Mức truy nã hiện tại, tính từ thành tích đã lưu (xem BountyData).
+func bounty() -> int:
+	var total := BountyData.BASE + owned.size() * BountyData.PER_CHARACTER
+	for stage in range(1, VoyageData.stage_count() + 1):
+		if is_stage_cleared(stage):
+			total += BountyData.PER_STAGE
+		total += campaign_star_rating(stage) * BountyData.PER_STAR
+	for index in range(VoyageData.CHAPTERS.size()):
+		if is_stage_cleared(VoyageData.first_stage(index) + VoyageData.STAGES_PER_CHAPTER - 1):
+			total += BountyData.PER_CHAPTER_BOSS
+		if chapter_stars(index) >= VoyageData.STAGES_PER_CHAPTER * 3:
+			total += BountyData.PER_PERFECT_CHAPTER
+	total += tower_floor * BountyData.PER_TOWER_FLOOR
+	total += total_exam_medals() * BountyData.PER_MEDAL
+	for tier in range(1, LogPoseData.TIERS.size() + 1):
+		total += log_best_wins(tier) * BountyData.PER_LOG_BATTLE
+		if is_log_tier_cleared(tier):
+			total += BountyData.PER_LOG_CLEAR
+	return total
+
+
+func is_bounty_milestone_claimed(index: int) -> bool:
+	return bool(bounty_claimed.get(str(index), false))
+
+
+func can_claim_bounty_milestone(index: int) -> bool:
+	if index < 0 or index >= BountyData.MILESTONES.size() or is_bounty_milestone_claimed(index):
+		return false
+	return bounty() >= int(BountyData.MILESTONES[index]["value"])
+
+
+## Có mốc truy nã nào đang chờ nhận thưởng không (dùng cho chấm đỏ).
+func has_bounty_reward() -> bool:
+	for index in range(BountyData.MILESTONES.size()):
+		if can_claim_bounty_milestone(index):
+			return true
+	return false
+
+
+## Nhận thưởng một mốc truy nã. Trả về phần thưởng, rỗng nếu chưa đạt hoặc đã nhận.
+func claim_bounty_milestone(index: int) -> Dictionary:
+	if not can_claim_bounty_milestone(index):
+		return {}
+	bounty_claimed[str(index)] = true
+	var reward: Dictionary = BountyData.MILESTONES[index]["reward"].duplicate(true)
+	grant_bundle(reward)
+	return reward
+
+
+# ======================================================================
+#  RƯƠNG SAO CHƯƠNG · TUẦN TRA BIỂN · LỘ TRÌNH THUYỀN TRƯỞNG
+# ======================================================================
+func is_chapter_star_chest_claimed(chapter_idx: int, threshold: int) -> bool:
+	return bool(chapter_star_chests_claimed.get("%d_%d" % [chapter_idx, threshold], false))
+
+
+func can_claim_chapter_star_chest(chapter_idx: int, threshold: int) -> bool:
+	if chapter_idx < 0 or chapter_idx >= VoyageData.CHAPTERS.size():
+		return false
+	if not JOURNEY_DATA.CHAPTER_STAR_THRESHOLDS.has(threshold):
+		return false
+	if is_chapter_star_chest_claimed(chapter_idx, threshold):
+		return false
+	return chapter_stars(chapter_idx) >= threshold
+
+
+func claim_chapter_star_chest(chapter_idx: int, threshold: int) -> Dictionary:
+	if not can_claim_chapter_star_chest(chapter_idx, threshold):
+		return {}
+	chapter_star_chests_claimed["%d_%d" % [chapter_idx, threshold]] = true
+	var reward: Dictionary = JOURNEY_DATA.chapter_star_reward(chapter_idx, threshold)
+	grant_bundle(reward)
+	return reward
+
+
+func has_chapter_star_reward() -> bool:
+	for i in range(VoyageData.CHAPTERS.size()):
+		for threshold in JOURNEY_DATA.CHAPTER_STAR_THRESHOLDS:
+			if can_claim_chapter_star_chest(i, int(threshold)):
+				return true
+	return false
+
+
+func cleared_campaign_stages() -> int:
+	return clampi(campaign_stage - 1, 0, VoyageData.stage_count())
+
+
+func total_campaign_stars() -> int:
+	var total := 0
+	for i in range(VoyageData.CHAPTERS.size()):
+		total += chapter_stars(i)
+	return total
+
+
+func patrol_elapsed_seconds() -> int:
+	var now := int(Time.get_unix_time_from_system())
+	if patrol_last_ts <= 0 or patrol_last_ts > now:
+		patrol_last_ts = now
+		return 0
+	return mini(now - patrol_last_ts, JOURNEY_DATA.PATROL_MAX_HOURS * 3600)
+
+
+func patrol_pending_rewards() -> Dictionary:
+	return JOURNEY_DATA.patrol_rewards_for_seconds(cleared_campaign_stages(), patrol_elapsed_seconds())
+
+
+func can_claim_patrol() -> bool:
+	return not patrol_pending_rewards().is_empty()
+
+
+func claim_patrol() -> Dictionary:
+	var pending := patrol_pending_rewards()
+	if pending.is_empty():
+		return {}
+	patrol_last_ts = int(Time.get_unix_time_from_system())
+	var bundle := {"beri": int(pending["beri"]), "items": {"wood": int(pending["wood"])}}
+	add_player_exp(int(pending["exp"]))
+	grant_bundle(bundle)
+	return pending
+
+
+func journey_metric(metric: String) -> int:
+	match metric:
+		"stages_cleared": return cleared_campaign_stages()
+		"total_stars": return total_campaign_stars()
+		"support_filled": return support_team.filter(func(id): return String(id) != "").size()
+		"ship_level": return ship_level
+		"ship_stars": return ship_stars
+		"owned_count": return owned.size()
+		"tower_floor": return tower_floor
+		"exam_medals": return total_exam_medals()
+		"bounty": return bounty()
+	return 0
+
+
+func is_journey_claimed(milestone_id: String) -> bool:
+	return bool(journey_claimed.get(milestone_id, false))
+
+
+func can_claim_journey(m: Dictionary) -> bool:
+	var mid := String(m.get("id", ""))
+	if mid.is_empty() or is_journey_claimed(mid):
+		return false
+	return journey_metric(String(m.get("metric", ""))) >= int(m.get("target", 0))
+
+
+func claim_journey(milestone_id: String) -> Dictionary:
+	for m in JOURNEY_DATA.MILESTONES:
+		if String(m["id"]) == milestone_id and can_claim_journey(m):
+			journey_claimed[milestone_id] = true
+			var reward: Dictionary = m["reward"].duplicate(true)
+			grant_bundle(reward)
+			return reward
+	return {}
+
+
+func has_journey_reward() -> bool:
+	for m in JOURNEY_DATA.MILESTONES:
+		if can_claim_journey(m):
+			return true
+	return false
+
+
+## Mốc Lộ Trình kế tiếp để hiển thị trên Sảnh (ưu tiên mốc đang chờ nhận, sau đó là mốc chưa xong đầu tiên).
+func next_journey_milestone() -> Dictionary:
+	for m in JOURNEY_DATA.MILESTONES:
+		if can_claim_journey(m):
+			return m
+	for m in JOURNEY_DATA.MILESTONES:
+		if not is_journey_claimed(String(m["id"])):
+			return m
+	return {}
+
+
+## Phân tích trạng thái đội hình để đưa ra tối đa 3 gợi ý tăng sức mạnh thực tế khi thua trận.
+func suggest_power_upgrades() -> Array[Dictionary]:
+	var tips: Array[Dictionary] = []
+	if has_journey_reward() or has_bounty_reward() or has_chapter_star_reward():
+		tips.append({"text": "Bạn đang có phần thưởng Lộ trình / Truy nã / Rương sao chưa nhận.", "btn": "LỘ TRÌNH", "scene": GameData.SCENE_JOURNEY})
+	var bench_count := owned.keys().filter(func(id): return not team.has(String(id)) and not support_team.has(String(id))).size()
+	var empty_support := support_team.filter(func(id): return String(id) == "").size()
+	if empty_support > 0 and bench_count > 0:
+		tips.append({"text": "Còn %d ô Đội Cổ Vũ trống, hãy xếp thêm người để cộng chỉ số cho cả đội." % empty_support, "btn": "CỔ VŨ", "scene": GameData.SCENE_SUPPORT_FORMATION})
+	if int(items.get("wood", 0)) >= ship_level_cost() and ship_level < int(ShipData.tier(ship_stars)["max_level"]):
+		tips.append({"text": "Đủ gỗ nâng cấp Tàu (cấp %d) để tăng chỉ số cố định toàn đội." % ship_level, "btn": "TÀU", "scene": GameData.SCENE_SHIP})
+	var underleveled := false
+	for id in team:
+		if level_of(String(id)) < mini(player_level, GameData.MAX_CHARACTER_LEVEL) and beri >= level_up_cost(String(id)):
+			underleveled = true
+			break
+	if underleveled:
+		tips.append({"text": "Có nhân vật trong đội đang thấp hơn cấp Thuyền Trưởng và đủ Beri nâng cấp.", "btn": "NHÂN VẬT", "scene": GameData.SCENE_ROSTER})
+	if is_feature_unlocked("equipment") and tips.size() < 3:
+		tips.append({"text": "Kiểm tra lại Trang bị, Ngọc, Trái ác quỷ và Pet cho đội hình chính.", "btn": "TRANG BỊ", "scene": GameData.SCENE_EQUIPMENT})
+	if tips.size() < 3:
+		tips.append({"text": "Thử sắp xếp lại hàng trước / hàng sau và kích hoạt nhóm Cộng hưởng.", "btn": "BỐ TRẬN", "scene": GameData.SCENE_FORMATION})
+	return tips.slice(0, 3)
 
 
 func use_food(item_id: String) -> bool:
@@ -970,11 +1359,97 @@ func level_up_character(id: String) -> bool:
 	return true
 
 
-func character_flat_bonus(id: String) -> Dictionary:
-	var result: Dictionary = GameData.star_bonus(stars_of(id))
+## Tính tổng Beri đã tốn để nâng cấp nhân vật từ cấp 1 lên cấp hiện tại (hoàn trả 100% khi Tẩy Cấp).
+func character_level_refund_beri(id: String) -> int:
+	var lv := level_of(id)
+	if lv <= 1:
+		return 0
+	return int((lv - 1) * lv / 2) * GameData.CHARACTER_LEVEL_BERI_BASE_COST
+
+
+## Tẩy cấp nhân vật về Lv 1, hoàn trả 100% Beri đã đầu tư; giữ nguyên sao, mảnh và trang bị.
+func reset_character_level(id: String) -> int:
+	if not owned.has(id):
+		return 0
+	var refund := character_level_refund_beri(id)
+	if refund <= 0:
+		return 0
+	var personal_before := calcCharacterCP(id)
+	var team_before := calcTeamCP(team)
+	character_levels[id] = 1
+	add_beri(refund)
+	var personal_after := calcCharacterCP(id)
+	var team_after := calcTeamCP(team)
+	save_game()
+	roster_changed.emit()
+	power_changed.emit(id, personal_before, personal_after, team_before, team_after)
+	return refund
+
+
+## Tự động xếp tối đa 6 tướng mạnh nhất vào đội hình: Tank lên hàng trước (ô 3-5), DPS/Healer hàng sau (ô 0-2).
+func auto_assign_best_team() -> Array:
+	var ids: Array = owned.keys()
+	ids.sort_custom(func(a, b): return calcCharacterCP(String(a)) > calcCharacterCP(String(b)))
+	var picked: Array[String] = []
+	for i in range(mini(GameData.TEAM_SIZE_MAX, ids.size())):
+		picked.append(String(ids[i]))
+	var front_candidates: Array[String] = []
+	var back_candidates: Array[String] = []
+	for id in picked:
+		if GameData.prefers_front_row(id):
+			front_candidates.append(id)
+		else:
+			back_candidates.append(id)
+	var slots: Array = ["", "", "", "", "", ""]
+	var front_slots := [3, 4, 5]
+	var back_slots := [0, 1, 2]
+	var overflow: Array[String] = []
+	for id in front_candidates:
+		var placed := false
+		for s in front_slots:
+			if String(slots[s]) == "":
+				slots[s] = id
+				placed = true
+				break
+		if not placed:
+			overflow.append(id)
+	for id in back_candidates:
+		var placed := false
+		for s in back_slots:
+			if String(slots[s]) == "":
+				slots[s] = id
+				placed = true
+				break
+		if not placed:
+			overflow.append(id)
+	for id in overflow:
+		for s in [3, 4, 5, 0, 1, 2]:
+			if String(slots[s]) == "":
+				slots[s] = id
+				break
+	team_positions = slots
+	team = _active_team_from_positions(team_positions)
+	_clear_support_for_combat_team()
+	save_game()
+	team_changed.emit()
+	return team.duplicate()
+
+
+func character_growth(id: String) -> Dictionary:
+	var result: Dictionary = {"hp": 0, "atk": 0, "mag": 0, "def": 0}
+	if not GameData.BASE_STATS.has(id):
+		return result
+	var base: Dictionary = GameData.BASE_STATS[id]
 	var level_steps: int = maxi(0, level_of(id) - 1)
-	for stat in GameData.CHARACTER_LEVEL_STAT_PER_STEP:
-		result[stat] = int(result.get(stat, 0)) + int(GameData.CHARACTER_LEVEL_STAT_PER_STEP[stat]) * level_steps
+	var star_steps: int = maxi(0, stars_of(id) - 1)
+	for stat in ["hp", "atk", "mag", "def"]:
+		var rate: float = float(GameData.LEVEL_RATE_PER_STEP[stat]) * level_steps + float(GameData.STAR_RATE_PER_STEP[stat]) * star_steps
+		result[stat] = int(round(float(base[stat]) * rate))
+	return result
+
+
+func character_flat_bonus(id: String) -> Dictionary:
+	var result: Dictionary = character_growth(id)
 	var slots: Dictionary = equipment.get(id, {})
 	for slot in slots:
 		var item_id: String = String(slots[slot])
@@ -1071,8 +1546,9 @@ func character_secondary_flat_bonus(id: String) -> Dictionary:
 		for stat in result:
 			result[stat] = float(result[stat]) + float(fruit_stats.get(stat, 0.0))
 	var resonance := resonance_bonus(id)
+	var ship_special: Dictionary = ShipData.special_totals(ship_level, ship_stars) if team.has(id) else {}
 	for stat in result:
-		result[stat] = float(result[stat]) + float(resonance.get(stat, 0.0))
+		result[stat] = float(result[stat]) + float(resonance.get(stat, 0.0)) + float(ship_special.get(stat, 0.0))
 	return result
 
 
@@ -1179,6 +1655,26 @@ func character_primary_stat(id: String, stat: String) -> float:
 	return (float(base[stat]) + float(flat.get(stat, 0))) * (1.0 + float(pct.get(stat, 0.0)))
 
 
+## Một nơi duy nhất tính chỉ số cuối (4 chính + 6 phụ), gồm cổ vũ và tàu khi ở đội chính.
+func final_stats(id: String) -> Dictionary:
+	if not GameData.BASE_STATS.has(id):
+		return {}
+	var base: Dictionary = GameData.BASE_STATS[id]
+	var flat: Dictionary = character_flat_bonus(id)
+	var percent: Dictionary = character_percent_bonus(id)
+	var support: Dictionary = team_stat_bonus() if team.has(id) else {}
+	var out: Dictionary = {}
+	for stat in ["hp", "atk", "mag", "def"]:
+		out[stat] = maxf(0.0, (float(base.get(stat, 0)) + float(flat.get(stat, 0))) * (1.0 + float(percent.get(stat, 0.0))) + float(support.get(stat, 0)))
+	var secondary_base: Dictionary = GameData.SECONDARY_STATS.get(id, {})
+	var secondary_flat: Dictionary = character_secondary_flat_bonus(id)
+	out["crit"] = float(secondary_base.get("crit", 0.0)) * (1.0 + float(percent.get("crit", 0.0))) + float(secondary_flat.get("crit", 0.0))
+	out["crit_dmg"] = float(secondary_base.get("crit_dmg", 0.0)) * (1.0 + float(percent.get("crit_dmg", 0.0))) + float(secondary_flat.get("crit_dmg", 0.0))
+	for stat in ["spd", "accuracy", "evasion", "effect_res"]:
+		out[stat] = float(secondary_base.get(stat, 0.0)) + float(secondary_flat.get(stat, 0.0))
+	return out
+
+
 ## Tính chiến lực trên chỉ số cuối cùng; nhận id hoặc dictionary chỉ số đã dựng sẵn.
 func calcCharacterCP(character: Variant) -> int:
 	var source: Dictionary = character if character is Dictionary else {}
@@ -1187,21 +1683,10 @@ func calcCharacterCP(character: Variant) -> int:
 	var secondary: Dictionary = {}
 	var role := String(source.get("cp_role", source.get("role", "")))
 	if GameData.BASE_STATS.has(id):
-		var base: Dictionary = GameData.BASE_STATS[id]
-		var flat: Dictionary = character_flat_bonus(id)
-		var percent: Dictionary = character_percent_bonus(id)
-		var support: Dictionary = support_team_bonus() if team.has(id) else {}
+		var stats := final_stats(id)
 		for stat in ["hp", "atk", "mag", "def"]:
-			primary[stat] = maxf(0.0, (float(base.get(stat, 0)) + float(flat.get(stat, 0))) * (1.0 + float(percent.get(stat, 0.0))) + float(support.get(stat, 0)))
-		secondary = GameData.SECONDARY_STATS.get(id, {})
-		var secondary_flat: Dictionary = character_secondary_flat_bonus(id)
-		var crit_percent: float = float(percent.get("crit", 0.0))
-		var crit_dmg_percent: float = float(percent.get("crit_dmg", 0.0))
-		secondary = secondary.duplicate(true)
-		secondary["crit"] = float(secondary.get("crit", 0.0)) * (1.0 + crit_percent) + float(secondary_flat.get("crit", 0.0))
-		secondary["crit_dmg"] = float(secondary.get("crit_dmg", 0.0)) * (1.0 + crit_dmg_percent) + float(secondary_flat.get("crit_dmg", 0.0))
-		for stat in ["spd", "accuracy", "evasion", "effect_res"]:
-			secondary[stat] = float(secondary.get(stat, 0.0)) + float(secondary_flat.get(stat, 0.0))
+			primary[stat] = float(stats.get(stat, 0.0))
+		secondary = stats
 		role = String(GameData.CHARACTERS.get(id, {}).get("cp_role", role))
 	else:
 		for stat in ["hp", "atk", "mag", "def"]:
@@ -1248,18 +1733,290 @@ func campaign_enemy_scale(stage: int) -> float:
 	return clampf(0.32 + float(maxi(0, stage - 1)) * 0.035, 0.32, 1.30)
 
 
-func recommended_campaign_cp(stage: int, mode: String = "campaign") -> int:
-	var enemy_ids: Array = ["chopper", "jinbei", "reiju", "zoro", "sabo", "ace", "shanks", "kaido"]
-	var enemy_team: Array = []
-	var scale := 1.0
+# ----------------------------------------------------------------------
+#  Tháp Impel Down và Kỳ thi Hải quân
+# ----------------------------------------------------------------------
+## Cả hai mở sau khi hạ boss chương 1.
+func is_impel_down_unlocked() -> bool:
+	return is_stage_cleared(VoyageData.STAGES_PER_CHAPTER)
+
+
+func is_exam_unlocked() -> bool:
+	return is_stage_cleared(VoyageData.STAGES_PER_CHAPTER)
+
+
+## Tầng sẽ đánh tiếp theo (tối đa 100 khi đã vượt hết).
+func next_tower_floor() -> int:
+	return mini(tower_floor + 1, TowerData.FLOORS)
+
+
+func recommended_tower_cp(floor_number: int) -> int:
+	return _enemy_team_cp(TowerData.floor_info(floor_number).get("enemies", []), TowerData.enemy_scale(floor_number))
+
+
+func exam_medal(exam_id: String) -> int:
+	return clampi(int(exam_medals.get(exam_id, 0)), 0, ExamData.MAX_TIER)
+
+
+func total_exam_medals() -> int:
+	var total := 0
+	for entry in ExamData.EXAMS:
+		total += exam_medal(String(entry["id"]))
+	return total
+
+
+## Số thứ tự tuần, đổi vào thứ Hai.
+func current_exam_week() -> int:
+	var unix_day := floori(float(Time.get_unix_time_from_datetime_string(today() + "T00:00:00")) / 86400.0)
+	return floori(float(unix_day + 3) / 7.0)
+
+
+func exam_days_left() -> int:
+	var unix_day := floori(float(Time.get_unix_time_from_datetime_string(today() + "T00:00:00")) / 86400.0)
+	return 7 - posmod(unix_day + 3, 7)
+
+
+func weekly_exam_ids() -> Array:
+	return ExamData.weekly_ids(current_exam_week())
+
+
+## Cấp đã nhận thưởng tuần này của một đề (0 = chưa).
+func exam_week_tier(exam_id: String) -> int:
+	return clampi(int(exam_week_best.get(exam_id, 0)), 0, ExamData.MAX_TIER) if exam_week == current_exam_week() else 0
+
+
+## Cấp kế tiếp chỉ mở khi đã có huy chương cấp trước.
+func is_exam_tier_unlocked(exam_id: String, tier: int) -> bool:
+	return tier >= 1 and tier <= ExamData.MAX_TIER and tier <= exam_medal(exam_id) + 1
+
+
+## Đội đã xếp cho đề thi: luôn 6 ô, đã bỏ id lạ hoặc trùng.
+func exam_team_slots(exam_id: String) -> Array:
+	var result: Array = ["", "", "", "", "", ""]
+	var saved: Array = exam_teams.get(exam_id, [])
+	for i in range(mini(saved.size(), 6)):
+		var id := String(saved[i])
+		if GameData.CHARACTERS.has(id) and not result.has(id):
+			result[i] = id
+	return result
+
+
+func set_exam_team_slots(exam_id: String, slots: Array) -> void:
+	if ExamData.exam(exam_id).is_empty():
+		return
+	exam_teams[exam_id] = slots.duplicate()
+	exam_teams[exam_id] = exam_team_slots(exam_id)
+	save_game()
+
+
+## Số nhân vật mượn (chưa sở hữu) trong đội.
+func exam_loan_count(slots: Array) -> int:
+	return slots.filter(func(id): return String(id) != "" and not owned.has(String(id))).size()
+
+
+## Lý do đội đã xếp chưa dự thi được; rỗng nếu hợp lệ.
+func exam_team_problem(exam_id: String) -> String:
+	var slots := exam_team_slots(exam_id)
+	var ids := slots.filter(func(id): return id != "")
+	if ids.is_empty():
+		return "Chưa xếp đội dự thi."
+	if exam_loan_count(slots) > ExamData.MAX_LOANS:
+		return "Chỉ được mượn tối đa %d nhân vật." % ExamData.MAX_LOANS
+	for rule in ExamData.exam(exam_id)["rules"]:
+		if not ExamData.rule_met(rule, ids):
+			return "Chưa đạt: %s." % ExamData.rule_text(rule)
+	return ""
+
+
+## Vào phòng thi với đội đã xếp. Miễn phí, thi lại thoải mái.
+func begin_exam(exam_id: String, tier: int) -> bool:
+	var data := ExamData.exam(exam_id)
+	if data.is_empty() or not is_exam_unlocked() or not is_exam_tier_unlocked(exam_id, tier) or exam_team_problem(exam_id) != "":
+		return false
+	var slots := exam_team_slots(exam_id)
+	pending_battle = {
+		"team_a": slots.filter(func(id): return id != ""),
+		"team_a_positions": slots,
+		"team_b": data["enemies"].duplicate(),
+		"mode": "exam", "exam_id": exam_id, "exam_tier": tier, "base_stats": true,
+		"enemy_scale": float(ExamData.TIERS[tier - 1]["scale"]),
+		"weather": String(data["weather"]),
+	}
+	SceneManager.change_scene(GameData.SCENE_BATTLE)
+	return true
+
+
+# ----------------------------------------------------------------------
+#  Log Pose (LogPoseData: số liệu, LogPoseRun: luật của một chuyến)
+# ----------------------------------------------------------------------
+func is_log_pose_unlocked() -> bool:
+	return is_stage_cleared(VoyageData.STAGES_PER_CHAPTER)
+
+
+func log_best_wins(tier: int) -> int:
+	return clampi(int(log_best.get(str(tier), 0)), 0, LogPoseData.BATTLES)
+
+
+func is_log_tier_cleared(tier: int) -> bool:
+	return log_best_wins(tier) >= LogPoseData.BATTLES
+
+
+func is_log_tier_unlocked(tier: int) -> bool:
+	return is_log_pose_unlocked() and tier >= 1 and tier <= LogPoseData.TIERS.size() and (tier == 1 or is_log_tier_cleared(tier - 1))
+
+
+## Số chuyến tính thưởng còn lại trong tuần (cùng mốc đổi tuần với Kỳ thi).
+func log_paid_left() -> int:
+	return LogPoseData.PAID_RUNS_PER_WEEK - (clampi(log_paid, 0, LogPoseData.PAID_RUNS_PER_WEEK) if log_week == current_exam_week() else 0)
+
+
+## Lực chiến địch ở trận cuối của một cấp, tính theo một đội sáu người cỡ trung bình.
+func recommended_log_cp(tier: int) -> int:
+	var last := LogPoseData.STEPS.size() - 1
+	var sample := LogPoseData.node(1, tier, last, 0)
+	return _enemy_team_cp(sample["enemies"], float(sample["scale"]))
+
+
+## Khởi hành. Hết lượt tính thưởng trong tuần vẫn đi được, chỉ không nhận thưởng mang về.
+func begin_log_run(tier: int, ids: Array) -> bool:
+	var crew: Array = []
+	for id in ids:
+		if owned.has(String(id)) and not crew.has(String(id)) and crew.size() < LogPoseData.ROSTER_MAX:
+			crew.append(String(id))
+	if not log_run.is_empty() or not is_log_tier_unlocked(tier) or crew.is_empty():
+		return false
+	crew.sort_custom(func(a, b): return calcCharacterCP(a) > calcCharacterCP(b))
+	var paid := log_paid_left() > 0
+	if paid:
+		log_paid = (log_paid if log_week == current_exam_week() else 0) + 1
+		log_week = current_exam_week()
+	log_run = LogPoseRun.create(tier, crew, randi(), paid)
+	save_game()
+	return true
+
+
+## Vào trận ở ô đã chọn, hoặc vào lại đúng trận đang dở.
+func begin_log_battle(option: int) -> bool:
+	if log_run.is_empty():
+		return false
+	var context := LogPoseRun.start_fight(log_run, option)
+	if context.is_empty():
+		return false
+	pending_battle = context
+	_add_ship_rules(pending_battle)
+	save_game()
+	SceneManager.change_scene(GameData.SCENE_BATTLE)
+	return true
+
+
+func _finish_log_battle(won: bool, result_hp: Dictionary) -> Dictionary:
+	if log_run.is_empty() or log_run["fight"].is_empty():
+		return {}
+	var tier := int(log_run["tier"])
+	var step := int(log_run["step"])
+	var bounty_before := bounty()
+	var info := LogPoseRun.finish_fight(log_run, won, result_hp)
+	if info.is_empty():
+		return {}
+	var reward: Dictionary = {}
+	var first_clear := bool(info["finished"]) and not is_log_tier_cleared(tier)
+	# Trận đã nhận thưởng trước khi quay về mốc thì không trả lần hai.
+	if bool(log_run["paid"]) and int(info["number"]) > int(log_run.get("rewarded", 0)):
+		reward = LogPoseData.battle_reward(tier, step)
+		log_run["rewarded"] = int(info["number"])
+	if first_clear:
+		reward["coins"] = int(reward.get("coins", 0)) + LogPoseData.first_clear_coins(tier)
+	log_best[str(tier)] = maxi(log_best_wins(tier), int(info["number"]))
+	reward["run_coins"] = int(info["coins"])
+	reward["bounty_gained"] = bounty() - bounty_before
+	return reward
+
+
+func return_log_checkpoint() -> bool:
+	var rewarded := int(log_run.get("rewarded", 0))
+	var restored := LogPoseRun.use_checkpoint(log_run)
+	if restored.is_empty():
+		return false
+	restored["rewarded"] = rewarded
+	log_run = restored
+	save_game()
+	return true
+
+
+func end_log_run() -> void:
+	log_run = {}
+	save_game()
+
+
+func _add_ship_rules(context: Dictionary) -> void:
+	var heal_cut := float(ShipData.special_totals(ship_level, ship_stars).get("enemy_heal", 0.0))
+	if heal_cut > 0.0:
+		context["enemy_heal_cut"] = heal_cut
+
+
+## "Chơi lại" trận vừa xong. next_floor: ở tháp thì lên tầng kế.
+func retry_battle(next_floor: bool = false) -> bool:
+	var last := pending_battle
+	if String(last.get("mode", "")) == "logpose":
+		return false
+	if String(last.get("mode", "")) == "event_boss":
+		return begin_event_boss(String(last["event_boss_id"]))
+	if String(last.get("mode", "")) == "exam":
+		return begin_exam(String(last["exam_id"]), int(last["exam_tier"]))
+	return begin_battle(String(last.get("mode", "skirmish")), int(last.get("stage", 1)) + (1 if next_floor else 0))
+
+
+## Huy chương và phần thưởng khi đỗ: đạt cấp cao thì nhận luôn phần của các cấp thấp hơn chưa nhận.
+func _finish_exam(exam_id: String, tier: int) -> Dictionary:
+	var result := {"coins": 0, "beri": 0}
+	if tier > exam_medal(exam_id):
+		for i in range(exam_medal(exam_id), tier):
+			_add_currency(result, ExamData.TIERS[i]["first"])
+		exam_medals[exam_id] = tier
+		result["medal"] = tier
+	if weekly_exam_ids().has(exam_id):
+		var paid := exam_week_tier(exam_id)
+		if exam_week != current_exam_week():
+			exam_week = current_exam_week()
+			exam_week_best = {}
+		for i in range(paid, tier):
+			_add_currency(result, ExamData.TIERS[i]["weekly"])
+		exam_week_best[exam_id] = maxi(paid, tier)
+	return result
+
+
+func _add_currency(target: Dictionary, bundle: Dictionary) -> void:
+	for key in ["coins", "beri"]:
+		target[key] = int(target.get(key, 0)) + int(bundle.get(key, 0))
+
+
+## Đội địch của một chế độ; dùng chung cho vào trận và tính lực chiến đề xuất.
+func enemy_team_for(mode: String, stage: int) -> Array:
+	if mode == "campaign":
+		return VoyageData.stage(clampi(stage, 1, VoyageData.stage_count()))["enemies"]
+	if mode == "tower":
+		return TowerData.floor_info(clampi(stage, 1, TowerData.FLOORS))["enemies"]
 	if mode == "boss":
-		enemy_team = ["kaido", "kaido", "shanks", "sabo", "ace", "reiju"]
-		scale = 1.25
-	else:
-		var offset := posmod((stage - 1) * 2, enemy_ids.size())
-		for i in range(GameData.TEAM_SIZE_MAX):
-			enemy_team.append(enemy_ids[(offset + i) % enemy_ids.size()])
-		scale = campaign_enemy_scale(stage) if mode == "campaign" else 1.0
+		return ["kaido", "kaido", "shanks", "sabo", "ace", "reiju"]
+	var enemies: Array = ["chopper", "jinbei", "reiju", "zoro", "sabo", "ace", "shanks", "kaido"]
+	var result: Array = []
+	var offset: int = posmod((stage - 1) * 2, enemies.size())
+	for i in range(GameData.TEAM_SIZE_MAX):
+		result.append(enemies[(offset + i) % enemies.size()])
+	return result
+
+
+func enemy_scale_for(mode: String, stage: int) -> float:
+	if mode == "tower":
+		return TowerData.enemy_scale(stage)
+	return campaign_enemy_scale(stage) if mode == "campaign" else (1.25 if mode == "boss" else 1.0)
+
+
+func recommended_campaign_cp(stage: int, mode: String = "campaign") -> int:
+	return _enemy_team_cp(enemy_team_for(mode, stage), enemy_scale_for(mode, stage))
+
+
+func _enemy_team_cp(enemy_team: Array, scale: float) -> int:
 	var cp := 0
 	for id_variant in enemy_team:
 		var id := String(id_variant)
@@ -1278,9 +2035,9 @@ func recommended_campaign_cp(stage: int, mode: String = "campaign") -> int:
 func campaign_difficulty_color(stage: int, mode: String = "campaign") -> Color:
 	var recommended := maxi(1, recommended_campaign_cp(stage, mode))
 	var ratio := float(calcTeamCP(team)) / float(recommended)
-	if ratio >= 1.15:
+	if ratio >= 1.38:
 		return Color("75df95")
-	if ratio >= 0.90:
+	if ratio >= 0.78:
 		return Color("ffdf78")
 	return Color("ff7777")
 
@@ -1297,6 +2054,124 @@ func support_team_bonus() -> Dictionary:
 	for stat in fractional:
 		result[stat] = int(round(float(fractional[stat])))
 	return result
+
+
+# ----------------------------------------------------------------------
+#  Tàu (ShipData)
+# ----------------------------------------------------------------------
+func _empty_crew() -> Array:
+	var result: Array = []
+	result.resize(ShipData.SLOTS)
+	result.fill("")
+	return result
+
+
+## Bỏ id lạ, id trùng, người của đội chính và người ở ô chưa mở.
+func _clean_ship_crew() -> void:
+	var cleaned := _empty_crew()
+	for i in range(mini(ship_crew.size(), ship_slots)):
+		var id := String(ship_crew[i])
+		if id != "" and owned.has(id) and not team.has(id) and not cleaned.has(id):
+			cleaned[i] = id
+	ship_crew = cleaned
+
+
+## Cộng thêm từ tàu cho mỗi thành viên đội chính.
+func ship_team_bonus() -> Dictionary:
+	var result: Dictionary = ShipData.level_bonus(ship_level, ship_stars)
+	var crew := ship_crew_bonus()
+	for stat in result:
+		result[stat] = int(result[stat]) + int(crew[stat])
+	return result
+
+
+func ship_crew_bonus() -> Dictionary:
+	var result := {"hp": 0, "atk": 0, "mag": 0, "def": 0}
+	var rate := ShipData.crew_rate(ship_level)
+	for stat in ShipData.unlocked_stats(ship_stars):
+		var total := 0.0
+		for id in ship_crew:
+			if String(id) != "" and owned.has(String(id)) and not team.has(String(id)):
+				total += character_primary_stat(String(id), stat)
+		result[stat] = int(round(total * rate))
+	return result
+
+
+## Mọi phần cộng phẳng cho đội chính: đội cổ vũ và tàu.
+func team_stat_bonus() -> Dictionary:
+	var result := support_team_bonus()
+	var ship := ship_team_bonus()
+	for stat in result:
+		result[stat] = int(result[stat]) + int(ship[stat])
+	return result
+
+
+func ship_level_cost() -> int:
+	return 0 if ship_level >= int(ShipData.tier(ship_stars)["max_level"]) else ShipData.level_cost(ship_level)
+
+
+## Nâng tối đa times cấp; trả về số cấp đã lên.
+func upgrade_ship(times: int = 1) -> int:
+	var gained := 0
+	while gained < times:
+		var cost := ship_level_cost()
+		if cost <= 0 or int(items.get("wood", 0)) < cost:
+			break
+		items["wood"] = int(items["wood"]) - cost
+		ship_level += 1
+		gained += 1
+	if gained > 0:
+		items_changed.emit()
+		save_game()
+	return gained
+
+
+func can_promote_ship() -> bool:
+	if ship_stars >= ShipData.TIERS.size() or ship_level < int(ShipData.tier(ship_stars)["max_level"]):
+		return false
+	var next := ShipData.tier(ship_stars + 1)
+	return int(items.get("wood", 0)) >= int(next["wood"]) and coins >= int(next["coins"])
+
+
+func promote_ship() -> bool:
+	if not can_promote_ship():
+		return false
+	var next := ShipData.tier(ship_stars + 1)
+	if not spend_coins(int(next["coins"])):
+		return false
+	items["wood"] = int(items["wood"]) - int(next["wood"])
+	ship_stars += 1
+	items_changed.emit()
+	save_game()
+	return true
+
+
+func can_unlock_ship_slot() -> bool:
+	return ship_slots < ShipData.SLOTS and ship_level >= ShipData.slot_level(ship_slots) and int(items.get("ship_blueprint", 0)) > 0
+
+
+func unlock_ship_slot() -> bool:
+	if not can_unlock_ship_slot():
+		return false
+	items["ship_blueprint"] = int(items["ship_blueprint"]) - 1
+	ship_slots += 1
+	items_changed.emit()
+	save_game()
+	return true
+
+
+## Đặt người vào ô; id rỗng để bỏ trống. Đặt người đang ở ô khác thì đổi chỗ.
+func set_ship_crew(slot: int, id: String) -> bool:
+	if slot < 0 or slot >= ship_slots or (id != "" and (not owned.has(id) or team.has(id))):
+		return false
+	_clean_ship_crew()
+	var previous := ship_crew.find(id) if id != "" else -1
+	if previous >= 0:
+		ship_crew[previous] = ship_crew[slot]
+	ship_crew[slot] = id
+	save_game()
+	roster_changed.emit()
+	return true
 
 
 func raise_character_star(id: String) -> bool:
@@ -1806,6 +2681,7 @@ func _clear_support_for_combat_team() -> void:
 	for slot in range(support_team.size()):
 		if team.has(String(support_team[slot])):
 			support_team[slot] = ""
+	_clean_ship_crew()
 
 
 # ======================================================================
@@ -1956,7 +2832,10 @@ func begin_battle(mode: String, stage: int = 1) -> bool:
 		return false
 	var battle_weekday := int(Time.get_datetime_dict_from_system().get("weekday", 0))
 	if mode == "campaign":
-		if stage < 1 or stage > campaign_stage or not spend_energy(GameData.ENERGY_CAMPAIGN_COST):
+		if not VoyageData.has_stage(stage) or stage > campaign_stage or not spend_energy(GameData.ENERGY_CAMPAIGN_COST):
+			return false
+	elif mode == "tower":
+		if not is_impel_down_unlocked() or not TowerData.has_floor(stage) or stage > tower_floor + 1:
 			return false
 	elif mode == "weekday_dungeon":
 		if not is_feature_unlocked("weekday_dungeon") or not spend_energy(GameData.ENERGY_DUNGEON_COST):
@@ -1966,27 +2845,30 @@ func begin_battle(mode: String, stage: int = 1) -> bool:
 			return false
 		if not begin_activity(mode):
 			return false
-	var enemies: Array = ["chopper", "jinbei", "reiju", "zoro", "sabo", "ace", "shanks", "kaido"]
-	var enemy_team: Array = []
-	var offset: int = posmod((stage - 1) * 2, enemies.size())
-	for i in range(GameData.TEAM_SIZE_MAX):
-		enemy_team.append(enemies[(offset + i) % enemies.size()])
-	if mode == "boss":
-		enemy_team = ["kaido", "kaido", "shanks", "sabo", "ace", "reiju"]
 	pending_battle = {
 		"team_a": team.duplicate(),
 		"team_a_positions": team_positions.duplicate(),
-		"team_b": enemy_team,
+		"team_b": enemy_team_for(mode, stage),
 		"mode": mode,
 		"stage": stage,
 		"battle_weekday": battle_weekday,
-		"enemy_scale": campaign_enemy_scale(stage) if mode == "campaign" else (1.25 if mode == "boss" else 1.0),
+		"enemy_scale": enemy_scale_for(mode, stage),
 	}
+	if mode == "campaign":
+		var info := VoyageData.stage(stage)
+		pending_battle["weather"] = info["weather"]
+		pending_battle["boss_rule"] = info["boss_rule"]
+	elif mode == "tower":
+		var floor_info := TowerData.floor_info(stage)
+		pending_battle["weather"] = floor_info["rule"]
+		pending_battle["boss_rule"] = floor_info["boss_rule"]
+	_add_ship_rules(pending_battle)
 	SceneManager.change_scene(GameData.SCENE_BATTLE)
 	return true
 
 
-func open_activities() -> void:
+func open_activities(tab: String = "") -> void:
+	pending_activity_tab = tab
 	SceneManager.change_scene(GameData.SCENE_ACTIVITIES)
 
 
@@ -2041,12 +2923,354 @@ func track(event_name: String, amount: int = 1) -> void:
 	if amount <= 0:
 		return
 	_refresh_daily_counters()
+	refresh_weekly_cycle()
 	for quest in GameData.DAILY_QUESTS:
 		if String(quest["event"]) != event_name:
 			continue
 		var quest_id := String(quest["id"])
 		daily_progress[quest_id] = mini(int(quest["target"]), int(daily_progress.get(quest_id, 0)) + amount)
+	for wq in EVENT_DATA.WEEKLY_QUESTS:
+		var ev := String(wq["event"])
+		var matches := ev == event_name or (ev == "campaign_any" and event_name in ["campaign_win", "campaign_sweep"])
+		if not matches:
+			continue
+		var wq_id := String(wq["id"])
+		weekly_progress[wq_id] = mini(int(wq["target"]), int(weekly_progress.get(wq_id, 0)) + amount)
 	save_game()
+
+
+# ======================================================================
+#  SĂN BOSS TRUY NÃ · THỬ THÁCH TUẦN · CHỢ ĐỔI QUÀ SỰ KIỆN
+# ======================================================================
+func _refresh_event_boss_daily() -> void:
+	var current_date := today()
+	if event_boss_date == current_date:
+		return
+	event_boss_date = current_date
+	event_boss_attempts = 0
+	event_boss_wins_today = 0
+	event_boss_milestones_claimed = {}
+	save_game()
+
+
+func event_boss_attempts_left() -> int:
+	_refresh_event_boss_daily()
+	return maxi(0, EVENT_DATA.BOSS_DAILY_LIMIT - event_boss_attempts)
+
+
+func event_boss_recommended_cp(boss_id: String) -> int:
+	var b: Dictionary = EVENT_DATA.boss_by_id(boss_id)
+	if b.is_empty():
+		return 0
+	return _enemy_team_cp(b["enemies"], float(b["scale"]))
+
+
+func begin_event_boss(boss_id: String) -> bool:
+	_refresh_event_boss_daily()
+	var b: Dictionary = EVENT_DATA.boss_by_id(boss_id)
+	if b.is_empty() or not has_valid_team():
+		return false
+	if player_level < int(b["unlock_level"]) or event_boss_attempts_left() <= 0:
+		return false
+	# Lượt chỉ bị trừ khi thắng (finish_battle): thua hay bỏ trận được đánh lại.
+	pending_battle = {
+		"team_a": team.duplicate(),
+		"team_a_positions": team_positions.duplicate(),
+		"team_b": b["enemies"].duplicate(),
+		"mode": "event_boss",
+		"event_boss_id": boss_id,
+		"event_boss_name": String(b["name"]),
+		"weather": String(b["weather"]),
+		"boss_rule": String(b["boss_rule"]),
+		"enemy_scale": float(b["scale"]),
+	}
+	_add_ship_rules(pending_battle)
+	SceneManager.change_scene(GameData.SCENE_BATTLE)
+	return true
+
+
+func can_claim_event_boss_milestone(count: int) -> bool:
+	_refresh_event_boss_daily()
+	if bool(event_boss_milestones_claimed.get(str(count), false)):
+		return false
+	return event_boss_wins_today >= count
+
+
+func claim_event_boss_milestone(count: int) -> Dictionary:
+	if not can_claim_event_boss_milestone(count):
+		return {}
+	for m in EVENT_DATA.BOSS_DAILY_MILESTONES:
+		if int(m["count"]) == count:
+			event_boss_milestones_claimed[str(count)] = true
+			var reward: Dictionary = m["reward"].duplicate(true)
+			grant_bundle(reward)
+			return reward
+	return {}
+
+
+func refresh_weekly_cycle() -> void:
+	var cycle := _current_spend_event_cycle_id()
+	if weekly_cycle_id == cycle:
+		return
+	weekly_cycle_id = cycle
+	weekly_progress = {}
+	weekly_claimed = {}
+	weekly_points = 0
+	weekly_point_claimed = {}
+	exchange_bought = {}
+
+
+func claim_weekly_quest(quest_id: String) -> Dictionary:
+	refresh_weekly_cycle()
+	if bool(weekly_claimed.get(quest_id, false)):
+		return {}
+	for wq in EVENT_DATA.WEEKLY_QUESTS:
+		if String(wq["id"]) != quest_id:
+			continue
+		if int(weekly_progress.get(quest_id, 0)) < int(wq["target"]):
+			return {}
+		weekly_claimed[quest_id] = true
+		weekly_points += int(wq["points"])
+		var reward: Dictionary = wq["reward"].duplicate(true)
+		grant_bundle(reward)
+		return reward
+	return {}
+
+
+func claim_weekly_point_milestone(points: int) -> Dictionary:
+	refresh_weekly_cycle()
+	if weekly_points < points or bool(weekly_point_claimed.get(str(points), false)):
+		return {}
+	for m in EVENT_DATA.WEEKLY_POINT_MILESTONES:
+		if int(m["points"]) == points:
+			weekly_point_claimed[str(points)] = true
+			var reward: Dictionary = m["reward"].duplicate(true)
+			grant_bundle(reward)
+			return reward
+	return {}
+
+
+func exchange_bought_count(offer_id: String) -> int:
+	refresh_weekly_cycle()
+	return int(exchange_bought.get(offer_id, 0))
+
+
+func buy_exchange_offer(offer_id: String) -> Dictionary:
+	refresh_weekly_cycle()
+	for offer in EVENT_DATA.EXCHANGE_OFFERS:
+		if String(offer["id"]) != offer_id:
+			continue
+		var bought := exchange_bought_count(offer_id)
+		var cost := int(offer["cost"])
+		if bought >= int(offer["limit"]) or int(items.get("event_badge", 0)) < cost:
+			return {}
+		items["event_badge"] = int(items["event_badge"]) - cost
+		exchange_bought[offer_id] = bought + 1
+		items_changed.emit()
+		var reward: Dictionary = offer["reward"].duplicate(true)
+		grant_bundle(reward)
+		return reward
+	return {}
+
+
+func has_event_notification() -> bool:
+	_refresh_event_boss_daily()
+	refresh_weekly_cycle()
+	if has_claimable_spend_event() or can_claim_sp_choice() or can_claim_login():
+		return true
+	for m in EVENT_DATA.BOSS_DAILY_MILESTONES:
+		if can_claim_event_boss_milestone(int(m["count"])):
+			return true
+	for wq in EVENT_DATA.WEEKLY_QUESTS:
+		var qid := String(wq["id"])
+		if not bool(weekly_claimed.get(qid, false)) and int(weekly_progress.get(qid, 0)) >= int(wq["target"]):
+			return true
+	for pm in EVENT_DATA.WEEKLY_POINT_MILESTONES:
+		var pts := int(pm["points"])
+		if weekly_points >= pts and not bool(weekly_point_claimed.get(str(pts), false)):
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- Đấu Trường Hải Tặc (Arena)
+func _refresh_arena_daily() -> void:
+	var day := today()
+	if arena_date != day:
+		arena_date = day
+		arena_attempts_used = 0
+
+
+func arena_attempts_left() -> int:
+	_refresh_arena_daily()
+	return maxi(0, ARENA_DATA.DAILY_ATTEMPTS - arena_attempts_used)
+
+
+func arena_opponents() -> Array:
+	return ARENA_DATA.generate_opponents(arena_rank, arena_refresh_salt)
+
+
+func arena_opponent_cp(opponent: Dictionary) -> int:
+	return _enemy_team_cp(opponent.get("enemies", []), float(opponent.get("scale", 1.0)))
+
+
+func refresh_arena_opponents() -> void:
+	arena_refresh_salt += 1
+	save_game()
+
+
+func begin_arena_battle(opponent: Dictionary) -> bool:
+	_refresh_arena_daily()
+	if arena_attempts_left() <= 0 or team.is_empty():
+		return false
+	var target_rank := int(opponent.get("rank", arena_rank))
+	var enemies: Array = opponent.get("enemies", [])
+	if enemies.is_empty():
+		return false
+	# Lượt chỉ bị trừ khi thắng (finish_battle): thua hay bỏ trận được đánh lại.
+	pending_battle = {
+		"mode": "arena",
+		"arena_target_rank": target_rank,
+		"arena_opponent_name": String(opponent.get("name", "Đối thủ")),
+		"arena_reward": opponent.get("reward", {}).duplicate(true),
+		"team_a": team.duplicate(),
+		"team_a_positions": team_positions.duplicate(),
+		"team_b": enemies.duplicate(),
+		"enemy_scale": float(opponent.get("scale", 1.0)),
+	}
+	_add_ship_rules(pending_battle)
+	save_game()
+	return true
+
+
+func can_claim_arena_daily() -> bool:
+	return arena_daily_claimed_date != today()
+
+
+func claim_arena_daily() -> Dictionary:
+	if not can_claim_arena_daily():
+		return {}
+	arena_daily_claimed_date = today()
+	var tier := ARENA_DATA.tier_for_rank(arena_rank)
+	var reward := {
+		"coins": int(tier["daily_coins"]),
+		"beri": int(tier["daily_beri"]),
+		"items": {"event_badge": int(tier["daily_badges"])},
+	}
+	grant_bundle(reward)
+	save_game()
+	return reward
+
+
+func can_claim_arena_milestone(rank: int) -> bool:
+	return arena_best_rank <= rank and not bool(arena_milestones_claimed.get(str(rank), false))
+
+
+func claim_arena_milestone(rank: int) -> Dictionary:
+	if not can_claim_arena_milestone(rank):
+		return {}
+	for m in ARENA_DATA.BEST_RANK_MILESTONES:
+		if int(m["rank"]) == rank:
+			arena_milestones_claimed[str(rank)] = true
+			var reward: Dictionary = m["reward"].duplicate(true)
+			grant_bundle(reward)
+			save_game()
+			return reward
+	return {}
+
+
+func has_arena_notification() -> bool:
+	if can_claim_arena_daily():
+		return true
+	for m in ARENA_DATA.BEST_RANK_MILESTONES:
+		if can_claim_arena_milestone(int(m["rank"])):
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- Đồ Giám Nhân Vật (Codex)
+func can_claim_codex(id: String) -> bool:
+	return owned.has(id) and not bool(codex_claimed.get(id, false))
+
+
+func claim_codex(id: String) -> Dictionary:
+	if not can_claim_codex(id):
+		return {}
+	var tier := GameData.char_tier(id)
+	var reward: Dictionary = ARENA_DATA.CODEX_REWARD_BY_TIER.get(tier, {"coins": 80, "beri": 1500}).duplicate(true)
+	codex_claimed[id] = true
+	grant_bundle(reward)
+	save_game()
+	return reward
+
+
+func claim_all_codex() -> Dictionary:
+	var total_coins := 0
+	var total_beri := 0
+	var count := 0
+	for id in owned:
+		if can_claim_codex(String(id)):
+			var tier := GameData.char_tier(String(id))
+			var reward: Dictionary = ARENA_DATA.CODEX_REWARD_BY_TIER.get(tier, {"coins": 80, "beri": 1500})
+			codex_claimed[String(id)] = true
+			total_coins += int(reward.get("coins", 0))
+			total_beri += int(reward.get("beri", 0))
+			count += 1
+	if count == 0:
+		return {}
+	var bundle := {"coins": total_coins, "beri": total_beri, "count": count}
+	grant_bundle({"coins": total_coins, "beri": total_beri})
+	save_game()
+	return bundle
+
+
+func codex_claimed_count() -> int:
+	return codex_claimed.size()
+
+
+func can_claim_codex_milestone(count: int) -> bool:
+	return codex_claimed.size() >= count and not bool(codex_milestones_claimed.get(str(count), false))
+
+
+func claim_codex_milestone(count: int) -> Dictionary:
+	if not can_claim_codex_milestone(count):
+		return {}
+	for m in ARENA_DATA.CODEX_MILESTONES:
+		if int(m["count"]) == count:
+			codex_milestones_claimed[str(count)] = true
+			var reward: Dictionary = m["reward"].duplicate(true)
+			grant_bundle(reward)
+			save_game()
+			return reward
+	return {}
+
+
+func has_codex_notification() -> bool:
+	for id in owned:
+		if can_claim_codex(String(id)):
+			return true
+	for m in ARENA_DATA.CODEX_MILESTONES:
+		if can_claim_codex_milestone(int(m["count"])):
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- Ước Nguyện Chiêu Mộ (Wishlist)
+func gacha_wishlist_id(tier: String) -> String:
+	return String(gacha_wishlist.get(tier, ""))
+
+
+func set_gacha_wishlist(tier: String, id: String) -> bool:
+	if tier != "UR" and tier != "SP":
+		return false
+	if id == "":
+		gacha_wishlist.erase(tier)
+		save_game()
+		return true
+	if not GameData.ids_by_tier(tier).has(id):
+		return false
+	gacha_wishlist[tier] = id
+	save_game()
+	return true
 
 
 func claim_daily_quest(quest_id: String) -> bool:
@@ -2124,6 +3348,7 @@ func shake_jar() -> Dictionary:
 	else:
 		jar_pity_chest += 1
 	grant_bundle(prize["bundle"])
+	track("jar_shake", 1)
 	items_changed.emit()
 	return prize
 
@@ -2158,11 +3383,14 @@ func claim_quest(quest_id: String, target: int, reward: int) -> bool:
 
 
 ## Gọi khi trận kết thúc. outcome: "win" | "lose" | "draw". Trả về số coin nhận.
-func finish_battle(outcome: String, surviving_heroes: int = -1) -> Dictionary:
+## `rounds`: số lượt của trận, dùng cho mục tiêu sao của ải.
+func finish_battle(outcome: String, surviving_heroes: int = -1, rounds: int = 0) -> Dictionary:
 	var reward_bundle: Dictionary = {}
 	var mode: String = String(pending_battle.get("mode", "skirmish"))
 	if bool(pending_battle.get("training", false)):
 		return reward_bundle
+	if mode == "logpose" and outcome != "win":
+		_finish_log_battle(false, {})
 	if outcome == "win":
 		total_wins += 1
 		daily_wins += 1
@@ -2174,22 +3402,66 @@ func finish_battle(outcome: String, surviving_heroes: int = -1) -> Dictionary:
 				var team_ids: Array = pending_battle.get("team_a", [])
 				var total_heroes := team_ids.size()
 				var fallen_heroes := maxi(0, total_heroes - maxi(0, surviving_heroes)) if surviving_heroes >= 0 else total_heroes
-				var earned_stars := 3 if fallen_heroes == 0 else (2 if fallen_heroes == 1 else 1)
-				var best_stars := maxi(campaign_star_rating(completed_stage), earned_stars)
-				campaign_stage_stars[str(completed_stage)] = best_stars
-				reward_bundle["stars_earned"] = earned_stars
-				reward_bundle["best_stars"] = best_stars
+				var bounty_before := bounty()
 				var stage_key := str(completed_stage)
+				# Ba sao là ba mục tiêu độc lập (VoyageData), cộng dồn qua nhiều lần chơi.
+				var earned_mask := VoyageData.stars_mask(completed_stage, team_ids, fallen_heroes, rounds)
+				var best_mask := campaign_star_mask(completed_stage) | earned_mask
+				campaign_star_masks[stage_key] = best_mask
+				campaign_stage_stars[stage_key] = VoyageData.star_count(best_mask)
+				reward_bundle["stars_earned"] = VoyageData.star_count(earned_mask)
+				reward_bundle["best_stars"] = VoyageData.star_count(best_mask)
+				reward_bundle["stars_mask"] = earned_mask
 				if not bool(campaign_first_clear_claimed.get(stage_key, false)):
 					campaign_first_clear_claimed[stage_key] = true
 					reward_bundle["coins"] = 100 + completed_stage * 20
+				reward_bundle["items"] = {"wood": 20 + completed_stage * 2}
+				if completed_stage >= campaign_stage and completed_stage % VoyageData.STAGES_PER_CHAPTER == 0:
+					reward_bundle["items"]["ship_blueprint"] = 1
 				campaign_stage = maxi(campaign_stage, completed_stage + 1)
+				reward_bundle["bounty_gained"] = bounty() - bounty_before
+				track("campaign_win", 1)
+			"event_boss":
+				_refresh_event_boss_daily()
+				var boss_id := String(pending_battle.get("event_boss_id", ""))
+				var boss_info: Dictionary = EVENT_DATA.boss_by_id(boss_id)
+				if not boss_info.is_empty():
+					event_boss_attempts += 1
+					event_boss_wins_today += 1
+					track("event_boss_win", 1)
+					reward_bundle = boss_info["reward"].duplicate(true)
+			"arena":
+				_refresh_arena_daily()
+				arena_attempts_used += 1
+				var target_rank := int(pending_battle.get("arena_target_rank", arena_rank))
+				var old_rank := arena_rank
+				if target_rank > 0 and target_rank < arena_rank:
+					arena_rank = target_rank
+					arena_best_rank = mini(arena_best_rank, arena_rank)
+				var opp_reward: Dictionary = pending_battle.get("arena_reward", {})
+				reward_bundle = opp_reward.duplicate(true)
+				if arena_rank < old_rank:
+					reward_bundle["arena_rank_up"] = old_rank - arena_rank
+					reward_bundle["arena_new_rank"] = arena_rank
+			"tower":
+				var cleared_floor := int(pending_battle.get("stage", 1))
+				if cleared_floor == tower_floor + 1:
+					reward_bundle = TowerData.reward(cleared_floor)
+					tower_floor = cleared_floor
+					reward_bundle["bounty_gained"] = BountyData.PER_TOWER_FLOOR
+			"exam":
+				var bounty_before_exam := bounty()
+				reward_bundle = _finish_exam(String(pending_battle.get("exam_id", "")), int(pending_battle.get("exam_tier", 1)))
+				reward_bundle["bounty_gained"] = bounty() - bounty_before_exam
+			"logpose":
+				reward_bundle = _finish_log_battle(true, pending_battle.get("result_hp", {}))
 			"trial":
 				reward_bundle["beri"] = int(GameData.ACTIVITY_BERI_REWARDS["trial"])
+				reward_bundle["items"] = {"wood": 60}
 				track("trial_win", 1)
 			"boss":
 				reward_bundle["beri"] = int(GameData.ACTIVITY_BERI_REWARDS["boss"])
-				reward_bundle["items"] = {"meat": 1}
+				reward_bundle["items"] = {"meat": 1, "wood": 120}
 			"weekday_dungeon":
 				var weekday := int(pending_battle.get("battle_weekday", 0))
 				var stone_stage := clampi(campaign_stage - 1, 1, 30)

@@ -3,11 +3,20 @@
 [ext_resource type="Script" uid="uid://dxbv4bbfy5agb" path="res://battle.gd" id="1_ip7xm"]
 [ext_resource type="Texture2D" uid="uid://c3q5g557xy5uu" path="res://background.jpg" id="2_oxp8w"]
 
+[sub_resource type="Shader" id="Shader_fade"]
+code = "shader_type canvas_item;
+// Mờ dần mép dưới để ảnh sân nối liền với lớp nền phía sau.
+void fragment() { COLOR.a *= 1.0 - smoothstep(0.86, 1.0, UV.y); }"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fade"]
+shader = SubResource("Shader_fade")
+
 [node name="Battle" type="Node2D" unique_id=1446117390]
 script = ExtResource("1_ip7xm")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=103839237]
 z_index = -10
-position = Vector2(606, 233)
-scale = Vector2(0.57552093, 0.65185183)
+material = SubResource("ShaderMaterial_fade")
+position = Vector2(576, 233)
+scale = Vector2(0.62, 0.65185183)
 texture = ExtResource("2_oxp8w")

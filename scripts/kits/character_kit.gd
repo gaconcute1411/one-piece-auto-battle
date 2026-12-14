@@ -106,6 +106,10 @@ func before_hp_loss(_b: Node, _t: Dictionary, amount: int, _source_uid: int) -> 
 func after_hp_loss(_b: Node, _t: Dictionary, _hp_lost: int, _source_uid: int) -> void:
 	pass
 
+## A direct, non-extra hit has finished applying HP loss to its actual recipient.
+func after_direct_hp_loss(_b: Node, _a: Dictionary, _t: Dictionary, _hp_lost: int, _opts: Dictionary) -> void:
+	pass
+
 ## Phản ứng khi `t` bị `a` đánh trúng bằng một đòn thường hoặc kỹ năng (không tính đòn phụ).
 func on_hit_by(_b: Node, _a: Dictionary, _t: Dictionary, _dmg: int) -> void:
 	pass
@@ -115,4 +119,8 @@ func on_hit_by(_b: Node, _a: Dictionary, _t: Dictionary, _dmg: int) -> void:
 
 ## Cuối mỗi kỹ năng của `u`, sau khi phần số liệu đã xử lý xong.
 func on_cast(_b: Node, _u: Dictionary, _key: String, _sk: Dictionary, _targets: Array) -> void:
+	pass
+
+## Called for every unit after an action's cast resolves, including units that reacted during it.
+func on_action_end(_b: Node, _u: Dictionary, _action_id: int) -> void:
 	pass

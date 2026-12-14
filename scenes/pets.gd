@@ -1,7 +1,8 @@
 extends Control
-## Pet roster: one selected pet provides its per-level bonuses to the team.
+## Pet đồng hành: chọn một pet đang kích hoạt để cộng chỉ số theo cấp cho toàn đội.
 
-const TIER_COLORS := {"SS": Color("ff966d"), "S": Color("e687ff"), "A": Color("7fa8e8"), "B": Color("64c99b"), "C": Color("aeb9c9")}
+const TIER_RARITY := {"SS": "red", "S": "purple", "A": "blue", "B": "green", "C": "green"}
+const TIER_COLORS := {"SS": Color("ff966d"), "S": Color("e687ff"), "A": Color("7fa8e8"), "B": Color("7dff63"), "C": Color("d8bd94")}
 
 
 func _ready() -> void:
@@ -9,91 +10,97 @@ func _ready() -> void:
 		UIKit.toast(self, "Pet mở ở Cấp Thuyền Trưởng %d." % GameState.feature_unlock_level("pets"))
 		SceneManager.change_scene(GameData.SCENE_LOBBY)
 		return
-	UIKit.add_background(self, 0.58)
+	_build()
+
+
+func _build() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	var content := HakiUI.titled_screen(self, "ĐỒNG HÀNH PET", [HakiUI.coin_counter(), HakiUI.beri_counter()], func(): SceneManager.change_scene(GameData.SCENE_ROSTER))
+
 	var root := VBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 26
-	root.offset_right = -26
-	root.offset_top = 20
-	root.offset_bottom = -22
-	root.add_theme_constant_override("separation", 14)
-	add_child(root)
-	root.add_child(_header())
-	root.add_child(UIKit.label("Chọn một pet đồng hành. Pet đang chọn cộng chỉ số theo cấp cho toàn đội.", 15, UIKit.MUTED_COLOR))
+	root.add_theme_constant_override("separation", 8)
+	content.add_child(root)
+
+	root.add_child(HakiUI.text("Chọn một pet đồng hành. Pet đang chọn cộng chỉ số theo cấp cho toàn đội.", 14, HakiUI.CREAM))
+
 	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
+
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_right", 10)
+	scroll.add_child(margin)
+
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(grid)
+	margin.add_child(grid)
+
 	for pet_id in GameData.PETS:
-		var pet: Dictionary = GameData.PETS[pet_id]
-		var accent: Color = TIER_COLORS.get(String(pet.get("tier", "C")), Color("7fa8e8"))
-		grid.add_child(_pet_card(String(pet_id), accent))
+		grid.add_child(_pet_card(String(pet_id)))
 
 
-func _header() -> Control:
-	var row := HBoxContainer.new()
-	var back := UIKit.button("‹ Nhân vật", Color("3c465c"), 18, Vector2(145, 46))
-	back.pressed.connect(func(): SceneManager.change_scene(GameData.SCENE_ROSTER))
-	row.add_child(back)
-	var title := UIKit.label("ĐỒNG HÀNH PET", 30, Color("a9dcff"), HORIZONTAL_ALIGNMENT_CENTER)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(title)
-	row.add_child(CoinBar.new())
-	return row
-
-
-func _pet_card(pet_id: String, accent: Color) -> Control:
+func _pet_card(pet_id: String) -> Control:
 	var pet: Dictionary = GameData.PETS[pet_id]
 	var level: int = int(GameState.pet_levels.get(pet_id, 1))
-	var panel := UIKit.panel(Color(0.05, 0.08, 0.14, 0.94), 18, accent, 3)
+	var tier := String(pet.get("tier", "C"))
+	var accent: Color = TIER_COLORS.get(tier, HakiUI.CREAM)
+	var active := GameState.active_pet == pet_id
+
+	var panel := HakiUI.panel("card")
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.custom_minimum_size = Vector2(320, 350)
+	panel.custom_minimum_size = Vector2(0, 344)
+
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 5)
 	panel.add_child(col)
-	var portrait := Panel.new()
-	portrait.custom_minimum_size = Vector2(128, 128)
-	portrait.add_theme_stylebox_override("panel", UIKit.style(accent.darkened(0.55), 64, accent, 3, 0.0))
-	portrait.clip_contents = true
+
 	var icon_path := "res://assets/pets/%s.png" % pet_id
-	if ResourceLoader.exists(icon_path):
-		var icon := TextureRect.new()
-		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture = load(icon_path) as Texture2D
-		portrait.add_child(icon)
-	else:
-		var icon := UIKit.label(String(pet["name"]).substr(0, 1), 72, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		portrait.add_child(icon)
-	col.add_child(portrait)
-	col.add_child(UIKit.label(String(pet["name"]), 25, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
-	col.add_child(UIKit.label("BẬC %s · CẤP %d/%d" % [String(pet.get("tier", "C")), level, GameData.PET_MAX_LEVEL], 15, accent, HORIZONTAL_ALIGNMENT_CENTER))
-	col.add_child(UIKit.label(String(pet["role"]), 15, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
-	col.add_child(UIKit.label(String(pet["description"]), 12, UIKit.MUTED_COLOR, HORIZONTAL_ALIGNMENT_CENTER))
-	col.add_child(UIKit.label(_pet_bonus_text(pet.get("per_level", {}), level), 14, Color("a9e8d8"), HORIZONTAL_ALIGNMENT_CENTER))
+	var holder := CenterContainer.new()
+	var icon := HakiUI.item_icon(icon_path, String(TIER_RARITY.get(tier, "orange")), 96.0, "Lv%d" % level, not HakiUI.has_own_frame(icon_path))
+	holder.add_child(icon)
+	col.add_child(holder)
+
+	var name_lbl := HakiUI.text(String(pet["name"]), 19, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	name_lbl.clip_text = true
+	col.add_child(name_lbl)
+
+	col.add_child(HakiUI.text("BẬC %s · CẤP %d/%d" % [tier, level, GameData.PET_MAX_LEVEL], 13, accent, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(HakiUI.wrapped(String(pet["role"]), 13, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(HakiUI.wrapped(String(pet["description"]), 12, HakiUI.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(HakiUI.wrapped(_pet_bonus_text(pet.get("per_level", {}), level), 13, HakiUI.GREEN, HORIZONTAL_ALIGNMENT_CENTER))
+
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(spacer)
-	var active := GameState.active_pet == pet_id
-	var equip := UIKit.button("ĐANG ĐỒNG HÀNH" if active else "CHỌN PET", Color("2f8d75") if active else Color("425775"), 16, Vector2(260, 48))
+
+	var equip := HakiUI.button("ĐANG ĐỒNG HÀNH" if active else "CHỌN PET", "grey" if active else "green", Vector2(0, 42), 14)
+	equip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	equip.disabled = active
 	equip.pressed.connect(_choose_pet.bind(pet_id))
 	col.add_child(equip)
+
 	var cost: int = int(GameData.PET_UPGRADE_COST.get(level, 0))
-	var upgrade := UIKit.button("NÂNG CẤP · %d Beri" % cost if level < GameData.PET_MAX_LEVEL else "ĐÃ TỐI ĐA", Color("956d2c"), 16, Vector2(260, 46))
-	upgrade.disabled = level >= GameData.PET_MAX_LEVEL or GameState.beri < cost
+	var maxed := level >= GameData.PET_MAX_LEVEL
+	var can_upgrade := not maxed and GameState.beri >= cost
+	var upgrade_text := "ĐÃ TỐI ĐA" if maxed else "NÂNG CẤP · %s Beri" % HakiUI.number(cost)
+	var upgrade := HakiUI.button(upgrade_text, "orange" if can_upgrade else "grey", Vector2(0, 42), 14)
+	upgrade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	upgrade.disabled = not can_upgrade
 	upgrade.pressed.connect(_upgrade_pet.bind(pet_id))
 	col.add_child(upgrade)
+
+	if active:
+		HakiUI.select_glow(panel)
 	return panel
 
 
@@ -108,18 +115,18 @@ func _pet_bonus_text(bonus: Dictionary, level: int) -> String:
 			parts.append("%s +%.1f%%" % [String(labels[stat]), value * 100.0])
 		else:
 			parts.append("%s +%d" % [String(labels[stat]), roundi(value)])
-	return "\n".join(parts)
+	return " · ".join(parts)
 
 
 func _choose_pet(pet_id: String) -> void:
 	GameState.equip_pet(pet_id)
-	SceneManager.change_scene(GameData.SCENE_PETS)
+	_build()
 
 
 func _upgrade_pet(pet_id: String) -> void:
 	var level: int = int(GameState.pet_levels.get(pet_id, 1))
 	var cost: int = int(GameData.PET_UPGRADE_COST.get(level, 0))
 	if not GameState.upgrade_pet(pet_id):
-		UIKit.toast(self, "Không đủ Beri hoặc pet đã đạt cấp tối đa. Cần %d Beri." % cost)
+		UIKit.toast(self, "Không đủ Beri hoặc pet đã đạt cấp tối đa. Cần %s Beri." % HakiUI.number(cost))
 		return
-	SceneManager.change_scene(GameData.SCENE_PETS)
+	_build()

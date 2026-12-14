@@ -8,6 +8,7 @@ extends Node2D
 #  - Hiệu ứng giảm 1 lượt khi kết thúc lượt của chủ sở hữu.
 
 const CHARACTER_ANIMATIONS = preload("res://scripts/character_animations.gd")
+const BATTLE_HUD := preload("res://scripts/ui/battle_hud.gd")
 # Set to false to restore the original static PNG sprites without changing combat mechanics.
 const USE_CHARACTER_ANIMATIONS: bool = true
 const MARCO_TEAM_FLASH: Texture2D = preload("res://animations/marco/ult_fx/team_flash.png")
@@ -77,7 +78,7 @@ var team_a_position_by_id: Dictionary = {}
 var units: Array = []
 var log_lines: Array = []
 var log_label: Label
-var banner_label: Label
+var hud: Node2D = null   # BATTLE_HUD; null khi mô phỏng
 var result_label: Label
 var restart_button: Button
 var stats_button: Button
@@ -120,21 +121,41 @@ var ulti_cutin_panel: Polygon2D = null
 var ulti_cutin_glow: Line2D = null
 var ulti_cutin_portrait: Polygon2D = null
 var ulti_cutin_name: Label = null
+var ulti_cutin_skill: Label = null      # tên chiêu chữ lửa
+var ulti_cutin_lines: Node2D = null     # vệt tốc độ sau lưng nhân vật
 
+## Đỉnh đầu nằm cao bao nhiêu lần chiều cao chuẩn, cho nhân vật có thế đứng khác thường.
+const CUTIN_HEAD := {"zoro": 0.78, "chopper": 1.1}
+## Màu khung chiêu cuối theo năng lực; nhân vật không có tên ở đây dùng đỏ.
+const CUTIN_COLORS := {
+	"marco": "38b6ff", "aokiji": "7fdcff", "enel": "ffd83a", "akainu": "ff4a1c", "garp": "4d7dff",
+	"doflamingo": "ff5fb4", "jozu": "8fe3f5", "kizaru": "ffe045", "sengoku": "ffb62e", "shirahoshi": "ff8fc4",
+	"kuma": "c79bff", "mansherry": "8ee06a", "oden": "e8562b", "big_mom": "ff5c9d", "boa_hancock": "ff3d7f",
+	"vivi": "4fd0e8", "whitebeard": "e9e2c4", "mihawk": "a8d94a", "law": "ffd02e", "dragon": "3ddc84",
+	"ivankov": "c15cff", "magellan": "a64dff", "buggy": "ff5a3c", "rayleigh": "e0b25a", "teach": "7a4dff",
+}
 const ULT_CUTIN_IN_TIME := 0.18
 const ULT_CUTIN_HOLD_TIME := 0.62
 const ULT_CUTIN_OUT_TIME := 0.20
 
+func _audio() -> Node:
+	return get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+
+
 func _ready() -> void:
 	battle_context = GameState.pending_battle
-	# Giữ tốc độ đã chọn nếu vào từ trận trước; time_scale lỡ kẹt ở mức hit-stop thì về x1
-	game_speed = clampi(int(round(Engine.time_scale)), 1, 3)
+	# Giữ tốc độ đã chọn nếu vào từ trận trước; mặc định lấy theo Cài đặt nếu có.
+	var audio := _audio()
+	var fallback_speed := int(audio.get("default_battle_speed")) if audio != null else int(round(Engine.time_scale))
+	game_speed = clampi(fallback_speed, 1, 3)
 	Engine.time_scale = float(game_speed)
 
 	build_background()
 	build_ui()
 	if not setup_battle():
 		return
+	if hud != null:
+		hud.show_formations()
 
 	await _pause(1.0)
 	await run_battle()
@@ -179,12 +200,14 @@ func setup_battle() -> bool:
 				make_unit(team_b_ids[i], 1, int(auto_slots_b[i]), count_b)
 			)
 
+	BattleRules.setup(self)
 	apply_start_passives()
+	BattleRules.after_passives(self)
 
 	for u in units:
 		refresh_unit(u)
 
-	add_log("Tran dau sap bat dau...")
+	add_log("Trận đấu sắp bắt đầu...")
 	return true
 
 
@@ -264,9 +287,22 @@ func build_background() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 
-	if ResourceLoader.exists(BACKGROUND_PATH):
+	var battlefield_data := preload("res://scripts/data/battlefield_data.gd")
+	var bg_path := String(battlefield_data.path_for(battle_context))
+	var bg_tex: Texture2D = null
+	if ResourceLoader.exists(bg_path):
+		bg_tex = load(bg_path) as Texture2D
+	if bg_tex == null and bg_path != BACKGROUND_PATH and ResourceLoader.exists(BACKGROUND_PATH):
+		bg_path = BACKGROUND_PATH
+		bg_tex = load(BACKGROUND_PATH) as Texture2D
+
+	var marineford_overlay := get_node_or_null("Sprite2D") as Sprite2D
+	if marineford_overlay != null:
+		marineford_overlay.visible = (bg_path == BACKGROUND_PATH)
+
+	if bg_tex != null:
 		var pic = TextureRect.new()
-		pic.texture = load(BACKGROUND_PATH)
+		pic.texture = bg_tex
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		pic.size = Vector2(1152, 648)
@@ -283,27 +319,42 @@ func build_background() -> void:
 
 
 func build_ui() -> void:
-	var title = Label.new()
-	title.text = ("HUẤN LUYỆN %d vs %d" if _is_training() else "AUTO BATTLE %d vs %d") % [
-		team_a_ids.size(),
-		team_b_ids.size()
+	var title_text := ("HUẤN LUYỆN %d vs %d" if _is_training() else "AUTO BATTLE %d vs %d") % [
+		battle_context.get("team_a", team_a_ids).size(),
+		battle_context.get("team_b", team_b_ids).size()
 	]
-	title.position = Vector2(440, 8)
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_constant_override("outline_size", 6)
-	add_child(title)
-
-	banner_label = Label.new()
-	banner_label.position = Vector2(0, 48)
-	banner_label.size = Vector2(1152, 50)
-	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner_label.add_theme_constant_override("outline_size", 8)
-	banner_label.modulate.a = 0.0
-	banner_label.z_index = 20
-	add_child(banner_label)
+	match String(battle_context.get("mode", "")):
+		"campaign":
+			var stage_info := VoyageData.stage(int(battle_context.get("stage", 1)))
+			if not stage_info.is_empty():
+				title_text = "ẢI %s · %s" % [stage_info["label"], VoyageData.chapter(int(stage_info["chapter"]))["name"]]
+		"tower":
+			title_text = "NGỤC · TẦNG %d" % int(battle_context.get("stage", 1))
+		"exam":
+			title_text = "KỲ THI · %s" % String(ExamData.TIERS[int(battle_context.get("exam_tier", 1)) - 1]["name"])
+		"logpose":
+			title_text = "LOG POSE · %d/%d" % [int(battle_context.get("stage", 1)), LogPoseData.BATTLES]
+		"event_boss":
+			title_text = "SĂN BOSS · %s" % String(battle_context.get("event_boss_name", "THỦ LĨNH"))
+		"arena":
+			title_text = "ĐẤU TRƯỜNG · %s" % String(battle_context.get("arena_opponent_name", "ĐỐI THỦ"))
+	_build_rules_label()
+	if not simulating:
+		# Đội hình lấy từ pending_battle vì build_ui chạy trước setup_battle.
+		if battle_context.has("team_a"):
+			team_a_ids = battle_context["team_a"].duplicate()
+			team_b_ids = battle_context["team_b"].duplicate()
+		var has_rules: bool = not BattleRules.weather(self).is_empty() or not BattleRules.boss_rule(self).is_empty()
+		hud = BATTLE_HUD.new()
+		add_child(hud)
+		var leader_name := String(GameData.CHARACTERS.get(String(team_b_ids[0]), {}).get("name", "Đối thủ"))
+		hud.setup(self, title_text, String(battle_context.get("arena_opponent_name", "Hình nộm" if _is_training() else "Băng " + leader_name)),
+			"Thủ lĩnh" if String(battle_context.get("boss_rule", "")) != "" else "Đối thủ", has_rules)
 
 	log_label = Label.new()
-	log_label.position = Vector2(432, 564)
+	# Nhật ký chữ chỉ hiện khi huấn luyện; trận thường đã có tên chiêu và số bay.
+	log_label.visible = _is_training()
+	log_label.position = Vector2(432, 520)
 	log_label.size = Vector2(288, 70)
 	log_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	log_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -320,61 +371,88 @@ func build_ui() -> void:
 	result_label.visible = false
 	add_child(result_label)
 
-	restart_button = Button.new()
-	restart_button.text = "Chơi lại"
-	restart_button.size = Vector2(160, 50)
+	restart_button = HakiUI.button("Chơi lại", "orange", Vector2(160, 48), 16)
+	restart_button.size = Vector2(160, 48)
 	restart_button.position = Vector2(496, 380)
 	restart_button.z_index = 30
 	restart_button.visible = false
-	restart_button.pressed.connect(func(): get_tree().reload_current_scene())
+	restart_button.pressed.connect(_restart_battle)
 	add_child(restart_button)
 
-	stats_button = Button.new()
-	stats_button.text = "THỐNG KÊ"
-	stats_button.size = Vector2(132, 36)
-	stats_button.position = Vector2(16, 8)
+	# Bốn nút nằm giữa mép dưới, nhường thanh trên cho HP hai đội.
+	stats_button = HakiUI.button("THỐNG KÊ", "blue", Vector2(78, 32), 11)
+	stats_button.size = Vector2(78, 32)
+	stats_button.position = Vector2(407, 610)
 	stats_button.z_index = 30
 	stats_button.visible = true
 	stats_button.pressed.connect(toggle_combat_stats)
 	add_child(stats_button)
 
-	speed_button = Button.new()
-	speed_button.text = "Tốc độ: x%d" % game_speed
-	speed_button.size = Vector2(130, 36)
-	speed_button.position = Vector2(1000, 8)
+	speed_button = HakiUI.button("TỐC ĐỘ x%d" % game_speed, "orange", Vector2(78, 32), 11)
+	speed_button.size = Vector2(78, 32)
+	speed_button.position = Vector2(653, 610)
 	speed_button.z_index = 30
 	speed_button.pressed.connect(on_speed_pressed)
 	add_child(speed_button)
-	var formation_button := Button.new()
-	formation_button.text = "BỐ TRẬN"
-	formation_button.size = Vector2(132, 36)
-	formation_button.position = Vector2(852, 8)
+
+	var formation_button := HakiUI.button("BỐ TRẬN", "blue", Vector2(78, 32), 11)
+	formation_button.size = Vector2(78, 32)
+	formation_button.position = Vector2(495, 610)
 	formation_button.z_index = 30
-	formation_button.add_theme_font_size_override("font_size", 15)
-	formation_button.add_theme_stylebox_override("normal", UIKit.style(Color("315c70"), 8, Color("b5e7f1"), 1, 5.0))
-	formation_button.add_theme_stylebox_override("hover", UIKit.style(Color("427c91"), 8, Color("e2f9ff"), 1, 5.0))
-	formation_button.add_theme_stylebox_override("pressed", UIKit.style(Color("244657"), 8, Color("b5e7f1"), 1, 5.0))
 	formation_button.pressed.connect(_open_formation)
 	add_child(formation_button)
+
 	if _is_training():
-		var leave_button := Button.new()
-		leave_button.text = "KẾT THÚC HUẤN LUYỆN"
-		leave_button.size = Vector2(184, 36)
-		leave_button.position = Vector2(654, 8)
+		var leave_button := HakiUI.button("KẾT THÚC", "red", Vector2(78, 32), 11)
+		leave_button.size = Vector2(78, 32)
+		leave_button.position = Vector2(574, 610)
 		leave_button.z_index = 30
 		leave_button.pressed.connect(_leave_training)
 		add_child(leave_button)
 	else:
-		skip_button = Button.new()
-		skip_button.text = "BỎ QUA ẢI"
-		skip_button.size = Vector2(126, 36)
-		skip_button.position = Vector2(708, 8)
+		skip_button = HakiUI.button("BỎ QUA", "green", Vector2(78, 32), 11)
+		skip_button.size = Vector2(78, 32)
+		skip_button.position = Vector2(574, 610)
 		skip_button.z_index = 30
-		skip_button.add_theme_font_size_override("font_size", 14)
-		skip_button.add_theme_stylebox_override("normal", UIKit.style(Color("247746"), 8, Color("9df0ae"), 1, 4.0))
-		skip_button.add_theme_stylebox_override("hover", UIKit.style(Color("329856"), 8, Color("d5ffdc"), 1, 4.0))
 		skip_button.pressed.connect(_skip_battle)
 		add_child(skip_button)
+
+
+## Dòng nhắc thời tiết và luật boss đang áp dụng (BattleRules); trận thường không có gì để hiện.
+func _build_rules_label() -> void:
+	if simulating:
+		return
+	var lines: Array[String] = []
+	var names: Array[String] = []
+	for rule in [BattleRules.weather(self), BattleRules.boss_rule(self)]:
+		if not rule.is_empty():
+			names.append(String(rule["name"]))
+			lines.append("%s · %s" % [rule["name"], rule["description"]])
+	if lines.is_empty():
+		return
+	var rules_box := HakiUI.inset(5.0, Color(0.12, 0.06, 0.03, 0.78))
+	rules_box.position = Vector2(176, 90)
+	rules_box.custom_minimum_size = Vector2(800, 0)
+	rules_box.size = Vector2(800, 28)
+	rules_box.z_index = 19
+	var rules_label := HakiUI.wrapped("\n".join(lines), 13, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	rules_box.add_child(rules_label)
+	add_child(rules_box)
+	# Đọc xong thì thu về tên luật để không che đầu nhân vật hàng trên; di chuột vào xem lại đầy đủ.
+	var chip := HakiUI.inset(3.0, Color(0.12, 0.06, 0.03, 0.78))
+	chip.add_child(HakiUI.text("  ".join(names.map(func(n): return "◆ " + n)), 12, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	chip.tooltip_text = "\\n".join(lines)
+	chip.mouse_filter = Control.MOUSE_FILTER_STOP
+	chip.position = Vector2(436, 90)
+	chip.custom_minimum_size = Vector2(280, 0)
+	chip.z_index = 19
+	chip.modulate.a = 0.0
+	add_child(chip)
+	var fold := rules_box.create_tween()
+	fold.tween_interval(5.0)
+	fold.tween_property(rules_box, "modulate:a", 0.0, 0.3)
+	fold.parallel().tween_property(chip, "modulate:a", 1.0, 0.3)
+	fold.tween_callback(rules_box.hide)
 
 
 var game_speed: int = 1   # toc do nguoi choi chon (1..3), khong bi hit-stop lam sai lech
@@ -386,7 +464,7 @@ func on_speed_pressed() -> void:
 	# Dang hit-stop thi de hit-stop tu khoi phuc ve game_speed khi xong
 	if not hit_stop_active:
 		Engine.time_scale = float(game_speed)
-	speed_button.text = "Tốc độ: x%d" % game_speed
+	speed_button.text = "TỐC ĐỘ x%d" % game_speed
 
 
 func _skip_battle() -> void:
@@ -394,7 +472,7 @@ func _skip_battle() -> void:
 		return
 	skip_mode = true
 	skip_button.disabled = true
-	skip_button.text = "ĐANG BỎ QUA…"
+	skip_button.text = "ĐANG TUA…"
 	skip_button.add_theme_stylebox_override("disabled", UIKit.style(Color("285b3c"), 8, Color("82c991"), 1, 4.0))
 	speed_button.disabled = true
 	add_log("Đang mô phỏng nhanh trận đấu…")
@@ -424,6 +502,8 @@ func toggle_combat_stats() -> void:
 
 
 func show_combat_stats() -> void:
+	if simulating:
+		return
 	stats_layer = CanvasLayer.new()
 	stats_layer.layer = 100
 	add_child(stats_layer)
@@ -432,56 +512,48 @@ func show_combat_stats() -> void:
 	stats_layer.add_child(overlay)
 	var dim := ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.025, 0.035, 0.06, 0.82)
+	dim.color = Color(0.04, 0.02, 0.01, 0.78)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.add_child(dim)
 
-	var panel := PanelContainer.new()
-	panel.position = Vector2(156.0, 58.0)
-	panel.size = Vector2(840.0, 532.0)
-	panel.add_theme_stylebox_override("panel", UIKit.style(Color("15263a"), 14, Color("75c9e8"), 2, 8.0))
+	var panel := HakiUI.panel("wood_panel")
+	panel.position = Vector2(146.0, 50.0)
+	panel.size = Vector2(860.0, 548.0)
 	overlay.add_child(panel)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 7)
+	content.add_theme_constant_override("separation", 8)
 	panel.add_child(content)
 
-	var heading := Label.new()
-	heading.text = "THỐNG KÊ TRẬN ĐẤU"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 25)
-	heading.add_theme_color_override("font_color", Color("f5d77e"))
-	content.add_child(heading)
-	var note := Label.new()
-	note.text = "Sát thương tính theo HP thực mất (không gồm sát thương bị khiên hấp thụ). Hồi phục tính lượng HP thực nhận."
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 12)
-	note.add_theme_color_override("font_color", Color("c5d3df"))
-	content.add_child(note)
+	content.add_child(HakiUI.text("THỐNG KÊ TRẬN ĐẤU", 23, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	content.add_child(HakiUI.wrapped("Sát thương tính theo HP thực mất (không gồm sát thương bị khiên hấp thụ). Hồi phục tính lượng HP thực nhận.", 12, HakiUI.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+
+	var table_box := HakiUI.inset(10.0)
+	table_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(table_box)
+	var table_col := VBoxContainer.new()
+	table_col.add_theme_constant_override("separation", 5)
+	table_box.add_child(table_col)
 
 	var header := HBoxContainer.new()
-	content.add_child(header)
-	header.add_child(_combat_stat_cell("NHÂN VẬT", 245.0, Color("a9dced"), HORIZONTAL_ALIGNMENT_LEFT, true))
+	table_col.add_child(header)
+	header.add_child(_combat_stat_cell("NHÂN VẬT", 245.0, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	header.add_child(_combat_stat_cell("GÂY RA", 150.0, Color("ffb1a7"), HORIZONTAL_ALIGNMENT_RIGHT, true))
-	header.add_child(_combat_stat_cell("HỒI PHỤC", 150.0, Color("a9f0bd"), HORIZONTAL_ALIGNMENT_RIGHT, true))
+	header.add_child(_combat_stat_cell("HỒI PHỤC", 150.0, HakiUI.GREEN, HORIZONTAL_ALIGNMENT_RIGHT, true))
 	header.add_child(_combat_stat_cell("SÁT THƯƠNG NHẬN", 170.0, Color("e0c7ff"), HORIZONTAL_ALIGNMENT_RIGHT, true))
 
 	var separator := HSeparator.new()
-	content.add_child(separator)
+	table_col.add_child(separator)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content.add_child(scroll)
+	table_col.add_child(scroll)
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 3)
 	scroll.add_child(rows)
 
 	for team_id in [0, 1]:
-		var team_title := Label.new()
-		team_title.text = "ĐỘI %s" % ("A · TRÁI" if team_id == 0 else "B · PHẢI")
-		team_title.add_theme_font_size_override("font_size", 16)
-		team_title.add_theme_color_override("font_color", Color("76d9f5") if team_id == 0 else Color("ff9b91"))
+		var team_title := HakiUI.text("ĐỘI %s" % ("A · TRÁI" if team_id == 0 else "B · PHẢI"), 15, Color("76d9f5") if team_id == 0 else Color("ff9b91"))
 		rows.add_child(team_title)
 		for unit in units:
 			if int(unit["team"]) != team_id:
@@ -490,15 +562,13 @@ func show_combat_stats() -> void:
 			var row := HBoxContainer.new()
 			rows.add_child(row)
 			var state_suffix := " · Gục" if not bool(unit["alive"]) else ""
-			row.add_child(_combat_stat_cell(String(unit["name"]) + state_suffix, 245.0, Color("f1f4f7"), HORIZONTAL_ALIGNMENT_LEFT))
+			row.add_child(_combat_stat_cell(String(unit["name"]) + state_suffix, 245.0, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_LEFT))
 			row.add_child(_combat_stat_cell(_format_combat_number(int(stats.get("damage_dealt", 0))), 150.0, Color("ffd0c8"), HORIZONTAL_ALIGNMENT_RIGHT))
 			var heal_text := _format_combat_number(int(stats.get("healing", 0))) if unit_has_healing_skill(unit) else "—"
 			row.add_child(_combat_stat_cell(heal_text, 150.0, Color("c8f5d4"), HORIZONTAL_ALIGNMENT_RIGHT))
 			row.add_child(_combat_stat_cell(_format_combat_number(int(stats.get("damage_taken", 0))), 170.0, Color("ddcaff"), HORIZONTAL_ALIGNMENT_RIGHT))
 
-	var close_button := Button.new()
-	close_button.text = "ĐÓNG"
-	close_button.custom_minimum_size = Vector2(150.0, 38.0)
+	var close_button := HakiUI.button("ĐÓNG", "orange", Vector2(160, 44), 16)
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_button.pressed.connect(toggle_combat_stats)
 	content.add_child(close_button)
@@ -530,25 +600,50 @@ func _format_combat_number(value: int) -> String:
 
 
 func show_banner(u: Dictionary, sk: Dictionary, is_ult: bool) -> void:
-	if instant:
+	if instant or simulating:
 		return
-	banner_label.text = "%s - %s" % [u["name"], sk["name"]]
-	banner_label.add_theme_font_size_override("font_size", 36 if is_ult else 26)
-	banner_label.add_theme_color_override("font_color", Color(1, 0.85, 0.2) if is_ult else Color.WHITE)
-	banner_label.modulate.a = 1.0
-	var tw = create_tween()
-	tw.tween_interval(0.9)
-	tw.tween_property(banner_label, "modulate:a", 0.0, 0.4)
+	var audio := _audio()
+	if audio != null:
+		audio.call("play_sfx", "ult" if is_ult else "skill")
+		if is_ult:
+			audio.call("play_sfx", "ult_boom")
+	# Chiêu cuối đã có tên trong khung cắt chéo (play_ultimate_cutin).
+	if hud != null and not is_ult:
+		hud.show_skill(String(sk["name"]), int(u["team"]))
 
+
+var float_recent: Array = []   # chữ bay vừa hiện: [{pos, ms}]
 
 func float_text(pos: Vector2, text: String, color: Color, size: int = 24) -> void:
-	if instant:
+	if instant or simulating:
 		return
+	var audio := _audio()
+	if audio != null:
+		if text.begins_with("+"):
+			audio.call("play_sfx", "heal")
+		elif text.begins_with("Khiên"):
+			audio.call("play_sfx", "shield")
+		elif text.contains("CRIT") or (text.begins_with("-") and text.ends_with("!")):
+			audio.call("play_sfx", "crit")
+		elif text.begins_with("-"):
+			audio.call("play_sfx", "hit")
+		elif text == "GỤC!" or text == "K.O.":
+			audio.call("play_sfx", "ko")
+	# Số hiện sát nhau trong cùng khoảnh khắc thì xếp chồng lên, không đè chữ.
+	var now := Time.get_ticks_msec()
+	float_recent = float_recent.filter(func(entry): return now - int(entry["ms"]) < 420)
+	for _try in 5:
+		if not float_recent.any(func(entry): return absf(entry["pos"].x - pos.x) < 95.0 and absf(entry["pos"].y - pos.y) < 24.0):
+			break
+		pos.y -= 25.0
+	float_recent.append({"pos": pos, "ms": now})
 	var lbl = Label.new()
 	lbl.text = text
 	lbl.position = pos
+	lbl.add_theme_font_override("font", HakiUI.display_font())
 	lbl.add_theme_font_size_override("font_size", size)
-	lbl.add_theme_constant_override("outline_size", 6)
+	lbl.add_theme_constant_override("outline_size", 7)
+	lbl.add_theme_color_override("font_outline_color", Color("1c0b04"))
 	lbl.modulate = color
 	lbl.z_index = 10
 	add_child(lbl)
@@ -835,10 +930,10 @@ func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 	if id == "training_dummy":
 		u["name"] = "Hình nộm %d" % (slot + 1)
 	# [META] Cộng chỉ số theo số sao (chỉ đội người chơi, chỉ khi vào trận từ sảnh)
-	if team == 0 and battle_context.has("team_a"):
+	if team == 0 and battle_context.has("team_a") and not bool(battle_context.get("base_stats", false)):
 		var bonus: Dictionary = GameState.character_flat_bonus(id)
 		var percent_bonus: Dictionary = GameState.character_percent_bonus(id)
-		var support_bonus: Dictionary = GameState.support_team_bonus()
+		var support_bonus: Dictionary = GameState.team_stat_bonus()
 		for k in ["hp", "atk", "mag", "def"]:
 			u[k] = int(round((float(d[k]) + float(bonus.get(k, 0))) * (1.0 + float(percent_bonus.get(k, 0.0))))) + int(support_bonus.get(k, 0))
 		var secondary_flat: Dictionary = GameState.character_secondary_flat_bonus(id)
@@ -904,42 +999,58 @@ func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 	root.add_child(body)
 
 	var name_label = Label.new()
-	name_label.text = u["name"]
-	name_label.position = Vector2(-BAR_W / 2, -float(u["h"]) - 26)
+	# "Chopper · Monster Point" → "Chopper": tên dạng dài sẽ tràn mép màn hình.
+	name_label.text = String(u["name"]).get_slice(" · ", 0)
+	name_label.size = Vector2(140, 18)
+	name_label.position = Vector2(-70, -18)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.add_theme_font_size_override("font_size", 13)
+	name_label.add_theme_color_override("font_color", HakiUI.CREAM)
 	name_label.add_theme_constant_override("outline_size", 5)
+	name_label.z_index = 5
 	root.add_child(name_label)
 
 	var bar_bg = ColorRect.new()
 	bar_bg.size = Vector2(BAR_W, 8)
 	bar_bg.position = Vector2(-BAR_W / 2, 6)
 	bar_bg.color = Color(0.2, 0.2, 0.2)
+	bar_bg.z_index = 5
 	root.add_child(bar_bg)
 
 	var bar = ColorRect.new()
 	bar.size = Vector2(BAR_W, 8)
 	bar.position = bar_bg.position
 	bar.color = Color(0.3, 0.9, 0.3)
+	bar.z_index = 5
 	root.add_child(bar)
 
 	var shield_bar = ColorRect.new()
 	shield_bar.size = Vector2(0, 3)
 	shield_bar.position = Vector2(-BAR_W / 2, 2)
 	shield_bar.color = Color(0.6, 0.85, 1.0)
+	shield_bar.z_index = 5
 	root.add_child(shield_bar)
 
 	var energy_bar = ColorRect.new()
 	energy_bar.size = Vector2(0, 4)
 	energy_bar.position = Vector2(-BAR_W / 2, 16)
 	energy_bar.color = Color(1.0, 0.8, 0.2)
+	energy_bar.z_index = 5
 	root.add_child(energy_bar)
 
 	var status_label = Label.new()
-	status_label.size = Vector2(BAR_W * 2, 16)
-	status_label.position = Vector2(-BAR_W, 21)
-	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_font_size_override("font_size", 12)
-	status_label.add_theme_constant_override("outline_size", 4)
+	status_label.visible = false
 	root.add_child(status_label)
+
+	var status_box: HBoxContainer = null
+	if not simulating:
+		status_box = HBoxContainer.new()
+		status_box.position = Vector2(-68, 22)
+		status_box.size = Vector2(136, 20)
+		status_box.alignment = BoxContainer.ALIGNMENT_CENTER
+		status_box.add_theme_constant_override("separation", 3)
+		status_box.z_index = 6
+		root.add_child(status_box)
 
 	u["node"] = root
 	u["body"] = body
@@ -948,6 +1059,8 @@ func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 	u["shield_bar"] = shield_bar
 	u["energy_bar"] = energy_bar
 	u["status_label"] = status_label
+	u["status_box"] = status_box
+	u["_status_sig"] = ""
 	u["home"] = root.position
 	u["redirect_counts"] = {}
 	u["store"] = 0
@@ -963,25 +1076,113 @@ func refresh_unit(u: Dictionary) -> void:
 	u["bar"].size.x = BAR_W * float(u["hp"]) / float(u["max_hp"])
 	u["shield_bar"].size.x = BAR_W * minf(1.0, float(u["shield"]) / float(u["max_hp"]))
 	u["energy_bar"].size.x = BAR_W * float(u["energy"]) / 100.0
-	if not u["alive"]:
-		u["status_label"].text = ""
+	if simulating:
 		return
-	var parts = []
+	var box: HBoxContainer = u.get("status_box")
+	if not is_instance_valid(box):
+		return
+	if not u["alive"]:
+		if String(u.get("_status_sig", "")) != "":
+			u["_status_sig"] = ""
+			for child in box.get_children():
+				box.remove_child(child)
+				child.queue_free()
+		return
+	var entries := _collect_status_entries(u)
+	var sig_parts: Array[String] = []
+	for e in entries:
+		sig_parts.append("%s|%s|%s" % [e["icon"], e["count"], e["tip"]])
+	var sig := ";".join(sig_parts)
+	if sig == String(u.get("_status_sig", "")):
+		return
+	u["_status_sig"] = sig
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+	var shown := mini(entries.size(), 5)
+	for i in range(shown):
+		box.add_child(_make_status_badge(entries[i]))
+	if entries.size() > 5:
+		var extra_tips: Array[String] = []
+		for i in range(5, entries.size()):
+			extra_tips.append(String(entries[i]["tip"]))
+		var more := PanelContainer.new()
+		more.custom_minimum_size = Vector2(22, 18)
+		more.mouse_filter = Control.MOUSE_FILTER_PASS
+		more.tooltip_text = "\n".join(extra_tips)
+		more.add_theme_stylebox_override("panel", UIKit.style(Color("2b190d", 0.9), 4, HakiUI.GOLD, 1, 1.0))
+		more.add_child(HakiUI.text("+%d" % (entries.size() - 5), 10, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+		box.add_child(more)
+
+
+func _collect_status_entries(u: Dictionary) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
 	for f in u["fx"]:
 		if f.get("hidden", false):
 			continue
-		if f["t"] == "poison":
-			parts.append("Độc x%d" % f["stacks"])
-		else:
-			parts.append(str(f.get("label", f["t"])))
+		var t := String(f.get("t", ""))
+		var label := String(f.get("label", t))
+		var icon := "up"
+		var tint := HakiUI.GREEN
+		var count := ""
+		if t == "poison":
+			icon = "effect_res"
+			tint = Color("6ce85a")
+			count = str(int(f.get("stacks", 1)))
+			label = "Độc ×%s" % count
+		elif t in ["burn", "magma_scorch"]:
+			icon = "rage"
+			tint = Color("ff8238")
+		elif t in ["stun", "freeze", "petrify", "silence", "taunt"]:
+			icon = "lock"
+			tint = Color("7fe3ff") if t == "freeze" else Color("ffd36a")
+		elif t == "bleed":
+			icon = "hp"
+			tint = Color("ff5757")
+		elif t in ["regen", "heal"]:
+			icon = "hp"
+			tint = HakiUI.GREEN
+		elif t == "mod":
+			var stat := String(f.get("stat", ""))
+			var pct := float(f.get("pct", 0.0))
+			icon = {"atk": "atk", "mag": "mag", "def": "def", "spd": "spd", "crit": "crit", "crit_dmg": "crit_dmg", "accuracy": "accuracy", "evasion": "evasion", "effect_res": "effect_res", "taken": "def"}.get(stat, "up")
+			var is_good := (pct < 0.0) if stat == "taken" else (pct >= 0.0)
+			tint = HakiUI.GREEN if is_good else Color("ff7070")
+		entries.append({"icon": icon, "tint": tint, "count": count, "tip": label})
 	for k in u["stacks"]:
-		if u["stacks"][k] > 0:
-			parts.append("%s x%d" % [STACK_NAMES.get(k, k), u["stacks"][k]])
+		var n := int(u["stacks"][k])
+		if n > 0:
+			var sname := String(STACK_NAMES.get(k, k))
+			entries.append({"icon": "star", "tint": HakiUI.GOLD, "count": str(n), "tip": "%s ×%d" % [sname, n]})
 	if u["id"] == "garp" and int(u["stacks"].get("heroic_haki", 0)) >= 3:
-		parts.append("Toàn Lực")
-	if u["shield"] > 0:
-		parts.append("Khiên")
-	u["status_label"].text = " ".join(parts)
+		entries.append({"icon": "power", "tint": Color("ffb84d"), "count": "", "tip": "Toàn Lực"})
+	if int(u["shield"]) > 0:
+		entries.append({"icon": "def", "tint": Color("7be0ff"), "count": "", "tip": "Khiên: %s" % HakiUI.number(int(u["shield"]))})
+	return entries
+
+
+func _make_status_badge(entry: Dictionary) -> Control:
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(18, 18)
+	holder.mouse_filter = Control.MOUSE_FILTER_PASS
+	holder.tooltip_text = String(entry["tip"])
+	var bg := Panel.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_theme_stylebox_override("panel", UIKit.style(Color("1c1008", 0.85), 4, entry["tint"], 1, 0.0))
+	holder.add_child(bg)
+	var icon := HakiUI.stat_icon(String(entry["icon"]), 14.0)
+	icon.position = Vector2(2, 2)
+	icon.modulate = entry["tint"]
+	holder.add_child(icon)
+	var count := String(entry["count"])
+	if count != "":
+		var lbl := HakiUI.text(count, 10, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
+		lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		lbl.offset_top = -12
+		lbl.offset_right = -1
+		holder.add_child(lbl)
+	return holder
 
 
 func refresh_all() -> void:
@@ -1050,7 +1251,7 @@ func strongest_buff(u: Dictionary, stat: String) -> float:
 
 func is_negative(f: Dictionary) -> bool:
 	var k = f["t"]
-	if k in ["bleed", "burn", "magma_scorch", "poison", "shock", "stun", "taunt", "silence", "confusion", "chill", "petrify", "exhaustion"]:
+	if k in ["bleed", "burn", "magma_scorch", "poison", "shock", "stun", "taunt", "silence", "confusion", "chill", "petrify", "exhaustion", "oden_scar"]:
 		return true
 	if k == "mod":
 		var p = float(f["pct"])
@@ -1065,8 +1266,8 @@ func get_stat(u: Dictionary, stat: String) -> float:
 	if stat == "poison_out":
 		return 1.0 + 0.08 * stack(u, "venom_core")
 	var pct = fx_sum(u, stat)
-	var lost = 1.0 - hp_frac(u)
-	var lost_steps = int(floor(lost / 0.1 + 0.0001))   # mỗi 10% HP đã mất
+	if stat == "def":
+		pct += minf(fx_sum(u, "oden_s2_def_down"), -0.20 if has_fx(u, "oden_scar") else 0.0)
 	if u["id"] == "zoro" and stat == "atk":
 		pct += 0.05 * stack(u, "ashura")
 	elif u["id"] == "zoro" and stat == "def":
@@ -1081,12 +1282,6 @@ func get_stat(u: Dictionary, stat: String) -> float:
 		pct += 0.05 * stack(u, "haki_mastery")
 	elif u["id"] == "rayleigh" and stat == "crit":
 		pct += 0.04 * stack(u, "haki_mastery")
-	elif u["id"] == "oden" and stat == "atk":
-		pct += 0.04 * mini(6, lost_steps)
-	elif u["id"] == "oden" and stat == "crit":
-		pct += 0.03 * mini(6, lost_steps)
-	elif u["id"] == "oden" and stat == "crit_dmg":
-		pct += 0.06 * mini(6, lost_steps)
 	elif u["id"] == "magellan" and stat == "poison_out":
 		pct += 0.08 * stack(u, "venom_core")
 	elif u["id"] == "reiju" and stat == "mag":
@@ -1249,7 +1444,9 @@ func redirect_damage(a: Dictionary, t: Dictionary, dmg: int, opts: Dictionary) -
 				action_blocks[str(t["uid"])] = int(p["uid"])
 			var factor: float = 1.0 if bool(f.get("raw", false)) else protector_factor(a, t, p, opts)
 			float_text(popup_pos(t), "Chặn đòn", Color(0.6, 0.85, 1.0), 18)
-			take_redirected(a, p, int(round(float(dmg) * factor * (1.0 - float(f.get("reduce", 0.0))))), opts)
+			var block_intercept_opts: Dictionary = opts.duplicate()
+			block_intercept_opts["action_block_intercept"] = true
+			take_redirected(a, p, int(round(float(dmg) * factor * (1.0 - float(f.get("reduce", 0.0))))), block_intercept_opts)
 			return 0
 	# Hộ vệ: nhận thay một phần, tổng không quá REDIRECT_CAP.
 	var moved_pct: float = 0.0
@@ -1320,11 +1517,18 @@ func guard_pick(t: Dictionary, p: Dictionary, pool: String) -> int:
 func take_redirected(a: Dictionary, p: Dictionary, amount: int, opts: Dictionary) -> void:
 	if amount <= 0 or not p["alive"]:
 		return
+	var hp_before_redirect: int = int(p["hp"])
 	var redirected_opts: Dictionary = opts.duplicate()
 	redirected_opts["redirected"] = true
 	var dmg: int = kit(p).modify_incoming(self, a, p, amount, redirected_opts)
 	var old_shield: int = int(p["shield"])
 	apply_damage(p, dmg, false, int(a["uid"]), redirected_opts)
+	var actual_redirected_hp_loss: int = maxi(0, hp_before_redirect - int(p["hp"]))
+	var is_action_block: bool = bool(opts.get("action_block_intercept", false))
+	if actual_redirected_hp_loss > 0 and is_action_block and not bool(opts.get("extra", false)):
+		var block_opts: Dictionary = opts.duplicate()
+		block_opts.erase("redirected")
+		kit(a).after_direct_hp_loss(self, a, p, actual_redirected_hp_loss, block_opts)
 	kit(p).after_hit_taken(self, a, p, dmg, old_shield, redirected_opts)
 	if a["id"] == "garp" and not bool(opts.get("extra", false)) and ((old_shield > 0 and int(p["shield"]) <= 0) or not p["alive"]):
 		a["garp_qualified_action_id"] = action_id
@@ -1503,7 +1707,7 @@ func move_to(u: Dictionary, pos: Vector2, t: float) -> void:
 # nhưng thêm splash, ví dụ Entei của Ace và Vagabond Drill của Jinbei).
 func cast_is_area(sk: Dictionary, targets: Array) -> bool:
 	var target_type: String = str(sk.get("target", "enemy"))
-	if target_type in ["enemy_all", "ally_all", "enemy_row", "enemy_column", "enemy_front", "enemy_back", "enemy_low_two", "ally_low_two", "ally_high_atk_and_low_hp"]:
+	if target_type in ["enemy_all", "ally_all", "enemy_row", "enemy_column", "enemy_oden_column", "enemy_front", "enemy_back", "enemy_low_two", "ally_low_two", "ally_high_atk_and_low_hp"]:
 		return true
 	if sk.has("splash"):
 		return true
@@ -1839,11 +2043,15 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 			return
 		var dmg: int
 		if kind == "bleed":
-			var pct: float = float(st.get("dmg_pct", 0.05))
-			var cap: float = INF
-			if st.has("cap_pct"):
-				cap = float(get_stat(a, String(st.get("scale", "atk")))) * float(st["cap_pct"])
-			dmg = int(minf(float(t["max_hp"]) * pct, cap))
+			if st.has("source_pct"):
+				var source_power: float = float(st.get("source_atk_snapshot", get_stat(a, String(st.get("scale", "atk")))))
+				dmg = int(source_power * float(st["source_pct"]))
+			else:
+				var pct: float = float(st.get("dmg_pct", 0.05))
+				var cap: float = INF
+				if st.has("cap_pct"):
+					cap = float(get_stat(a, String(st.get("scale", "atk")))) * float(st["cap_pct"])
+				dmg = int(minf(float(t["max_hp"]) * pct, cap))
 		elif kind == "shock":
 			dmg = int(get_stat(a, "mag") * float(st.get("pct", 0.25)))
 		else:
@@ -2060,7 +2268,8 @@ func heal_unit(src: Dictionary, t: Dictionary, amount: float) -> int:
 		return 0
 	var passive_heal_bonus: float = 0.15 if src["id"] == "marco" else 0.15 if src["id"] in ["chopper", "ivankov"] else 0.25 if src["id"] == "mansherry" else 0.2 if src["id"] == "shirahoshi" else 0.12 if src["id"] == "vivi" else 0.0
 	var vivi_trigger: bool = src["id"] == "vivi" and hp_frac(t) < 0.4 and int(src.get("vivi_shield_round", -1)) != current_round
-	var amt = amount * (1.0 + passive_heal_bonus + fx_sum(src, "heal_out")) * maxf(0.0, 1.0 + fx_sum(t, "heal_in"))
+	var target_heal_in: float = fx_sum(t, "heal_in") - (0.25 if has_fx(t, "oden_scar") else 0.0)
+	var amt = amount * (1.0 + passive_heal_bonus + fx_sum(src, "heal_out")) * maxf(0.0, 1.0 + target_heal_in) * BattleRules.heal_factor(self, int(t["team"]))
 	var gained = mini(int(amt), t["max_hp"] - t["hp"])
 	t["hp"] += gained
 	if gained > 0 and unit_has_healing_skill(src):
@@ -2081,7 +2290,7 @@ func heal_unit(src: Dictionary, t: Dictionary, amount: float) -> int:
 func add_shield(t: Dictionary, amount: int) -> void:
 	if not t["alive"]:
 		return
-	var gained: int = maxi(0, int(round(float(maxi(0, amount)) * maxf(0.0, 1.0 + fx_sum(t, "shield_value")))))
+	var gained: int = maxi(0, int(round(float(maxi(0, amount)) * maxf(0.0, 1.0 + fx_sum(t, "shield_value")) * BattleRules.shield_factor(self, int(t["team"])))))
 	t["shield"] += gained
 	refresh_unit(t)
 	float_text(popup_pos(t), "Khiên +%d" % t["shield"], Color(0.6, 0.85, 1.0), 20)
@@ -2177,6 +2386,9 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 			if visual is Node2D and is_instance_valid(visual):
 				visual.queue_free()
 			t[visual_key] = null
+		var audio := _audio()
+		if audio != null and not instant and not simulating:
+			audio.call("play_sfx", "ko")
 		animate_death(t)
 		trigger_enemy_death_passives(t)
 		t["shield_layers"] = []
@@ -2383,13 +2595,13 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 	taken += kit(t).taken_bonus(self, a, t, opts)
 	if stat_key == "atk":
 		taken += fx_sum(t, "taken_phys")
-	dmg *= maxf(dealt, 0.1) * maxf(taken, 0.1)
+	dmg *= maxf(dealt, 0.1) * maxf(taken, 0.1) * BattleRules.damage_factor(self, opts, t, a)
 
 	var crit = false
-	var crit_chance: float = clampf(get_stat(a, "crit") + float(opts.get("crit_chance_bonus", 0.0)), 0.0, 1.0)
+	var crit_chance: float = clampf(float(opts.get("crit_snapshot", get_stat(a, "crit"))) + float(opts.get("crit_chance_bonus", 0.0)), 0.0, 1.0)
 	if bool(opts.get("force_crit", false)) or rng.randf() < crit_chance:
 		crit = true
-		dmg *= maxf(1.0, get_stat(a, "crit_dmg") + float(opts.get("crit_dmg_bonus", 0.0)))
+		dmg *= maxf(1.0, float(opts.get("crit_dmg_snapshot", get_stat(a, "crit_dmg"))) + float(opts.get("crit_dmg_bonus", 0.0)))
 		on_crit(a)
 	# flat_bonus: sát thương cộng thêm cố định (không nhân chí mạng), vẫn chịu DEF và các hệ số tăng/giảm sát thương.
 	if opts.has("flat_bonus"):
@@ -2434,13 +2646,24 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 		if ally["alive"] and int(ally["team"]) == int(t["team"]) and int(ally["uid"]) != int(t["uid"]):
 			final_dmg = kit(ally).modify_ally_incoming(self, ally, a, t, final_dmg, opts)
 	final_dmg = kit(t).modify_incoming(self, a, t, final_dmg, opts)
+	var hp_before_direct: int = int(t["hp"])
 	apply_damage(t, final_dmg, false, int(a["uid"]), opts)
+	var actual_hp_loss: int = maxi(0, hp_before_direct - int(t["hp"]))
+	if actual_hp_loss > 0 and not bool(opts.get("extra", false)) and not bool(opts.get("redirected", false)):
+		kit(t).after_direct_hp_loss(self, a, t, actual_hp_loss, opts)
+		kit(a).after_direct_hp_loss(self, a, t, actual_hp_loss, opts)
+		BattleRules.on_hit_landed(self, a, actual_hp_loss, opts)
 	kit(t).after_hit_taken(self, a, t, final_dmg, old_shield, opts)
 	if a["id"] == "garp" and not is_extra and ((old_shield > 0 and int(t["shield"]) <= 0) or not t["alive"]):
 		# Attribute qualifying events to this cast; the passive pays out only once after it resolves.
 		a["garp_qualified_action_id"] = action_id
 	if crit:
 		trigger_shirahoshi_oath(int(t["team"]))
+	var audio := _audio()
+	if audio != null and not instant and not simulating:
+		audio.call("play_hit", String(a["id"]), String(a["main"]), crit)
+		if crit and hud != null:
+			hud.impact(unit_center(t), String(audio.call("hit_sound", String(a["id"]), String(a["main"]))))
 	float_text(popup_pos(t), str(final_dmg) + (" !" if crit else ""),
 		Color(1, 0.9, 0.2) if crit else Color.WHITE, 34 if crit else 24)
 	
@@ -2548,7 +2771,7 @@ func skill_mult(u: Dictionary, t: Dictionary, sk: Dictionary, base: float) -> fl
 			var has_dot_or_utility: bool = not sk.get("on_hit", []).is_empty() or sk.has("enemy_fx")
 			tiered *= 0.48 if has_dot_or_utility else 0.62
 	var cap: float = 1.5 if String(sk.get("_key", "")) == "s1" else 2.1 if String(sk.get("_key", "")) == "s2" else 4.2
-	return tiered if u["id"] == "garp" or (u["id"] == "whitebeard" and String(sk.get("_key", "")) == "ult") else minf(tiered, cap)
+	return tiered if u["id"] in ["garp", "oden"] or (u["id"] == "whitebeard" and String(sk.get("_key", "")) == "ult") else minf(tiered, cap)
 
 
 # ======================================================================
@@ -2575,8 +2798,6 @@ func apply_start_passives() -> void:
 			u["stacks"]["sea_king_oath"] = 1
 		elif u["id"] == "mihawk":
 			add_fx(u, {"t": "mod", "stat": "crit", "pct": 0.15, "turns": 999, "hidden": true, "label": "Chí mạng+15%"})
-		elif u["id"] == "oden":
-			add_fx(u, {"t": "mod", "stat": "atk", "pct": 0.15, "turns": 999, "hidden": true, "label": "ATK+15%"})
 		elif u["id"] == "dragon":
 			for ally in units:
 				if int(ally["team"]) == int(u["team"]):
@@ -2632,6 +2853,7 @@ func run_battle() -> void:
 					grant_external_energy(dragon, priority_ally, 35)
 		add_log("--- Lượt %d ---" % round_num)
 		rounds_played = round_num
+		BattleRules.on_round_start(self, round_num)
 		var order = units.filter(func(x): return x["alive"])
 		# Nhanh hơn đi trước (SPD thực tế, đã tính buff/debuff ở đầu hiệp); cùng tốc độ thì theo uid.
 		var turn_speed := {}
@@ -2674,7 +2896,7 @@ func take_turn(u: Dictionary) -> void:
 	current_uid = u["uid"]
 	if team_alive(1 - u["team"]) == 0:
 		return
-	u["energy"] = mini(100, u["energy"] + 25)
+	u["energy"] = mini(100, u["energy"] + 25 + BattleRules.turn_energy(self))
 	for k in ["s1", "s2"]:
 		if u["cd"][k] > 0:
 			u["cd"][k] -= 1
@@ -2831,7 +3053,7 @@ func perform(u: Dictionary, key: String) -> void:
 		base_skill_damage += float(hit_value)
 	base_skill_damage += float(sk.get("splash", 0.0))
 	var skill_cap: float = 1.0 if key == "basic" else 1.5 if key == "s1" else 2.1 if key == "s2" else 4.2
-	if u["id"] == "garp":
+	if u["id"] in ["garp", "oden"]:
 		# Preserve approved coefficients after applying the shared UR multiplier once.
 		skill_cap = 4.2
 	var area_factor: float = 1.0
@@ -2851,6 +3073,11 @@ func perform(u: Dictionary, key: String) -> void:
 	if is_repeat_ult:
 		u["repeat_ult"] = false
 	action_id += 1
+	if u["id"] == "oden":
+		u["oden_action_atk"] = get_stat(u, "atk")
+		u["oden_action_crit"] = get_stat(u, "crit")
+		u["oden_action_crit_dmg"] = get_stat(u, "crit_dmg")
+		u["oden_action_hp_loss"] = 0
 	if u["id"] == "garp":
 		u["garp_haki_at_cast_start"] = int(u["stacks"].get("heroic_haki", 0))
 		u["garp_qualified_action_id"] = -1
@@ -2865,6 +3092,9 @@ func perform(u: Dictionary, key: String) -> void:
 		add_log("%s dùng %s" % [u["name"], sk["name"]])
 		await _pause(0.8 if key == "ult" else 0.5)
 	await cast(u, key)
+	var finished_action_id: int = action_id
+	for action_unit in units:
+		kit(action_unit).on_action_end(self, action_unit, finished_action_id)
 	passive_checks()
 	refresh_all()
 
@@ -2888,6 +3118,11 @@ func cast(u: Dictionary, key: String) -> void:
 		targets = enemies.duplicate()
 		if u["id"] == "garp" and key == "ult":
 			main = pick_garp_priority(reachable)
+		elif u["id"] == "oden" and key == "ult":
+			main = lowest_ratio(reachable)
+			if not main.is_empty():
+				targets.erase(main)
+				targets.push_front(main)
 	elif tgt == "enemy_front" or tgt == "enemy_back":
 		var want_front: bool = tgt == "enemy_front"
 		for e in enemies:
@@ -2918,6 +3153,19 @@ func cast(u: Dictionary, key: String) -> void:
 			var same_axis: bool = floori(float(int(e.get("slot", 0))) / 3.0) == floori(float(int(main.get("slot", 0))) / 3.0) if tgt == "enemy_row" else int(e.get("slot", 0)) % 3 == int(main.get("slot", 0)) % 3
 			if same_axis:
 				targets.append(e)
+	elif tgt == "enemy_oden_column":
+		if enemies.is_empty():
+			return
+		main = pick_enemy(reachable, false)
+		if main.is_empty():
+			return
+		targets = [main]
+		if is_front_slot(int(main.get("slot", 0))):
+			var rear_slot: int = int(main.get("slot", 0)) - 3
+			for enemy in enemies:
+				if int(enemy.get("slot", -1)) == rear_slot:
+					targets.append(enemy)
+					break
 	elif tgt == "enemy_high_atk":
 		main = reachable[0]
 		for e in reachable:
@@ -3043,10 +3291,19 @@ func cast(u: Dictionary, key: String) -> void:
 
 	if targets.is_empty():
 		return
+	if u["id"] == "oden" and key == "s1":
+		var requested_cost: int = int(round(float(u["max_hp"]) * 0.04))
+		var paid_cost: int = mini(requested_cost, maxi(0, int(u["hp"]) - 1))
+		if paid_cost > 0:
+			u["hp"] -= paid_cost
+			u["oden_resolve_action_id"] = action_id
+			refresh_unit(u)
+			float_text(popup_pos(u), "Enma -%d HP" % paid_cost, Color(1.0, 0.35, 0.3), 18)
+			add_log("Oden trả %d HP để giải phóng Enma." % paid_cost)
 
 	# Hien Ultimate Cut-in truoc khi nhan vat di chuyen ra chieu
 	if key == "ult":
-		await play_ultimate_cutin(u)
+		await play_ultimate_cutin(u, String(sk["name"]))
 
 		if not u["alive"]:
 			return
@@ -3156,6 +3413,16 @@ func cast(u: Dictionary, key: String) -> void:
 				var hit_opts: Dictionary = {}
 				var hit_ign: float = ign
 				var target_base_mult: float = base_mult
+				if u["id"] == "oden" and key in ["s2", "ult"]:
+					var is_primary: bool = int(t["uid"]) == int(main.get("uid", -1))
+					if key == "s2":
+						target_base_mult = 1.35 if is_primary else 0.80
+						if has_fx(t, "bleed"):
+							target_base_mult *= 1.20
+					else:
+						target_base_mult = 2.50 if is_primary else 1.10
+						if is_primary and has_fx(t, "bleed"):
+							hit_ign = 0.25
 				if u["id"] == "garp" and key == "ult":
 					var full_power: bool = int(u.get("garp_haki_at_cast_start", 0)) >= 3
 					target_base_mult = (2.6 if int(t["uid"]) == int(main.get("uid", -1)) else 1.0) * (1.25 if full_power else 1.0)
@@ -3163,6 +3430,8 @@ func cast(u: Dictionary, key: String) -> void:
 					if int(t["uid"]) == int(main.get("uid", -1)):
 						hit_opts["force_crit"] = true
 				hit_opts["is_ultimate"] = key == "ult"
+				hit_opts["skill_key"] = key
+				hit_opts["area"] = cast_is_area(sk, targets)
 				hit_opts["pierce"] = bool(sk.get("pierce", false))
 				if sk.has("shield_damage_mult"):
 					hit_opts["shield_damage_mult"] = float(sk["shield_damage_mult"])
@@ -3170,6 +3439,10 @@ func cast(u: Dictionary, key: String) -> void:
 					hit_opts["shield_damage_mult"] = 1.30
 				if u["id"] == "whitebeard" and key == "ult":
 					hit_opts["power_snapshot"] = float(u.get("whitebeard_ult_atk", get_stat(u, "atk")))
+				if u["id"] == "oden":
+					hit_opts["power_snapshot"] = float(u.get("oden_action_atk", get_stat(u, "atk")))
+					hit_opts["crit_snapshot"] = float(u.get("oden_action_crit", get_stat(u, "crit")))
+					hit_opts["crit_dmg_snapshot"] = float(u.get("oden_action_crit_dmg", get_stat(u, "crit_dmg")))
 				# store_bonus: kho tích trữ (Pain Bubble) chia đều cho số kẻ địch còn sống lúc bắt đầu, cộng vào hit đầu.
 				if i == 0 and store_share > 0.0:
 					hit_opts["flat_bonus"] = store_share
@@ -3208,6 +3481,16 @@ func cast(u: Dictionary, key: String) -> void:
 					hit_opts["force_crit"] = true
 					hit_opts["crit_dmg_bonus"] = float(sk.get("last_crit_dmg_bonus", 0.0))
 				var dealt_hit: int = deal_damage(u, t, stat_key, skill_mult(u, t, sk, target_base_mult), hit_ign, hit_opts)
+				if u["id"] == "oden" and key == "s1" and i == 1:
+					var bleed_target: Dictionary = t
+					if dealt_hit <= 0 and int(action_blocks.get("action", -1)) == action_id and action_blocks.has(str(t["uid"])):
+						var oden_blocker: Dictionary = find_unit(int(action_blocks[str(t["uid"])]))
+						if not oden_blocker.is_empty():
+							bleed_target = oden_blocker
+					if (dealt_hit > 0 or bleed_target != t) and bleed_target["alive"]:
+						apply_status(u, bleed_target, {"t": "bleed", "turns": 2, "source_pct": 0.30, "source_atk_snapshot": float(u.get("oden_action_atk", get_stat(u, "atk"))), "scale": "atk", "chance": 0.60, "label": "Chảy máu · Enma"})
+				if u["id"] == "oden" and key == "ult" and int(t["uid"]) == int(main.get("uid", -1)) and dealt_hit > 0 and t["alive"]:
+					kit(u).apply_scar(self, u, t)
 				if akainu_execute_ready and t["alive"]:
 					var execution_damage: int = mini(int(round(float(t["max_hp"]) * 0.12)), int(round(get_stat(u, "mag") * 3.0)))
 					apply_damage(t, execution_damage, true, int(u["uid"]))
@@ -3248,7 +3531,7 @@ func cast(u: Dictionary, key: String) -> void:
 					await play_skill_impact(u, o, key, sk, 0)
 					if not u["alive"] or not o["alive"]:
 						continue
-					var splash_damage: int = deal_damage(u, o, stat_key, skill_mult(u, o, sk, float(sk["splash"])), ign, {"is_ultimate": key == "ult", "pierce": bool(sk.get("pierce", false))})
+					var splash_damage: int = deal_damage(u, o, stat_key, skill_mult(u, o, sk, float(sk["splash"])), ign, {"is_ultimate": key == "ult", "skill_key": key, "area": true, "pierce": bool(sk.get("pierce", false))})
 					total += splash_damage
 					if splash_damage > 0 and not damaged_ids.has(o["uid"]):
 						damaged_ids[o["uid"]] = true
@@ -3333,6 +3616,8 @@ func cast(u: Dictionary, key: String) -> void:
 					for st in sk["on_hit_if"].get("effects", []):
 						apply_status(u, t, st)
 				for st in sk.get("on_hit", []):
+					if u["id"] == "oden" and key == "s1":
+						continue
 					if sk.has("special_target_lowest_hard_cc") and String(st.get("t", "")) == "petrify" and not lowest_hard_cc_target.is_empty() and int(t["uid"]) == int(lowest_hard_cc_target["uid"]):
 						continue
 					if st.get("t", "") == "stun" and sk.has("max_stun_targets") and stun_applied >= int(sk["max_stun_targets"]):
@@ -3358,6 +3643,14 @@ func cast(u: Dictionary, key: String) -> void:
 					dispel_garp_defensive(u, t)
 				elif int(sk.get("dispel", 0)) > 0:
 					dispel(t, int(sk["dispel"]))
+		if u["id"] == "oden" and u["alive"] and key == "basic":
+			var basic_heal: float = minf(float(u.get("oden_action_hp_loss", 0)) * 0.20, float(u["max_hp"]) * 0.03)
+			if basic_heal > 0.0:
+				heal_unit(u, u, basic_heal)
+		if u["id"] == "oden" and u["alive"] and key == "ult":
+			var ultimate_heal: float = minf(float(u.get("oden_action_hp_loss", 0)) * 0.15, float(u["max_hp"]) * 0.12)
+			if ultimate_heal > 0.0:
+				heal_unit(u, u, ultimate_heal)
 		if sk.has("lifesteal") and total > 0 and u["alive"]:
 			heal_unit(u, u, total * float(sk["lifesteal"]))
 		if sk.has("self_damage_pct") and u["alive"]:
@@ -3514,7 +3807,7 @@ func cast(u: Dictionary, key: String) -> void:
 		var remaining_enemies: Array = alive_units(1 - int(u["team"]))
 		if not remaining_enemies.is_empty():
 			var bonus_target: Dictionary = lowest_ratio(remaining_enemies)
-			var bonus_damage: int = deal_damage(u, bonus_target, String(u["main"]), float(sk["bonus_lowest"]), float(sk.get("ignore_def", 0.0)), {"is_ultimate": key == "ult"})
+			var bonus_damage: int = deal_damage(u, bonus_target, String(u["main"]), float(sk["bonus_lowest"]), float(sk.get("ignore_def", 0.0)), {"is_ultimate": key == "ult", "skill_key": key, "area": cast_is_area(sk, targets)})
 			if bonus_damage > 0 and not damaged_ids.has(bonus_target["uid"]):
 				damaged_ids[bonus_target["uid"]] = true
 				damaged.append(bonus_target)
@@ -3659,6 +3952,9 @@ func ensure_ultimate_cutin_layer() -> void:
 	ulti_cutin_panel = Polygon2D.new()
 	ulti_cutin_root.add_child(ulti_cutin_panel)
 
+	ulti_cutin_lines = BATTLE_HUD.CutinLines.new()
+	ulti_cutin_root.add_child(ulti_cutin_lines)
+
 	# Anh nhan vat: Polygon2D co texture, nen tu dong bi cat dung theo khung
 	ulti_cutin_portrait = Polygon2D.new()
 	ulti_cutin_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -3678,7 +3974,10 @@ func ensure_ultimate_cutin_layer() -> void:
 	ulti_cutin_name.add_theme_color_override("font_color", Color.WHITE)
 	ulti_cutin_name.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 	ulti_cutin_name.add_theme_constant_override("outline_size", 8)
+	ulti_cutin_name.add_theme_font_override("font", HakiUI.display_font())
 	ulti_cutin_root.add_child(ulti_cutin_name)
+	ulti_cutin_skill = BATTLE_HUD.fire_text("", 38)
+	ulti_cutin_root.add_child(ulti_cutin_skill)
 
 
 func character_display_name(uid: String) -> String:
@@ -3703,7 +4002,7 @@ func character_display_name(uid: String) -> String:
 			return uid.capitalize()
 
 
-func play_ultimate_cutin(u: Dictionary) -> void:
+func play_ultimate_cutin(u: Dictionary, skill_name: String = "") -> void:
 	if instant:
 		return
 	ensure_ultimate_cutin_layer()
@@ -3753,9 +4052,16 @@ func play_ultimate_cutin(u: Dictionary) -> void:
 			accent_color = Color(0.45, 1.00, 0.50, 0.95)
 		"ace":
 			accent_color = Color(1.00, 0.55, 0.10, 0.95)
+		_:
+			accent_color = Color(String(CUTIN_COLORS.get(str(u["id"]), "ff3333")))
 
 	ulti_cutin_panel.polygon = pts
-	ulti_cutin_panel.color = dark_color
+	ulti_cutin_panel.color = Color.WHITE
+	# Nền đổ màu theo nhân vật, tối dần xuống chân để chữ dễ đọc.
+	var glow_color := accent_color.darkened(0.25)
+	var deep_color := accent_color.lerp(dark_color, 0.72)
+	ulti_cutin_panel.vertex_colors = PackedColorArray([glow_color, glow_color, deep_color, deep_color])
+	ulti_cutin_lines.setup(pts, accent_color.lightened(0.45))
 	ulti_cutin_glow.points = pts
 	ulti_cutin_glow.default_color = accent_color
 
@@ -3783,7 +4089,8 @@ func play_ultimate_cutin(u: Dictionary) -> void:
 		var src_h: float = minf(body_px * 1.2, minf(canvas.y, canvas.x / aspect))
 		var src_w: float = src_h * aspect
 		var src_x: float = clampf(pivot.x - src_w * 0.5, 0.0, canvas.x - src_w)
-		var src_y: float = clampf(pivot.y + src_h * 0.06 - src_h, 0.0, canvas.y - src_h)
+		# Canh theo đỉnh đầu: khung rộng nên chỉ chứa nửa người trên, phải thấy mặt.
+		var src_y: float = clampf(pivot.y - body_px * float(CUTIN_HEAD.get(str(u["id"]), 1.04)), 0.0, canvas.y - src_h)
 
 		# Map the selected portrait crop directly onto the cut-in panel.
 		var k := Vector2.ONE
@@ -3804,13 +4111,19 @@ func play_ultimate_cutin(u: Dictionary) -> void:
 		ulti_cutin_portrait.visible = false
 
 	# --- Ten nhan vat o day khung ---
-	ulti_cutin_name.text = character_display_name(str(u["id"])) + "  \u2022  ULTIMATE"
-	ulti_cutin_name.size = Vector2(420.0, 48.0)
+	ulti_cutin_name.text = character_display_name(str(u["id"]))
+	ulti_cutin_name.add_theme_font_size_override("font_size", 22)
+	ulti_cutin_name.size = Vector2(420.0, 34.0)
+	ulti_cutin_skill.text = skill_name
+	# Tên chiêu dài thì thu nhỏ cho vừa khung.
+	ulti_cutin_skill.add_theme_font_size_override("font_size", clampi(int(38.0 * 20.0 / maxf(20.0, skill_name.length())), 18, 38))
+	ulti_cutin_skill.size = Vector2(480.0, 56.0)
+	ulti_cutin_skill.position = Vector2(x0 + 12.0 if from_left else x1 - 492.0, y_bottom - 62.0)
 	if from_left:
-		ulti_cutin_name.position = Vector2(x0 + 40.0, y_bottom - 64.0)
+		ulti_cutin_name.position = Vector2(x0 + 40.0, y_bottom - 92.0)
 		ulti_cutin_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	else:
-		ulti_cutin_name.position = Vector2(x1 - 460.0, y_bottom - 64.0)
+		ulti_cutin_name.position = Vector2(x1 - 460.0, y_bottom - 92.0)
 		ulti_cutin_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	# --- Trang thai dau + truot vao ---
@@ -4347,7 +4660,8 @@ var screen_shake_tween: Tween
 
 
 func shake_screen(strength: float = 6.0) -> void:
-	if instant:
+	var audio := _audio()
+	if instant or simulating or (audio != null and not bool(audio.get("screen_shake_enabled"))):
 		return
 	# Hủy rung cũ để tránh nhiều Tween điều khiển cùng vị trí.
 	if screen_shake_tween != null:
@@ -4604,6 +4918,7 @@ func passive_checks() -> void:
 	for c in units:
 		if c["alive"]:
 			kit(c).on_passive_check(self, c)
+	BattleRules.on_passive_check(self)
 
 
 func check_end() -> bool:
@@ -4651,9 +4966,29 @@ func _open_formation() -> void:
 	SceneManager.change_scene(GameData.SCENE_FORMATION)
 
 
+## "Chơi lại": trận có trao thưởng phải vào lại qua GameState để trừ năng lượng / lượt như lần đầu.
+var next_tower_floor: bool = false   # thắng tháp: nút "Chơi lại" thành "Tầng kế"
+
+func _restart_battle() -> void:
+	if not _awards_rewards():
+		get_tree().reload_current_scene()
+		return
+	if not GameState.retry_battle(next_tower_floor):
+		UIKit.toast(get_tree().current_scene, "Không đủ năng lượng hoặc đã hết lượt hôm nay.")
+
+
 func _leave_training() -> void:
 	GameState.pending_battle = {}
 	SceneManager.change_scene(GameData.SCENE_LOBBY)
+
+
+## Tỉ lệ HP còn lại của đội người chơi {id: 0..1}; người đã gục là 0.
+func hero_hp_left() -> Dictionary:
+	var result := {}
+	for u in units:
+		if int(u["team"]) == 0:
+			result[String(u["id"])] = float(u["hp"]) / float(u["max_hp"]) if u["alive"] else 0.0
+	return result
 
 
 func show_battle_rewards(outcome: String) -> void:
@@ -4661,45 +4996,252 @@ func show_battle_rewards(outcome: String) -> void:
 		return
 	battle_over = true
 	Engine.time_scale = 1.0
-	var rewards: Dictionary = GameState.finish_battle(outcome, team_alive(0))
+	if battle_context.has("hero_hp"):
+		battle_context["result_hp"] = hero_hp_left()
+	var rewards: Dictionary = GameState.finish_battle(outcome, team_alive(0), rounds_played)
+	if simulating:
+		return
+	var audio := _audio()
+	if audio != null:
+		audio.call("duck_music")
+		audio.call("play_sfx", "win" if outcome == "win" else "lose")
 
-	result_label.position = Vector2(0, 240)
-	result_label.size = Vector2(1152, 80)
-	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	result_label.visible = false
+	restart_button.visible = false
 
-	var reward_label := Label.new()
-	var reward_parts: Array[String] = []
-	if int(rewards.get("stars_earned", 0)) > 0:
-		var earned_stars := int(rewards["stars_earned"])
+	var result_layer := CanvasLayer.new()
+	result_layer.layer = 35
+	add_child(result_layer)
+
+	var overlay := ColorRect.new()
+	overlay.color = Color(0.03, 0.02, 0.01, 0.62)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	result_layer.add_child(overlay)
+
+	var frame := HakiUI.panel("wood_panel")
+	frame.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	frame.offset_left = -370
+	frame.offset_right = 370
+	frame.offset_top = -225
+	frame.offset_bottom = 280
+	overlay.add_child(frame)
+
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 8)
+	frame.add_child(col)
+
+	var top_pad := Control.new()
+	top_pad.custom_minimum_size.y = 12
+	col.add_child(top_pad)
+
+	# Sao / huy chương / truy nã
+	var earned_stars := int(rewards.get("stars_earned", 0))
+	if earned_stars > 0:
+		var star_row := HBoxContainer.new()
+		star_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		star_row.add_theme_constant_override("separation", 10)
+		star_row.add_child(HakiUI.stars(earned_stars, 3, 28))
 		var best_stars := int(rewards.get("best_stars", earned_stars))
-		reward_parts.append("Đánh giá %s · kỷ lục %s" % ["★".repeat(earned_stars), "★".repeat(best_stars)])
-	if int(rewards.get("coins", 0)) > 0:
-		reward_parts.append("+%d coin" % int(rewards["coins"]))
-	if int(rewards.get("beri", 0)) > 0:
-		reward_parts.append("+%d Beri" % int(rewards["beri"]))
-	for item_id in rewards.get("items", {}):
-		var item_name := String(GameData.ITEMS.get(item_id, {}).get("name", item_id))
-		reward_parts.append("%s ×%d" % [item_name, int(rewards["items"][item_id])])
-	for character_id in rewards.get("shards", {}):
-		reward_parts.append("%s · %d mảnh" % [GameData.char_name(String(character_id)), int(rewards["shards"][character_id])])
-	reward_label.text = " · ".join(reward_parts) if not reward_parts.is_empty() else "Không nhận phần thưởng"
-	reward_label.position = Vector2(0, 322)
-	reward_label.size = Vector2(1152, 40)
-	reward_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	reward_label.add_theme_font_size_override("font_size", 30)
-	reward_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45) if rewards.has("coins") else Color("9be0b5"))
-	reward_label.add_theme_constant_override("outline_size", 8)
-	reward_label.z_index = 30
-	add_child(reward_label)
+		star_row.add_child(HakiUI.text("Kỷ lục %d/3 sao" % best_stars, 15, HakiUI.GOLD))
+		col.add_child(star_row)
 
-	restart_button.position = Vector2(400, 380)
-	var lobby_button := Button.new()
-	lobby_button.text = "Về sảnh"
-	lobby_button.size = Vector2(160, 50)
-	lobby_button.position = Vector2(592, 380)
-	lobby_button.z_index = 30
+	var meta_parts: Array[String] = []
+	if int(rewards.get("medal", 0)) > 0:
+		meta_parts.append("Huy chương %s" % String(ExamData.TIERS[int(rewards["medal"]) - 1]["name"]))
+	if int(rewards.get("bounty_gained", 0)) > 0:
+		meta_parts.append("Truy nã +%s triệu" % String.num(float(rewards["bounty_gained"]) / 1000000.0, 1).trim_suffix(".0").replace(".", ","))
+	if int(rewards.get("arena_rank_up", 0)) > 0:
+		meta_parts.append("Lên hạng #%d (+%d bậc)" % [int(rewards["arena_new_rank"]), int(rewards["arena_rank_up"])])
+	if not meta_parts.is_empty():
+		col.add_child(HakiUI.text(" · ".join(meta_parts), 16, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(_result_level_bar())
+	col.add_child(_result_team_box(outcome != "lose"))
+
+	# Phần thưởng bằng icon (HakiUI.reward_row)
+	var icons := HakiUI.reward_row(rewards, 68) as HBoxContainer
+	icons.alignment = BoxContainer.ALIGNMENT_CENTER
+	if int(rewards.get("run_coins", 0)) > 0:
+		icons.add_child(HakiUI.item_icon("res://assets/items/tui_beri.png", "purple", 68, "+%d xu" % int(rewards["run_coins"])))
+	for character_id in rewards.get("shards", {}):
+		var cid := String(character_id)
+		var face_icon := HakiUI.face(cid, 68, false)
+		var count_lbl := HakiUI.text("x%d" % int(rewards["shards"][character_id]), 14, HakiUI.GREEN, HORIZONTAL_ALIGNMENT_RIGHT)
+		count_lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		count_lbl.offset_top = -22
+		count_lbl.offset_right = -2
+		face_icon.add_child(count_lbl)
+		icons.add_child(face_icon)
+
+	if icons.get_child_count() > 0:
+		var reward_box := HakiUI.inset(10.0)
+		var reward_center := CenterContainer.new()
+		reward_center.add_child(icons)
+		reward_box.add_child(reward_center)
+		col.add_child(reward_box)
+	elif outcome == "lose":
+		var tips := GameState.suggest_power_upgrades()
+		var tip_box := HakiUI.inset(10.0)
+		var tip_col := VBoxContainer.new()
+		tip_col.add_theme_constant_override("separation", 6)
+		tip_box.add_child(tip_col)
+		tip_col.add_child(HakiUI.text("GỢI Ý TĂNG SỨC MẠNH NGAY", 14, HakiUI.GOLD))
+		for tip in tips:
+			var t_row := HBoxContainer.new()
+			t_row.add_theme_constant_override("separation", 8)
+			t_row.add_child(HakiUI.wrapped("• " + String(tip["text"]), 13, HakiUI.CREAM))
+			var go_btn := HakiUI.button(String(tip["btn"]), "blue", Vector2(124, 38), 13)
+			var target_scene := String(tip["scene"])
+			go_btn.pressed.connect(func(): SceneManager.change_scene(target_scene))
+			t_row.add_child(go_btn)
+			tip_col.add_child(t_row)
+		col.add_child(tip_box)
+	else:
+		col.add_child(HakiUI.text("Không nhận phần thưởng", 16, HakiUI.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+
+	# Các nút gỗ giữ đúng điều kiện hiện có
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 14)
+	col.add_child(btn_row)
+
+	var back: Dictionary = {
+		"campaign": ["Hải đồ", GameData.SCENE_ACTIVITIES],
+		"tower": ["Impel Down", GameData.SCENE_TOWER],
+		"exam": ["Kỳ thi", GameData.SCENE_EXAM],
+		"logpose": ["Tiếp tục", GameData.SCENE_LOG_POSE],
+		"event_boss": ["Săn Boss", GameData.SCENE_EVENTS],
+		"arena": ["Đấu Trường", GameData.SCENE_ARENA],
+	}
+	var mode := String(battle_context.get("mode", ""))
+	var is_next_floor := mode == "tower" and outcome == "win" and TowerData.has_floor(int(battle_context.get("stage", 1)) + 1)
+	if is_next_floor:
+		next_tower_floor = true
+
+	# Săn boss: hết lượt trong ngày thì không mời chơi lại.
+	var can_replay := mode != "logpose" and mode != "arena"
+	if mode == "event_boss" and GameState.event_boss_attempts_left() <= 0:
+		can_replay = false
+	if can_replay:
+		var replay_btn := HakiUI.button("TẦNG KẾ" if is_next_floor else "CHƠI LẠI", "green" if is_next_floor else "orange", Vector2(164, 48), 16)
+		replay_btn.pressed.connect(_restart_battle)
+		btn_row.add_child(replay_btn)
+
+	if back.has(mode):
+		var map_button := HakiUI.button(String(back[mode][0]).to_upper(), "blue", Vector2(164, 48), 16)
+		map_button.pressed.connect(func(): SceneManager.change_scene(String(back[mode][1])))
+		btn_row.add_child(map_button)
+
+	var detail_button := HakiUI.button("THỐNG KÊ", "blue", Vector2(150, 48), 16)
+	detail_button.pressed.connect(toggle_combat_stats)
+	btn_row.add_child(detail_button)
+
+	var lobby_button := HakiUI.button("VỀ SẢNH", "grey", Vector2(150, 48), 16)
 	lobby_button.pressed.connect(func(): SceneManager.change_scene(GameData.SCENE_LOBBY))
-	add_child(lobby_button)
+	btn_row.add_child(lobby_button)
+
+	# Băng tiêu đề CHIẾN THẮNG / THẤT BẠI / HÒA
+	var banner_text := "CHIẾN THẮNG" if outcome == "win" else ("THẤT BẠI" if outcome == "lose" else "HÒA")
+	var ribbon := HakiUI.picture(HakiUI.DIR + "ribbon.png", Vector2(450, 102))
+	ribbon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	ribbon.offset_left = -270
+	ribbon.offset_right = 270
+	ribbon.offset_top = -316
+	ribbon.offset_bottom = -194
+	if outcome == "win":
+		var rays := VictoryRays.new()
+		rays.position = Vector2(576, 70)
+		rays.material = CanvasItemMaterial.new()
+		rays.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		overlay.add_child(rays)
+		overlay.move_child(rays, 0)
+	overlay.add_child(ribbon)
+	var heading: Label = BATTLE_HUD.fire_text(banner_text, 40) if outcome == "win" else HakiUI.text(banner_text, 30, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	heading.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	heading.offset_bottom = -22
+	ribbon.add_child(heading)
+
+
+## Thanh cấp thuyền trưởng trên bảng kết quả.
+func _result_level_bar() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(HakiUI.text("Cấp %d" % GameState.player_level, 15, HakiUI.GOLD))
+	var need := maxi(1, GameState.exp_to_next_player_level(GameState.player_level))
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(300, 12)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.show_percentage = false
+	bar.max_value = need
+	bar.value = GameState.player_exp
+	bar.add_theme_stylebox_override("background", UIKit.style(Color("24100a"), 6, Color("c98b2b"), 1, 0.0))
+	bar.add_theme_stylebox_override("fill", UIKit.style(Color("7ed321"), 6, Color("7ed321"), 0, 0.0))
+	row.add_child(bar)
+	row.add_child(HakiUI.text("%s/%s XP" % [HakiUI.number(GameState.player_exp), HakiUI.number(need)], 13, HakiUI.CREAM))
+	return row
+
+
+## Đội ra trận kèm phần đóng góp (sát thương + hồi máu); người cao nhất là MVP.
+func _result_team_box(show_support: bool) -> Control:
+	var box := HakiUI.inset(8.0)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 6)
+	box.add_child(rows)
+	var heroes := units.filter(func(u): return int(u["team"]) == 0)
+	var total := 0
+	var best := -1
+	var mvp_uid := -1
+	for u in heroes:
+		var score := _contribution(u)
+		total += score
+		if score > best:
+			best = score
+			mvp_uid = int(u["uid"])
+	var hero_row := HBoxContainer.new()
+	hero_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	hero_row.add_theme_constant_override("separation", 14)
+	rows.add_child(hero_row)
+	for u in heroes:
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 2)
+		var is_mvp: bool = int(u["uid"]) == mvp_uid and best > 0
+		cell.add_child(HakiUI.text("MVP" if is_mvp else " ", 14, Color("ffd94a"), HORIZONTAL_ALIGNMENT_CENTER))
+		var face := HakiUI.face(String(u["id"]), 70, false)
+		if not u["alive"]:
+			face.modulate = Color(0.45, 0.45, 0.5)
+		if is_mvp:
+			HakiUI.select_glow(face)
+		cell.add_child(face)
+		var share := roundi(100.0 * float(_contribution(u)) / float(maxi(1, total)))
+		cell.add_child(HakiUI.text("%d%%" % share, 14, HakiUI.GOLD if is_mvp else HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER))
+		hero_row.add_child(cell)
+	var supporters: Array = GameState.support_team.filter(func(id): return String(id) != "")
+	if show_support and not supporters.is_empty():
+		var support_row := HBoxContainer.new()
+		support_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		support_row.add_theme_constant_override("separation", 6)
+		support_row.add_child(HakiUI.text("Cổ vũ", 14, HakiUI.GOLD))
+		for id in supporters:
+			support_row.add_child(HakiUI.face(String(id), 40, false))
+		rows.add_child(support_row)
+	return box
+
+
+func _contribution(u: Dictionary) -> int:
+	return int(u["combat_stats"].get("damage_dealt", 0)) + int(u["combat_stats"].get("healing", 0))
+
+
+## Tia sáng xoay chậm sau băng CHIẾN THẮNG.
+class VictoryRays extends Node2D:
+	func _process(delta: float) -> void:
+		rotation += delta * 0.18
+
+	func _draw() -> void:
+		for i in 16:
+			var a := TAU * i / 16.0
+			draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2.from_angle(a - 0.1) * 620.0, Vector2.from_angle(a + 0.1) * 620.0]),
+				PackedColorArray([Color(1.0, 0.85, 0.35, 0.5), Color(1.0, 0.7, 0.2, 0.0), Color(1.0, 0.7, 0.2, 0.0)]))
 
 
 # Hiệu ứng vòng tròn mở rộng khi kỹ năng trúng
