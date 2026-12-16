@@ -3054,7 +3054,9 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 	var actual_hp_loss: int = maxi(0, hp_before_direct - int(t["hp"]))
 	if actual_hp_loss > 0 and not bool(opts.get("extra", false)) and not bool(opts.get("redirected", false)):
 		kit(t).after_direct_hp_loss(self, a, t, actual_hp_loss, opts)
-		kit(a).after_direct_hp_loss(self, a, t, actual_hp_loss, opts)
+		# Hai bên cùng một nhân vật thì dùng chung một kit, và kit đã xử lý cả hai vai ở lần gọi trên.
+		if kit(a) != kit(t):
+			kit(a).after_direct_hp_loss(self, a, t, actual_hp_loss, opts)
 		BattleRules.on_hit_landed(self, a, actual_hp_loss, opts)
 		if not bool(opts.get("zoro_followup", false)) and not action_summary.is_empty():
 			var hl: Dictionary = action_summary.get("hp_lost_by_uid", {})

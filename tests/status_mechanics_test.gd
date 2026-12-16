@@ -10,6 +10,7 @@ var failures := 0
 func _ready() -> void:
 	_test_chill_stacks()
 	await _test_akainu_execute()
+	await _test_oden_mirror_lifesteal()
 	print("STATUS_MECHANICS_TEST: failures=%d" % failures)
 	get_tree().quit(0 if failures == 0 else 1)
 
@@ -42,6 +43,26 @@ func _test_chill_stacks() -> void:
 		_check(is_equal_approx((atk - b.get_stat(t, "atk")) / float(t["atk"]), 0.03 * expected[i]), "Chill lần %d: ATK sai" % (i + 1))
 		b.end_turn(t)
 	b.free()
+
+
+## Oden đánh Oden phe địch: HP gây mất chỉ được tính một lần (hai bên dùng chung một kit).
+func _test_oden_mirror_lifesteal() -> void:
+	for enemy in ["zoro", "oden"]:
+		for key in ["basic", "ult"]:
+			var b = _make_battle(["oden"], [enemy])
+			var a: Dictionary = b.units[0]
+			var t: Dictionary = b.units[1]
+			a["accuracy"] = 1.0
+			t["evasion"] = 0.0
+			t["max_hp"] = 100000000
+			t["hp"] = 50000000
+			var before := int(t["hp"])
+			b.action_id += 1
+			await b.perform(a, key)
+			var lost := before - int(t["hp"])
+			_check(lost > 0, "Oden %s phải gây sát thương lên %s" % [key, enemy])
+			_check(int(a["oden_action_hp_loss"]) == lost, "Oden %s lên %s: ghi nhận %d HP, thực mất %d" % [key, enemy, int(a["oden_action_hp_loss"]), lost])
+			b.free()
 
 
 ## Đòn bị né thì không được kết liễu; đòn trúng thì có.

@@ -1261,6 +1261,20 @@ func _test_oden() -> void:
 	_check(healed == 700, "Oden Vết Sẹo must reduce healing by 30%% (got %d)" % healed)
 	b.free()
 
+	# Case 5: Oden gặp Oden phe địch -> HP gây mất chỉ được tính một lần.
+	var bm := _make_battle(["oden"], ["oden"], 1502, ["oden"])
+	var src := _find_by_id(bm, "oden", 0)
+	var foe := _find_by_id(bm, "oden", 1)
+	_set_no_rng_variance(src)
+	_set_no_rng_variance(foe)
+	foe["max_hp"] = 100000000
+	foe["hp"] = 50000000
+	var foe_hp := int(foe["hp"])
+	_cast_and_end(bm, src, "basic")
+	var foe_lost := foe_hp - int(foe["hp"])
+	_check(foe_lost > 0 and int(src["oden_action_hp_loss"]) == foe_lost, "Oden vs Oden must count HP loss once (counted %d, lost %d)" % [int(src["oden_action_hp_loss"]), foe_lost])
+	bm.free()
+
 
 # ---------------------------------------------------------------------------
 # 16. MỤC 4.3 CROSS-CHARACTER EDGE CASES + SHANKS SPLASH_IGNORE_DEF

@@ -31,6 +31,7 @@ func _ready() -> void:
 	_test_duplicate_pet_two_owners(good_save)
 	_test_duplicate_team_members(good_save)
 	_test_clock_moved_backward(good_save)
+	_test_battle_reward_saved_with_progress(good_save)
 
 	GameState.disk_save_enabled = false
 	_remove_test_files()
@@ -430,3 +431,43 @@ func _test_clock_moved_backward(base: Dictionary) -> void:
 	if GameState.energy_ts > now_ts + 60:
 		_failures.append("clock_backward: energy_ts vẫn nằm ở tương lai (%d > %d), sẽ làm kẹt hồi năng lượng" % [GameState.energy_ts, now_ts])
 	_assert_roundtrip("clock_backward")
+
+
+## Game tắt đột ngột giữa lúc trao thưởng: file save không được ghi "đã thắng/đã nhận" khi quà chưa vào túi.
+func _test_battle_reward_saved_with_progress(good_save: Dictionary) -> void:
+	var boss_id := String(GameState.EVENT_DATA.EVENT_BOSSES[0]["id"])
+	var cases := [
+		{"label": "hải trình ải 10", "battle": {"mode": "campaign", "stage": 10, "team_a": ["zoro"]},
+			"done": func(d: Dictionary) -> bool: return bool(Dictionary(d.get("campaign_first_clear_claimed", {})).get("10", false))},
+		{"label": "boss sự kiện", "battle": {"mode": "event_boss", "event_boss_id": boss_id},
+			"done": func(d: Dictionary) -> bool: return int(d.get("event_boss_wins_today", 0)) > 0},
+	]
+	for c in cases:
+		_cases_run += 1
+		_write_dict(good_save)
+		GameState.load_game()
+		GameState.campaign_stage = 10
+		GameState.campaign_first_clear_claimed = {}
+		GameState.event_boss_wins_today = 0
+		GameState.pending_battle = c["battle"].duplicate(true)
+		GameState.save_game()
+		var granting := [false]
+		var early := [false]
+		# Tín hiệu đầu tiên phát ra khi quà vừa bắt đầu vào túi: đọc file đang nằm trên đĩa lúc đó.
+		var watch := func(_v: Variant = null) -> void:
+			if not granting[0]:
+				granting[0] = true
+				early[0] = c["done"].call(_read_dict())
+		GameState.beri_changed.connect(watch)
+		var beri_before := GameState.beri
+		var reward := GameState.finish_battle("win", 1, 5)
+		GameState.beri_changed.disconnect(watch)
+		if not granting[0] or int(reward.get("beri", 0)) <= 0:
+			_failures.append("Thưởng %s: test không bắt được lúc trao quà" % c["label"])
+		if early[0]:
+			_failures.append("Thưởng %s: đã lưu tiến độ trước khi trao quà, tắt game lúc này là mất quà" % c["label"])
+		var saved := _read_dict()
+		if int(saved.get("beri", -1)) != beri_before + int(reward.get("beri", 0)):
+			_failures.append("Thưởng %s: quà chưa nằm trong file save" % c["label"])
+		if not c["done"].call(saved):
+			_failures.append("Thưởng %s: tiến độ chưa nằm trong file save" % c["label"])

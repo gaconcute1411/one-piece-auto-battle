@@ -3511,6 +3511,9 @@ func claim_quest(quest_id: String, target: int, reward: int) -> bool:
 ## `rounds`: số lượt của trận, dùng cho mục tiêu sao của ải.
 func finish_battle(outcome: String, surviving_heroes: int = -1, rounds: int = 0) -> Dictionary:
 	var reward_bundle: Dictionary = {}
+	# track() tự lưu game, nên sự kiện của từng chế độ chỉ được ghi sau khi đã trao quà.
+	# Nếu lưu trước, tắt game đúng lúc đó sẽ mất quà mà ải vẫn tính là đã nhận.
+	var win_event := ""
 	var mode: String = String(pending_battle.get("mode", "skirmish"))
 	if bool(pending_battle.get("training", false)):
 		return reward_bundle
@@ -3545,7 +3548,7 @@ func finish_battle(outcome: String, surviving_heroes: int = -1, rounds: int = 0)
 					reward_bundle["items"]["ship_blueprint"] = 1
 				campaign_stage = maxi(campaign_stage, completed_stage + 1)
 				reward_bundle["bounty_gained"] = bounty() - bounty_before
-				track("campaign_win", 1)
+				win_event = "campaign_win"
 			"event_boss":
 				_refresh_event_boss_daily()
 				var boss_id := String(pending_battle.get("event_boss_id", ""))
@@ -3553,7 +3556,7 @@ func finish_battle(outcome: String, surviving_heroes: int = -1, rounds: int = 0)
 				if not boss_info.is_empty():
 					event_boss_attempts += 1
 					event_boss_wins_today += 1
-					track("event_boss_win", 1)
+					win_event = "event_boss_win"
 					reward_bundle = boss_info["reward"].duplicate(true)
 			"arena":
 				_refresh_arena_daily()
@@ -3583,7 +3586,7 @@ func finish_battle(outcome: String, surviving_heroes: int = -1, rounds: int = 0)
 			"trial":
 				reward_bundle["beri"] = int(GameData.ACTIVITY_BERI_REWARDS["trial"])
 				reward_bundle["items"] = {"wood": 60}
-				track("trial_win", 1)
+				win_event = "trial_win"
 			"boss":
 				reward_bundle["beri"] = int(GameData.ACTIVITY_BERI_REWARDS["boss"])
 				reward_bundle["items"] = {"meat": 1, "wood": 120}
@@ -3608,5 +3611,7 @@ func finish_battle(outcome: String, surviving_heroes: int = -1, rounds: int = 0)
 				pass
 	if not reward_bundle.is_empty():
 		grant_bundle(reward_bundle)
+	if win_event != "":
+		track(win_event, 1)
 	save_game()
 	return reward_bundle
