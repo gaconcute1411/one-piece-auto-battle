@@ -21,6 +21,7 @@ func _run() -> void:
 	_test_event_boss_weekly_and_exchange()
 	_test_arena_codex_reset_autoform_wishlist()
 	_test_weekly_reset_keeps_permanent_progress()
+	_test_sp_choice_only_has_sp()
 	_test_arena_context()
 	_test_attempts_spent_only_on_win()
 	_test_references()
@@ -252,6 +253,13 @@ func _smoke_test_journey_scene() -> void:
 			await get_tree().process_frame
 			inst.queue_free()
 			await get_tree().process_frame
+
+
+## Đổi bậc một nhân vật mà quên danh sách tự chọn SP thì rương SP sẽ tặng sai bậc.
+func _test_sp_choice_only_has_sp() -> void:
+	for id in GameData.SP_CHOICE_CHEST_IDS:
+		_check(GameData.CHARACTER_IDS.has(id), "Danh sách chọn SP có nhân vật không tồn tại: %s" % id)
+		_check(GameData.char_tier(id) == "SP", "Danh sách chọn SP có %s bậc %s" % [id, GameData.char_tier(id)])
 
 
 func _check(condition: bool, message: String) -> void:

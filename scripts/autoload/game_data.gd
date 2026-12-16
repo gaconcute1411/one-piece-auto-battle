@@ -77,7 +77,8 @@ const STAR_COPY_COST := {2: 1, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 4, 9: 4, 10: 5, 
 const STAR_RATE_PER_STEP := {"hp": 0.055, "atk": 0.052, "mag": 0.052, "def": 0.080}
 
 const CHARACTER_SHARD_COST := {"SSR": 90, "SP": 120, "UR": 150}
-const SP_CHOICE_CHEST_IDS := ["teach", "shirahoshi", "magellan", "enel", "aokiji"]
+## Rương SP tự chọn và Mảnh SP chỉ định: chỉ để nhân vật bậc SP.
+const SP_CHOICE_CHEST_IDS := ["katakuri", "law", "magellan", "enel", "aokiji"]
 const SPEND_EVENT_CYCLE_DAYS := 7
 const SPEND_EVENT_MILESTONES := [
 	{"threshold": 500, "bundle": {"items": {"bread": 4, "meat": 2, "jar_ticket": 1}}},
