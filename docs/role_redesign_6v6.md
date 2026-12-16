@@ -79,7 +79,7 @@ Trận trung bình 8,3 hiệp, 3,3% hòa.
 | Enel | SP | DPS | Pháp sư / Khống chế | Shock, tê liệt |
 | Aokiji | SP | DPS | Khống chế | Chill → Đóng băng, đánh hàng sau |
 | Magellan | SP | DPS | Pháp sư | Poison, chống hồi máu |
-| Blackbeard | SP | DPS | Pháp sư / Khắc chế | Phá Lá Chắn, chống hồi |
+| Blackbeard | UR | DPS | Pháp sư / Khắc chế | Phá Lá Chắn, chống hồi |
 | Boa Hancock | SP | DPS | Khống chế | Hóa đá |
 | Ivankov | SP | Healer | Hỗ trợ | Hormone tăng ATK, giảm hồi máu |
 | Vivi | SP | Healer | Hỗ trợ | Truyền nộ, tăng tốc |

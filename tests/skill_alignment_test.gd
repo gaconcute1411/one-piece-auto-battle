@@ -21,7 +21,7 @@ func _ready() -> void:
 
 
 func _test_all_characters_have_descriptions_and_runtime_kits(battle: Node) -> void:
-	_check(GameData.CHARACTERS.size() == 33, "Expected 33 characters, got %d" % GameData.CHARACTERS.size())
+	_check(GameData.CHARACTERS.size() == 48, "Expected 48 characters, got %d" % GameData.CHARACTERS.size())
 	battle.initialize_character_roster()
 	for id in GameData.CHARACTERS:
 		var data: CharacterData = GameData.character(String(id))

@@ -21,7 +21,7 @@ Sau khi có bản mô tả, thông số sẽ được đánh giá lại và cân
 - Đội 1–3 người đứng chung một hàng, không ai che chắn ai.
 
 ### 1.2 Lượt và hiệp
-- Đầu mỗi hiệp, mọi người xếp lượt theo **SPD** (cao đi trước).
+- Đầu mỗi hiệp, mọi người xếp lượt theo **SPD** (cao đi trước). Hòa SPD thì ai có **lực chiến** cao hơn đi trước. Đây là lực chiến hiển thị ngoài trận, gồm cả cấp, sao, trang bị; phía địch tính cả hệ số của ải. Nếu vẫn hòa, ví dụ cùng một nhân vật ở hai đội, hai đội thay nhau đi trước mỗi hiệp.
 - Mỗi lượt nhân vật được **+25 nộ**, và **+10 nộ** mỗi lần bị đánh trúng. Nộ tối đa 100.
 - Thứ tự chọn hành động mỗi lượt:
   1. **Tuyệt kỹ (Ult)** nếu đủ 100 nộ (dùng xong về 0).
@@ -34,7 +34,7 @@ Sau khi có bản mô tả, thông số sẽ được đánh giá lại và cân
 | Chỉ số | Ý nghĩa |
 |---|---|
 | HP | Máu tối đa |
-| ATK / MAG | Chỉ số chính, mỗi người dùng một trong hai. Sát thương ghi theo % chỉ số chính (ví dụ "120% ATK") |
+| ATK / MAG | Mỗi người có một chỉ số chính. Sức tấn công = 80% chỉ số chính + 20% chỉ số còn lại; "120% ATK" trong mô tả nghĩa là 120% sức tấn công này. Hồi máu, Lá Chắn và sát thương theo thời gian cũng tính như vậy |
 | DEF | Giảm sát thương: phần nhận vào = 1 − DEF/(DEF + 4000). Ví dụ DEF 600 giảm khoảng 13% |
 | SPD | Thứ tự lượt |
 | Chí mạng / ST chí mạng | Tỷ lệ chí mạng; hệ số sát thương khi chí mạng (thường 1.3–1.6) |
@@ -154,62 +154,62 @@ Cột "6v6 hiện tại" là kết quả đo gần nhất, chỉ để tham kh�
 ### Tiên phong (hàng trước)
 | Nhân vật | Bậc | Chính | HP | ATK/MAG | DEF | SPD | Bản sắc hiện tại | 6v6 hiện tại |
 |---|---|---|---|---|---|---|---|---|
-| Kaido | UR | ATK | 17500 | 1350 | 760 | 96 | Chống chịu tăng dần, hồi sinh một lần dưới 30% HP, phun lửa Burn | 44% |
-| Sengoku | UR | ATK | 15000 | 1250 | 800 | 94 | Tăng DEF/Kháng cả đội, Lá Chắn đồng đội, Câm lặng | 59% |
+| Kaido | UR | ATK | 17500 | 1350 | 760 | 96 | Chống chịu tăng dần, hồi sinh một lần dưới 30% HP, phun lửa Burn | 49% |
+| Sengoku | UR | ATK | 15000 | 1250 | 800 | 94 | Tăng DEF/Kháng cả đội, Lá Chắn đồng đội, Câm lặng | 58% |
 | Jozu | SSR | ATK | 12200 | 900 | 760 | 86 | Giáp kim cương cộng dồn, phản sát thương, Khiêu khích | 39% |
-| Jinbei | SSR | ATK | 12400 | 950 | 640 | 90 | Gánh sát thương cho đồng đội, Lá Chắn cả đội, Khiêu khích | 44% |
-| Kuma | SSR | ATK | 11000 | 1000 | 600 | 92 | Đệm thịt hấp thụ đòn, tích "bong bóng đau đớn" rồi xả ra | 40% |
+| Jinbei | SSR | ATK | 12400 | 950 | 640 | 90 | Gánh sát thương cho đồng đội, Lá Chắn cả đội, Khiêu khích | 42% |
+| Kuma | SSR | ATK | 11000 | 1000 | 600 | 92 | Đệm thịt hấp thụ đòn, tích "bong bóng đau đớn" rồi xả ra | 38% |
 
 ### Đấu sĩ (hàng trước)
 | Nhân vật | Bậc | Chính | HP | ATK/MAG | DEF | SPD | Bản sắc hiện tại | 6v6 hiện tại |
 |---|---|---|---|---|---|---|---|---|
-| Whitebeard | UR | ATK | 13800 | 1480 | 700 | 92 | Chấn động diện rộng, phản kích theo ngưỡng HP, bất khuất một lần | 53% |
-| Garp | UR | ATK | 13200 | 1560 | 700 | 98 | Choáng, phá giáp, phá khiên tăng ST chí mạng | 53% |
-| Oden | UR | ATK | 13400 | 1700 | 660 | 100 | Mạnh lên khi mất máu | 51% |
-| Zoro | SP | ATK | 10400 | 1400 | 500 | 110 | Tích tầng Ý chí, giữ 1 HP một lần, kết liễu | 49% |
+| Whitebeard | UR | ATK | 13800 | 1480 | 700 | 92 | Chấn động diện rộng, phản kích theo ngưỡng HP, bất khuất một lần | 60% |
+| Garp | UR | ATK | 13200 | 1560 | 700 | 98 | Choáng, phá giáp, phá khiên tăng ST chí mạng | 44% |
+| Oden | UR | ATK | 13400 | 1700 | 660 | 100 | Mạnh lên khi mất máu | 49% |
+| Zoro | SP | ATK | 10400 | 1400 | 500 | 110 | Tích tầng Ý chí, giữ 1 HP một lần, kết liễu | 46% |
 
 ### Sát thủ (hàng sau, xuyên hàng)
 | Nhân vật | Bậc | Chính | HP | ATK/MAG | DEF | SPD | Bản sắc hiện tại | 6v6 hiện tại |
 |---|---|---|---|---|---|---|---|---|
-| Shanks | UR | ATK | 11500 | 1700 | 560 | 110 | Haki Bá Vương giảm sức mạnh địch, né thì phản công | 62% |
-| Mihawk | UR | ATK | 12000 | 1950 | 590 | 104 | Xuyên giáp, phá khiên, chí mạng cao | 51% |
-| Rayleigh | UR | ATK | 11600 | 1640 | 570 | 108 | Tích tầng Haki, phản đòn, khống chế | 55% |
-| Akainu | UR | MAG | 11200 | 1680 | 520 | 100 | Dung nham, kết liễu mục tiêu dưới 12% HP | 54% |
-| Buggy | UR | ATK | 12000 | 1650 | 520 | 112 | Né tránh cao, phản kích khi né, đánh 2 mục tiêu yếu | 60% |
+| Shanks | UR | ATK | 11500 | 1700 | 560 | 110 | Haki Bá Vương giảm sức mạnh địch, né thì phản công | 58% |
+| Mihawk | UR | ATK | 12000 | 1950 | 590 | 104 | Xuyên giáp, phá khiên, chí mạng cao | 50% |
+| Rayleigh | UR | ATK | 11600 | 1640 | 570 | 108 | Tích tầng Haki, phản đòn, khống chế | 56% |
+| Akainu | UR | MAG | 11200 | 1680 | 520 | 100 | Dung nham, kết liễu mục tiêu dưới 12% HP | 51% |
+| Buggy | UR | ATK | 12000 | 1650 | 520 | 112 | Né tránh cao, phản kích khi né, đánh 2 mục tiêu yếu | 56% |
 | Kizaru | SP | ATK | 10400 | 1450 | 460 | 120 | Càng nhanh hơn địch càng chí mạng mạnh, đánh hàng sau | 40% |
 
 ### Pháp sư (hàng sau)
 | Nhân vật | Bậc | Chính | HP | ATK/MAG | DEF | SPD | Bản sắc hiện tại | 6v6 hiện tại |
 |---|---|---|---|---|---|---|---|---|
-| Big Mom | UR | MAG | 17200 | 1450 | 850 | 88 | Hút sinh lực, nổi giận khi máu thấp, HP rất cao | 47% |
-| Ace | SP | MAG | 10400 | 1550 | 450 | 106 | Burn, tích tầng lửa | 44% |
-| Sabo | SP | MAG | 10000 | 1530 | 470 | 102 | Phá giáp, mạnh hơn lên mục tiêu đang Burn | 39% |
-| Enel | SP | MAG | 9400 | 1510 | 420 | 113 | Điện giật, Choáng, tốc độ cao | 35% |
-| Magellan | SP | MAG | 11200 | 1460 | 520 | 94 | Độc cộng tầng, giảm hồi máu | 42% |
-| Blackbeard | SP | MAG | 10200 | 1560 | 480 | 97 | Hố đen phá khiên, hấp thụ đòn đánh | 54% |
+| Big Mom | UR | MAG | 17200 | 1450 | 850 | 88 | Hút sinh lực, nổi giận khi máu thấp, HP rất cao | 48% |
+| Ace | SP | MAG | 10400 | 1550 | 450 | 106 | Burn, tích tầng lửa | 45% |
+| Sabo | SP | MAG | 10000 | 1530 | 470 | 102 | Phá giáp, mạnh hơn lên mục tiêu đang Burn | 40% |
+| Enel | SP | MAG | 9400 | 1510 | 420 | 113 | Điện giật, Choáng, tốc độ cao | 36% |
+| Magellan | SP | MAG | 11200 | 1460 | 520 | 94 | Độc cộng tầng, giảm hồi máu | 44% |
+| Blackbeard | UR | MAG | 12000 | 1750 | 560 | 97 | Hố đen phá khiên, hấp thụ đòn đánh | 59% |
 
 ### Khống chế (hàng sau)
 | Nhân vật | Bậc | Chính | HP | ATK/MAG | DEF | SPD | Bản sắc hiện tại | 6v6 hiện tại |
 |---|---|---|---|---|---|---|---|---|
 | Aokiji | SP | MAG | 10400 | 1420 | 500 | 100 | Lạnh cộng tầng thành Đóng băng | 37% |
-| Boa Hancock | SP | MAG | 9800 | 1530 | 450 | 108 | Hóa đá | 45% |
-| Doflamingo | SSR | MAG | 8900 | 1240 | 410 | 104 | Chảy máu, Hỗn loạn (điều khiển địch) | 35% |
+| Boa Hancock | SP | MAG | 9800 | 1530 | 450 | 108 | Hóa đá | 46% |
+| Doflamingo | SSR | MAG | 8900 | 1240 | 410 | 104 | Chảy máu, Hỗn loạn (điều khiển địch) | 34% |
 
 ### Hỗ trợ (hàng sau)
 | Nhân vật | Bậc | Chính | HP | ATK/MAG | DEF | SPD | Bản sắc hiện tại | 6v6 hiện tại |
 |---|---|---|---|---|---|---|---|---|
-| Dragon | UR | MAG | 12800 | 1500 | 620 | 110 | Tăng ATK/SPD cả đội, nạp nộ | 54% |
-| Ivankov | SP | MAG | 11800 | 1430 | 490 | 105 | Hormone tăng ATK cho người được hồi, giải khống chế | 55% |
-| Vivi | SP | MAG | 11800 | 1400 | 540 | 108 | Nạp nộ, tăng tốc, Lá Chắn khi đồng đội thấp máu | 55% |
-| Law | SP | MAG | 10200 | 1420 | 480 | 108 | ROOM: tăng Kháng và hồi máu nhận vào, giải khống chế, Lá Chắn | 53% |
-| Reiju | SSR | MAG | 9200 | 1220 | 400 | 100 | Độc, miễn độc, hấp thụ độc từ đồng đội | 44% |
+| Dragon | UR | MAG | 12800 | 1500 | 620 | 110 | Tăng ATK/SPD cả đội, nạp nộ | 50% |
+| Ivankov | SP | MAG | 11800 | 1430 | 490 | 105 | Hormone tăng ATK cho người được hồi, giải khống chế | 57% |
+| Vivi | SP | MAG | 11800 | 1400 | 540 | 108 | Nạp nộ, tăng tốc, Lá Chắn khi đồng đội thấp máu | 56% |
+| Law | SP | MAG | 10200 | 1420 | 480 | 108 | ROOM: tăng Kháng và hồi máu nhận vào, giải khống chế, Lá Chắn | 54% |
+| Reiju | SSR | MAG | 9200 | 1220 | 400 | 100 | Độc, miễn độc, hấp thụ độc từ đồng đội | 48% |
 
 ### Hồi phục (hàng sau)
 | Nhân vật | Bậc | Chính | HP | ATK/MAG | DEF | SPD | Bản sắc hiện tại | 6v6 hiện tại |
 |---|---|---|---|---|---|---|---|---|
 | Marco | UR | MAG | 13500 | 1720 | 600 | 106 | Ngọn lửa phượng hoàng chặn đòn, hồi máu cả đội, hồi sinh | 68% |
-| Shirahoshi | UR | MAG | 13200 | 1450 | 560 | 96 | Hồi máu, thanh tẩy khống chế, triệu Hải Vương | 73% |
-| Mansherry | UR | MAG | 14000 | 1600 | 560 | 101 | Hồi máu theo thời gian, giải khống chế | 64% |
+| Shirahoshi | UR | MAG | 13200 | 1450 | 560 | 96 | Hồi máu, thanh tẩy khống chế, triệu Hải Vương | 75% |
+| Mansherry | UR | MAG | 14000 | 1600 | 560 | 101 | Hồi máu theo thời gian, giải khống chế | 63% |
 | Chopper | SP | MAG | 9800 | 1300 | 430 | 104 | Lá Chắn khẩn cấp khi đồng đội dưới 40% HP | 51% |
 
 **Điểm cần sửa nhiều nhất:**

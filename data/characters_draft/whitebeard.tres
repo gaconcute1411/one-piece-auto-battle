@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_3hsei"]
+
+[resource]
+script = ExtResource("1_3hsei")
+id = "whitebeard"
+display_name = "Whitebeard"
+tier = "UR"
+role = "Đấu sĩ / Chấn động"
+cp_role = "DPS"
+battle_role = "warrior"
+hp = 13800
+atk = 1480
+mag = 280
+def = 700
+spd = 92
+crit = 0.1
+crit_dmg = 1.4
+accuracy = 0.08
+evasion = 0.02
+effect_res = 0.15
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.4
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Murakumogiri Slash",
+"splash": 0.3,
+"splash_adjacent": true,
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.2],
+"ignore_def": 0.25,
+"name": "Gekishin",
+"on_hit": [{
+"chance": 0.25,
+"label": "Choáng",
+"t": "stun",
+"turns": 1
+}],
+"target": "enemy_all"
+},
+"s2": {
+"cd": 3,
+"hits": [2.0],
+"name": "Kabutowari",
+"on_hit": [{
+"label": "DEF-20%",
+"pct": -0.2,
+"stat": "def",
+"t": "mod",
+"turns": 2
+}],
+"shield_damage_mult": 1.5,
+"target": "enemy_high_shield"
+},
+"ult": {
+"hits": [1.575],
+"name": "Seaquake",
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 90% ATK lên mục tiêu chính, lan 30% ATK sang tối đa 2 địch liền kề cùng hàng. Không lan qua ô trống hoặc hàng sau.",
+"title": "Murakumogiri Slash – Đại Đao Chấn Động"
+},
+"passive": {
+"description": "Tăng 8% HP tối đa và 15% DEF. Lần đầu chạm mỗi ngưỡng 70% và 35% HP, nhận 1 tầng Ý Chí Bất Khuất (+10% ATK/tầng, tối đa 2 tầng vĩnh viễn) và phản kích toàn địch 35% ATK (1 lần/hành động). Lần đầu nhận sát thương chí tử: giữ 1 HP, tạo Lá Chắn 15% HP tối đa trong 1 lượt và nhận 20 nộ (1 lần/trận).",
+"title": "Strongest Man in the World – Người Đàn Ông Mạnh Nhất Thế Giới"
+},
+"s1": {
+"description": "Gây 120% ATK lên toàn địch, bỏ qua 25% DEF, 25% tỷ lệ gây Choáng trong 1 lượt.",
+"title": "Gekishin – Kích Chấn"
+},
+"s2": {
+"description": "Chọn địch hợp lệ có Lá Chắn lớn nhất (không có thì DEF cao nhất), gây 200% ATK, tăng 50% sát thương riêng lên Lá Chắn và giảm 20% DEF trong 2 lượt.",
+"title": "Kabutowari – Phá Giáp Chấn"
+},
+"ult": {
+"description": "Gây 157.5% ATK lên toàn địch. Cứ mỗi 3% HP tối đa đã mất, tăng 10% sát thương gây ra tuyến tính (ngoài trần hệ số kỹ năng). Khi dưới 35% HP, bỏ qua 25% DEF. Chốt HP và ATK khi bắt đầu thi triển.",
+"title": "Seaquake – Hải Chấn Diệt Thế"
+}
+}

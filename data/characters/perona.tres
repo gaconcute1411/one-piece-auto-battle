@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_perona"]
+
+[resource]
+script = ExtResource("1_perona")
+id = "perona"
+display_name = "Perona"
+tier = "SSR"
+role = "Khống chế / Giảm sát thương"
+cp_role = "DPS"
+battle_role = "controller"
+new_rules = true
+hp = 8800
+atk = 260
+mag = 1260
+def = 410
+spd = 104
+crit = 0.12
+crit_dmg = 1.45
+accuracy = 0.13
+evasion = 0.06
+effect_res = 0.11
+battle_color = Color(0.95, 0.55, 0.85, 1)
+faces_right = true
+pixel = true
+art_scale = 1.15
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Mini Hollow",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [0.9],
+"name": "Negative Hollow",
+"pierce": true,
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"hits": [1.05],
+"name": "Hollow Parade",
+"target": "enemy_row"
+},
+"ult": {
+"name": "Negative Kingdom",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một địch hợp lệ. Không Xuyên hàng.",
+"title": "Mini Hollow"
+},
+"passive": {
+"description": "Negative giảm sát thương trực tiếp gây ra (10%/15%/20% trong 2 lượt, không ảnh hưởng DoT). Nếu lúc áp dụng mục tiêu đang có ít nhất 1 buff tạm thời có thể xóa hoặc Lá Chắn, nâng Negative thêm 1 mức (giữ mức đã chốt kể cả khi buff/khiên mất sau đó; tái áp dụng làm mới thời hạn và giữ mức mạnh hơn).",
+"title": "Hollow Hollow Fruit"
+},
+"s1": {
+"description": "Xuyên hàng, gây 90% MAG lên địch Công chính cao nhất (ưu tiên người có buff tạm thời có thể xóa hoặc Lá Chắn), 85% tỷ lệ áp dụng Negative mức vừa (-15%, nâng lên -20% nếu có buff/khiên) trong 2 lượt.",
+"title": "Negative Hollow"
+},
+"s2": {
+"description": "Gây 105% MAG lên hàng có nhiều địch mang buff tạm thời có thể xóa hoặc Lá Chắn nhất, 60% tỷ lệ áp dụng Negative mức nhẹ (-10%, nâng lên -15% nếu có buff/khiên) trong 2 lượt.",
+"title": "Hollow Parade"
+},
+"ult": {
+"description": "Không gây sát thương trực tiếp, bỏ qua che chắn. Chọn tối đa 2 địch Công chính cao nhất (ưu tiên người có buff tạm thời có thể xóa hoặc Lá Chắn): kiểm tra riêng 85% Negative mức vừa (2 lượt) và 60% giảm 12 điểm % Chính xác (1 lượt).",
+"title": "Negative Kingdom"
+}
+}

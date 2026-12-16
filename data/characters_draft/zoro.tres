@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_pe8im"]
+
+[resource]
+script = ExtResource("1_pe8im")
+id = "zoro"
+display_name = "Zoro"
+tier = "SP"
+role = "Đấu sĩ / Kết liễu"
+cp_role = "DPS"
+battle_role = "warrior"
+hp = 10400
+atk = 1400
+mag = 260
+def = 500
+spd = 110
+crit = 0.17
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.06
+effect_res = 0.1
+battle_color = Color(0.3, 0.7, 0.3, 1)
+faces_right = true
+pixel = true
+art_scale = 1.1875
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Oni Giri",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"color": Color(0.5, 1, 0.6, 0.6),
+"hits": [0.6, 0.6, 0.6],
+"name": "Tatsu Maki",
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"color": Color(0.5, 1, 0.6, 0.6),
+"hits": [1.05],
+"ignore_def": 0.25,
+"name": "Shishi Sonson",
+"target": "enemy_front"
+},
+"ult": {
+"color": Color(0.7, 1, 0.4, 0.7),
+"force_crit_last": true,
+"hits": [0.45, 0.45, 0.45, 0.45, 0.45, 0.85],
+"last_crit_dmg_bonus": 0.3,
+"name": "Ashura",
+"target": "enemy"
+}
+}
+profile = {
+"basic": {
+"description": "Zoro chém một kẻ địch gây 90% ATK.",
+"title": "Oni Giri – Quỷ Trảm"
+},
+"passive": {
+"description": "Kiếm Ý: bắt đầu 1 tầng, tối đa 6 tầng. Mỗi hit gây sát thương của đánh thường, S1, S2 cho 1 tầng (tối đa 3 tầng mỗi hành động). Đòn chí tử đầu tiên mỗi trận: giữ lại 1 HP, xóa mọi hiệu ứng bất lợi và hồi 35 nộ.",
+"title": "Kiếm Ý"
+},
+"s1": {
+"description": "Zoro chém một kẻ địch 3 lần, mỗi lần 60% ATK; nhát cuối có 30% tỉ lệ gây Chảy máu (30% ATK mỗi lượt, 2 lượt).",
+"title": "Tatsu Maki – Long Quyển Phong"
+},
+"s2": {
+"description": "Zoro chém hàng trước kẻ địch gây 105% ATK, bỏ qua 25% DEF, nhận thêm 20 điểm % Tỉ lệ chí mạng và 30 điểm % ST chí mạng cho đòn này. Tính 1 tầng Kiếm Ý cho mỗi mục tiêu trúng (tối đa 3 tầng mỗi hành động).",
+"title": "Shishi Sonson – Sư Tử Ca"
+},
+"ult": {
+"description": "Nhắm kẻ địch HP hiện tại thấp nhất trong tầm (không xuyên hàng), chém 5 lần 45% ATK và 1 lần 85% ATK; nhát cuối chắc chắn chí mạng và thêm 30 điểm % ST chí mạng. Tiêu toàn bộ Kiếm Ý, mỗi tầng tăng 5% sát thương tuyệt kỹ. Nếu hạ gục, đánh tiếp 6 hit ở 30% lên một mục tiêu mới (1 lần duy nhất), giữ mức tăng từ tầng đã tiêu. Tuyệt kỹ không sinh tầng.",
+"title": "Ashura"
+}
+}

@@ -150,7 +150,7 @@ func _build_rate_view() -> Control:
 	col.add_child(HakiUI.text("ƯỚC NGUYỆN (40% KHI RA BẬC)", 14, HakiUI.INK, HORIZONTAL_ALIGNMENT_CENTER))
 	_wish_buttons.clear()
 	for wtier in ["UR", "SP"]:
-		var btn := HakiUI.button("", "purple" if wtier == "SP" else "red", Vector2(0, 38), 13)
+		var btn := HakiUI.button("", "purple" if wtier == "SP" else "red", Vector2(0, 44), 13)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(_open_wishlist_picker.bind(wtier))
 		_wish_buttons[wtier] = btn
@@ -229,14 +229,14 @@ func _open_wishlist_picker(tier: String) -> void:
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
 	foot.add_theme_constant_override("separation", 12)
-	var clear_btn := HakiUI.button("BỎ CHỌN", "grey", Vector2(140, 42), 14)
+	var clear_btn := HakiUI.button("BỎ CHỌN", "grey", Vector2(140, 44), 14)
 	clear_btn.pressed.connect(func():
 		GameState.set_gacha_wishlist(tier, "")
 		overlay.queue_free()
 		_refresh_info()
 	)
 	foot.add_child(clear_btn)
-	var close_btn := HakiUI.button("ĐÓNG", "red", Vector2(140, 42), 14)
+	var close_btn := HakiUI.button("ĐÓNG", "red", Vector2(140, 44), 14)
 	close_btn.pressed.connect(overlay.queue_free)
 	foot.add_child(close_btn)
 	col.add_child(foot)
@@ -310,6 +310,13 @@ func _show_results(results: Array) -> void:
 	skip_btn.offset_right = -20
 	skip_btn.offset_bottom = -20
 	_overlay.add_child(skip_btn)
+	# Esc / Back: đang lật thẻ thì bỏ qua, lật xong thì xác nhận.
+	_overlay.set_meta("on_back", func():
+		if ok.visible:
+			ok.pressed.emit()
+		else:
+			_skip = true
+	)
 
 	await get_tree().create_timer(0.25).timeout
 	for i in range(cards.size()):
@@ -362,6 +369,7 @@ func _make_result_card(r: Dictionary, big: bool) -> Control:
 	col.add_child(UIKit.character_view(id, body_h, Vector2(card_size.x - 16, body_h + 10)))
 	var name_lbl := HakiUI.text(GameData.char_name(id), 24 if big else 17, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	name_lbl.clip_text = true
+	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(name_lbl)
 
 	var note: String

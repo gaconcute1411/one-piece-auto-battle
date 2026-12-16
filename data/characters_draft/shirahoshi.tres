@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_shirahoshi"]
+
+[resource]
+script = ExtResource("1_shirahoshi")
+id = "shirahoshi"
+display_name = "Shirahoshi"
+tier = "UR"
+tier_variant = "Tier 1"
+role = "Hồi phục / Thanh tẩy khống chế"
+cp_role = "Healer"
+battle_role = "healer"
+hp = 13200
+atk = 200
+mag = 1450
+def = 560
+spd = 96
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.08
+evasion = 0.04
+effect_res = 0.16
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.4
+skills = {
+"basic": {
+"name": "Tidal Blessing",
+"target": "self"
+},
+"s1": {
+"cd": 2,
+"name": "Ocean's Embrace",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"name": "Sea King's Roar",
+"target": "self"
+},
+"ult": {
+"name": "Awakening of Poseidon",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Không gây sát thương. Hồi 50% MAG cho đồng đội yếu nhất.",
+"title": "Tidal Blessing"
+},
+"passive": {
+"description": "Bắt đầu với 1 Sea King's Oath (tối đa 3 tầng). Khi một đồng đội khác thực sự chịu khống chế cứng, nhận 1 tầng (tối đa 1 tầng/hiệp). Ngay khi đủ 3 tầng (hoặc khi Shirahoshi hết bị khống chế cứng), tiêu hao toàn bộ để xóa 1 khống chế cứng trên đồng đội có Công chính cao nhất đang bị khống chế (1 lần/hiệp; không kích hoạt khi Shirahoshi bị khống chế cứng; không tiêu hao nếu không còn ai bị khống chế).",
+"title": "Voice of Poseidon"
+},
+"s1": {
+"description": "Hồi 35% MAG cho toàn đội. Không tạo hồi phục theo thời gian.",
+"title": "Ocean's Embrace"
+},
+"s2": {
+"description": "Không gây sát thương trực tiếp, bỏ qua che chắn. Áp chế hàng địch có tổng Công chính cao nhất, 85% tỷ lệ giảm 15% Công chính trong 2 lượt.",
+"title": "Sea King's Roar"
+},
+"ult": {
+"description": "Nếu có đồng đội chịu khống chế cứng, xóa 1 khống chế cứng trên tối đa 2 đồng đội (ưu tiên Công chính cao nhất) rồi hồi 80% MAG toàn đội. Nếu không có khống chế cứng, hồi 200% MAG toàn đội.",
+"title": "Awakening of Poseidon"
+}
+}

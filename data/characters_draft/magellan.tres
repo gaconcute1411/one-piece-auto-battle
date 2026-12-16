@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_2dfux"]
+
+[resource]
+script = ExtResource("1_2dfux")
+id = "magellan"
+display_name = "Magellan"
+tier = "SP"
+role = "Pháp sư / Độc / Chống hồi phục"
+cp_role = "DPS"
+battle_role = "mage"
+hp = 11200
+atk = 260
+mag = 1460
+def = 520
+spd = 94
+crit = 0.1
+crit_dmg = 1.4
+accuracy = 0.12
+evasion = 0.03
+effect_res = 0.18
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Hydra",
+"on_hit": [{
+"cap_pct": 0.6,
+"chance": 0.85,
+"stacks": 1,
+"t": "poison",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [0.825],
+"name": "Venom Road",
+"on_hit": [{
+"cap_pct": 0.6,
+"chance": 0.85,
+"stacks": 1,
+"t": "poison",
+"turns": 2
+}],
+"target": "enemy_row"
+},
+"s2": {
+"cd": 3,
+"hits": [1.05],
+"name": "Chloro Ball",
+"on_hit": [{
+"cap_pct": 0.6,
+"chance": 0.85,
+"stacks": 1,
+"t": "poison",
+"turns": 2
+}],
+"target": "enemy_row"
+},
+"ult": {
+"name": "Venom Demon: Hydra's Wrath",
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một kẻ địch, 85% tỷ lệ gây 1 tầng Poison trong 2 lượt.",
+"title": "Hydra – Bạch Xà Độc Long"
+},
+"passive": {
+"description": "Miễn nhiễm Poison. Sau khi Poison do Magellan tạo ra gây tick sát thương, nhận 1 tầng Venom Core (1 tầng/hiệp, tối đa 3 tầng vĩnh viễn); mỗi tầng tăng 5% sát thương Poison của bản thân.",
+"title": "Poisonous Body – Thân Thể Kịch Độc"
+},
+"s1": {
+"description": "Gây 82.5% MAG lên hàng địch đông nhất, 85% tỷ lệ gây 1 tầng Poison trong 2 lượt.",
+"title": "Venom Road – Độc Lộ"
+},
+"s2": {
+"description": "Ưu tiên hàng có tổng số tầng Poison cao nhất, gây 105% MAG và 85% tỷ lệ gây thêm 1 tầng Poison trong 2 lượt.",
+"title": "Chloro Ball – Cầu Độc Ngạt"
+},
+"ult": {
+"description": "Không gây sát thương trực tiếp. 85% tỷ lệ áp dụng 2 tầng Poison trong 2 lượt lên từng địch (kiểm tra Kháng 1 lần/địch, tối đa 3 tầng), sau đó 85% tỷ lệ giảm 40% hồi phục nhận vào trong 2 lượt trên từng địch đang chịu Poison.",
+"title": "Venom Demon: Hydra's Wrath – Độc Nhân Quỷ: Bạch Xà Diệt Thế"
+}
+}

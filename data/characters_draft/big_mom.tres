@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_resnd"]
+
+[resource]
+script = ExtResource("1_resnd")
+id = "big_mom"
+display_name = "Big Mom"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Pháp sư / Hút sinh lực"
+cp_role = "Tank"
+battle_role = "mage"
+hp = 17200
+atk = 420
+mag = 1450
+def = 850
+spd = 88
+crit = 0.08
+crit_dmg = 1.4
+accuracy = 0.1
+evasion = 0.01
+effect_res = 0.18
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.4375
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Napoleon Slash",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [0.9],
+"name": "Soul Pocus",
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"hits": [1.05],
+"name": "Zeus: Thunder Bolt",
+"on_hit": [{
+"chance": 0.85,
+"label": "SPD-15%",
+"pct": -0.15,
+"stat": "spd",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_row"
+},
+"ult": {
+"hits": [2.1],
+"name": "Prometheus: Heavenly Fire",
+"on_hit": [{
+"chance": 0.85,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 90% MAG lên một địch hợp lệ.",
+"title": "Napoleon Slash – Napoleon Trảm"
+},
+"passive": {
+"description": "Lần đầu HP xuống dưới 40% và còn sống, kích hoạt Soul Rage đến hết trận: tăng 15% MAG và nâng hồi máu của Soul Pocus từ 110% MAG lên 200% MAG (1 lần/trận).",
+"title": "Soul Queen – Nữ Hoàng Linh Hồn"
+},
+"s1": {
+"description": "Đánh địch tỷ lệ HP thấp nhất trong phạm vi hợp lệ (không Xuyên hàng) gây 90% MAG; nếu thực sự gây sát thương lên HP thì hồi 110% MAG cho bản thân (200% MAG khi đang Soul Rage).",
+"title": "Soul Pocus – Đoạt Hồn"
+},
+"s2": {
+"description": "Gây 105% MAG lên hàng địch đông nhất, 85% tỷ lệ giảm 15% SPD trong 2 lượt.",
+"title": "Zeus: Thunder Bolt – Zeus: Lôi Kích"
+},
+"ult": {
+"description": "Gây 210% MAG lên toàn địch, 85% tỷ lệ gây Burn trong 2 lượt. Không tạo thêm Lá Chắn.",
+"title": "Prometheus: Heavenly Fire – Prometheus: Thiên Hỏa"
+}
+}

@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_gaban"]
+
+[resource]
+script = ExtResource("1_gaban")
+id = "gaban"
+display_name = "Scopper Gaban"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Hỗ trợ / Chính xác / Phá né"
+cp_role = "Healer"
+battle_role = "support"
+new_rules = true
+hp = 13000
+atk = 1610
+mag = 260
+def = 600
+spd = 106
+crit = 0.06
+crit_dmg = 1.3
+accuracy = 0.1
+evasion = 0.06
+effect_res = 0.14
+battle_color = Color(0.85, 0.62, 0.32, 1)
+faces_right = true
+pixel = true
+art_scale = 1.15
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Twin Axe Slash",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"name": "Battle Instinct",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"hits": [1.275],
+"name": "Twin Axe Cyclone",
+"target": "enemy"
+},
+"ult": {
+"name": "Navigator of the Battlefield",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% ATK lên một địch hợp lệ.",
+"title": "Twin Axe Slash"
+},
+"passive": {
+"description": "Khi đồng đội khác bị né ít nhất 1 hit trong hành động trực tiếp, sau hành động tăng 20 điểm % Chính xác cho người đó trong 2 lượt (1 lần/hiệp, không kích từ đòn phụ/phản công/truy kích). Đồng đội khác đang có buff Chính xác từ Gaban được tăng 10% sát thương trực tiếp gây ra (ngoài trần hệ số kỹ năng, không cộng dồn, mất khi buff bị xóa hoặc hết hạn).",
+"title": "Veteran's Guidance"
+},
+"s1": {
+"description": "Tăng 12 điểm % Chính xác cho tối đa 2 đồng đội khác có Công chính cao nhất trong 2 lượt. Nếu không còn đối tượng nhận được buff hữu ích, AI bỏ qua.",
+"title": "Battle Instinct"
+},
+"s2": {
+"description": "Gây 127.5% ATK lên địch hợp lệ có Né tránh cao nhất, 85% tỷ lệ xóa 1 buff (ưu tiên buff Né tránh).",
+"title": "Twin Axe Cyclone"
+},
+"ult": {
+"description": "Tăng 20 điểm % Chính xác và 8 điểm % Tỉ lệ chí mạng cho toàn đội trong 2 lượt. Nếu mọi người đã có cả hai buff tương đương hoặc mạnh hơn với thời hạn không ngắn hơn, AI bỏ qua.",
+"title": "Navigator of the Battlefield"
+}
+}

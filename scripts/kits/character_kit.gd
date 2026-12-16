@@ -14,16 +14,24 @@ extends RefCounted
 ## một kit dùng chung cho mọi bản sao của cùng nhân vật trong trận.
 
 const KIT_DIR := "res://scripts/kits"
+const DRAFT_KIT_DIR := "res://scripts/kits_draft"
 
 static var _cache: Dictionary = {}
+static var _draft_cache: Dictionary = {}
 static var _default: CharacterKit = null
 
 
-## Kit của nhân vật `id`: nạp `scripts/kits/<id>.gd` nếu có, không thì bản mặc định.
-static func for_character(id: String) -> CharacterKit:
-	if _cache.has(id):
-		return _cache[id]
-	var path := "%s/%s.gd" % [KIT_DIR, id]
+## Kit của nhân vật `id`: nạp `scripts/kits/<id>.gd` (hoặc `scripts/kits_draft/<id>.gd` khi `draft = true`) nếu có, không thì bản mặc định.
+## Bộ nhớ đệm bản nháp tách biệt hoàn toàn với bản thật.
+static func for_character(id: String, draft: bool = false) -> CharacterKit:
+	var cache: Dictionary = _draft_cache if draft else _cache
+	if cache.has(id):
+		return cache[id]
+	var dir := DRAFT_KIT_DIR if draft else KIT_DIR
+	var path := "%s/%s.gd" % [dir, id]
+	# Nhân vật đã vào game bằng luật mới chỉ có một kit, nằm ở KIT_DIR.
+	if draft and not ResourceLoader.exists(path):
+		path = "%s/%s.gd" % [KIT_DIR, id]
 	var kit: CharacterKit = null
 	if ResourceLoader.exists(path):
 		var script: Script = load(path)
@@ -35,7 +43,7 @@ static func for_character(id: String) -> CharacterKit:
 		if _default == null:
 			_default = CharacterKit.new()
 		kit = _default
-	_cache[id] = kit
+	cache[id] = kit
 	return kit
 
 
@@ -77,6 +85,10 @@ func on_death(_b: Node, _u: Dictionary) -> void:
 func stat_bonus(_b: Node, _u: Dictionary, _stat: String) -> float:
 	return 0.0
 
+## Aura cộng thêm vào chỉ số `stat` của đồng đội khác `ally` khi `owner` còn sống.
+func ally_stat_bonus(_b: Node, _owner: Dictionary, _ally: Dictionary, _stat: String) -> float:
+	return 0.0
+
 ## Cộng vào hệ số sát thương nhận vào của `t` khi bị `a` đánh (âm = giảm sát thương).
 func taken_bonus(_b: Node, _a: Dictionary, _t: Dictionary, _opts: Dictionary) -> float:
 	return 0.0
@@ -92,6 +104,14 @@ func modify_incoming(_b: Node, _a: Dictionary, _t: Dictionary, dmg: int, _opts: 
 ## (sau Hộ vệ/Chặn đòn, trước kit của t và trước Lá Chắn). Không gọi cho DoT, phản đòn hay phần nhận thay.
 func modify_ally_incoming(_b: Node, _owner: Dictionary, _a: Dictionary, _t: Dictionary, dmg: int, _opts: Dictionary) -> int:
 	return dmg
+
+## `owner` (còn sống, có thể là chính `t`) sửa sát thương trực tiếp lên `t` SAU bước Hộ vệ/Chặn đòn, trước Lá Chắn.
+func modify_ally_post_redirect(_b: Node, _owner: Dictionary, _a: Dictionary, _t: Dictionary, dmg: int, _opts: Dictionary) -> int:
+	return dmg
+
+## `owner` (còn sống, có thể là chính `t`) sửa Crit Rate / Crit Damage của đòn trực tiếp nhắm vào `t` (trả về {crit, crit_dmg}).
+func modify_ally_incoming_crit(_b: Node, _owner: Dictionary, _a: Dictionary, _t: Dictionary, _opts: Dictionary) -> Dictionary:
+	return {}
 
 ## Sau khi đòn của `a` đã trừ vào `t` (`old_shield` là Lá Chắn trước đòn).
 func after_hit_taken(_b: Node, _a: Dictionary, _t: Dictionary, _dmg: int, _old_shield: int, _opts: Dictionary) -> void:
@@ -114,13 +134,135 @@ func after_direct_hp_loss(_b: Node, _a: Dictionary, _t: Dictionary, _hp_lost: in
 func on_hit_by(_b: Node, _a: Dictionary, _t: Dictionary, _dmg: int) -> void:
 	pass
 
+## Gọi khi `t` né trọn một hit trực tiếp của `a`.
+func on_dodge(_b: Node, _a: Dictionary, _t: Dictionary, _opts: Dictionary) -> void:
+	pass
+
 
 # --- Ra đòn -----------------------------------------------------------------
+
+## Chọn mục tiêu riêng trước bước Khiêu khích. Trả về mảng rỗng để dùng cách chọn mặc định.
+func pick_targets(_b: Node, _u: Dictionary, _key: String, _sk: Dictionary) -> Array:
+	return []
+
+## Sửa các kênh sát thương gây ra của `a` lên `t`, gọi một lần mỗi hit trước khi tính sát thương.
+## Các khóa tùy chọn: dealt (cộng vào kênh sát thương gây ra, ngoài trần skill_mult), ignore_def, crit, crit_dmg, force_crit.
+func modify_outgoing(_b: Node, _a: Dictionary, _t: Dictionary, _opts: Dictionary) -> Dictionary:
+	return {}
+
+## `owner` sửa kênh sát thương trực tiếp của đồng đội khác `a` lên `t` (tính ngoài trần hệ số kỹ năng).
+func modify_ally_outgoing(_b: Node, _owner: Dictionary, _a: Dictionary, _t: Dictionary, _opts: Dictionary) -> Dictionary:
+	return {}
 
 ## Cuối mỗi kỹ năng của `u`, sau khi phần số liệu đã xử lý xong.
 func on_cast(_b: Node, _u: Dictionary, _key: String, _sk: Dictionary, _targets: Array) -> void:
 	pass
 
+## Kiểm tra AI có được phép dùng kỹ năng `key` ở thời điểm hiện tại không (trả về false để bỏ qua không vào hồi chiêu).
+func can_cast(_b: Node, _u: Dictionary, _key: String, _sk: Dictionary) -> bool:
+	return true
+
+## Gọi đầu mỗi hành động trong perform() sau khi tạo action_summary, trước khi chọn mục tiêu (kể cả khi Hỗn Loạn / Khiêu khích).
+func on_action_start(_b: Node, _u: Dictionary, _key: String) -> void:
+	pass
+
 ## Called for every unit after an action's cast resolves, including units that reacted during it.
 func on_action_end(_b: Node, _u: Dictionary, _action_id: int) -> void:
 	pass
+
+## Gọi cho mọi nhân vật sau khi một hành động hoàn tất trọn vẹn với bảng tóm tắt `summary`
+## ({action_id, actor_uid, actor_team, skill_key, had_direct_hit, hp_lost_by_uid, hp_before_by_uid, dodged_actor}).
+func on_action_resolved(_b: Node, _u: Dictionary, _actor: Dictionary, _summary: Dictionary) -> void:
+	pass
+
+
+# --- Trạng thái & DoT -------------------------------------------------------
+
+## Miễn nhiễm loại trạng thái `kind` (ví dụ "burn", "poison").
+func is_immune_to(_b: Node, _u: Dictionary, _kind: String) -> bool:
+	return false
+
+## Sửa sát thương tick DoT do `source` tạo ra lên `victim`.
+func modify_dot_damage(_b: Node, _source: Dictionary, _victim: Dictionary, _kind: String, dmg: int) -> int:
+	return dmg
+
+## Gọi sau khi một tick DoT do `source` tạo ra gây sát thương lên `victim`.
+func on_dot_tick(_b: Node, _source: Dictionary, _victim: Dictionary, _kind: String, _dmg: int) -> void:
+	pass
+
+## Gọi cho mọi nhân vật sau khi bất kỳ nhân vật `victim` nào chịu tick DoT (`kind`, `dmg`).
+func on_unit_dot_tick(_b: Node, _owner: Dictionary, _victim: Dictionary, _kind: String, _dmg: int) -> void:
+	pass
+
+## Gọi cho mọi nhân vật khi `victim` thực sự chịu một khống chế cứng (`label`, gồm cả 3 Chill -> Đóng Băng).
+func on_hard_cc_applied(_b: Node, _owner: Dictionary, _source: Dictionary, _victim: Dictionary, _label: String) -> void:
+	pass
+
+## Gọi cho mọi nhân vật khi `victim` thực sự mất lượt vì khống chế cứng.
+func on_hard_cc_turn_lost(_b: Node, _owner: Dictionary, _victim: Dictionary) -> void:
+	pass
+
+
+# --- Tiện ích chọn mục tiêu & kiểm tra đội dùng chung cho các kit ----------
+
+## Chọn nhân vật có HP hiện tại thấp nhất; bằng HP -> tỷ lệ HP thấp hơn -> ô nhỏ hơn.
+func pick_lowest_hp(b: Node, list: Array) -> Dictionary:
+	if list.is_empty():
+		return {}
+	var best: Dictionary = list[0]
+	for u in list:
+		var uhp: int = int(u["hp"])
+		var bhp: int = int(best["hp"])
+		if uhp != bhp:
+			if uhp < bhp:
+				best = u
+			continue
+		var ur: float = b.hp_frac(u)
+		var br: float = b.hp_frac(best)
+		if not is_equal_approx(ur, br):
+			if ur < br:
+				best = u
+			continue
+		if int(u.get("slot", 0)) < int(best.get("slot", 0)):
+			best = u
+	return best
+
+
+## Chọn nhân vật có tỷ lệ HP thấp nhất; bằng nhau -> ô nhỏ hơn.
+func pick_weakest_ally(b: Node, list: Array) -> Dictionary:
+	if list.is_empty():
+		return {}
+	var best: Dictionary = list[0]
+	for u in list:
+		var ur: float = b.hp_frac(u)
+		var br: float = b.hp_frac(best)
+		if not is_equal_approx(ur, br):
+			if ur < br:
+				best = u
+			continue
+		if int(u.get("slot", 0)) < int(best.get("slot", 0)):
+			best = u
+	return best
+
+
+func any_ally_injured(b: Node, team: int) -> bool:
+	for a in b.alive_units(team):
+		if int(a["hp"]) < int(a["max_hp"]):
+			return true
+	return false
+
+
+func any_ally_has_cleansable_debuff(b: Node, team: int) -> bool:
+	for a in b.alive_units(team):
+		for f in a["fx"]:
+			if b.is_cleansable_debuff(f):
+				return true
+	return false
+
+
+func any_ally_has_hard_cc(b: Node, team: int) -> bool:
+	for a in b.alive_units(team):
+		for f in a["fx"]:
+			if b.is_hard_cc_effect(f):
+				return true
+	return false

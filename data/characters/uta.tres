@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_uta"]
+
+[resource]
+script = ExtResource("1_uta")
+id = "uta"
+display_name = "Uta"
+tier = "UR"
+tier_variant = "Tier 1"
+role = "Hồi phục / Hồi máu phản ứng"
+cp_role = "Healer"
+battle_role = "healer"
+new_rules = true
+hp = 13000
+atk = 260
+mag = 1560
+def = 560
+spd = 102
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.08
+evasion = 0.05
+effect_res = 0.17
+battle_color = Color(0.95, 0.48, 0.72, 1)
+faces_right = true
+pixel = true
+art_scale = 1.1
+skills = {
+"basic": {
+"name": "Healing Melody",
+"target": "self"
+},
+"s1": {
+"cd": 2,
+"name": "New Genesis",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"name": "I'm Invincible",
+"target": "self"
+},
+"ult": {
+"name": "Where the Wind Blows",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Không gây sát thương. Hồi 50% MAG cho đồng minh yếu nhất.",
+"title": "Healing Melody"
+},
+"passive": {
+"description": "Encore (2 lượt, tối đa 1/người, chốt 110% MAG lúc cấp): đồng minh tiêu hao trạng thái để hồi 110% MAG sau khi thực sự mất HP từ hành động trực tiếp của địch và vẫn còn sống (1 người/hành động địch ưu tiên HP% thấp nhất, tối đa 2 lần/hiệp cho toàn đội, vẫn hoạt động khi Uta đã gục; không kích từ DoT, phản sát thương hay sát thương nhận thay).",
+"title": "Voice of Hope"
+},
+"s1": {
+"description": "Hồi 50% MAG cho tối đa 2 đồng minh yếu nhất đang thiếu HP. Nếu tất cả đầy HP, AI bỏ qua không vào hồi chiêu.",
+"title": "New Genesis"
+},
+"s2": {
+"description": "Cấp Encore trong 2 lượt cho tối đa 2 đồng minh yếu nhất chưa có trạng thái. Nếu tất cả đã có Encore, AI bỏ qua không vào hồi chiêu.",
+"title": "I'm Invincible"
+},
+"ult": {
+"description": "Hồi 80% MAG cho toàn đội và cấp Encore trong 2 lượt cho tối đa 2 đồng minh yếu nhất (ưu tiên người chưa mang Encore). Nếu toàn đội đầy HP và không còn người nhận Encore hữu ích, AI bỏ qua.",
+"title": "Where the Wind Blows"
+}
+}

@@ -1,14 +1,18 @@
-# Quy tắc đồ họa idle: lấy Shanks làm mẫu
+# Quy tắc đồ họa idle: giữ hiệu ứng gốc, thêm nhịp thở
 
-Ảnh mẫu: `animations/shanks/idle_loop/`. Dùng cho idle mới; kỹ thuật chung của clip kỹ năng vẫn theo `SPRITE_SPEC.md`.
+Áp dụng cho idle mới; kỹ thuật chung của clip kỹ năng vẫn theo `SPRITE_SPEC.md`.
 
-## 1. Lấy gì từ Shanks, không lấy gì
+## 1. Nguyên tắc
 
-| Lấy | Không lấy |
+Người dùng đã bác bản lấy aura Shanks làm mẫu: hiệu ứng không còn giống bản gốc về màu, hình aura và độ lớn dần.
+
+| Giữ nguyên từ idle gốc | Chỉ đổi |
 |---|---|
-| Viền tối rõ, khối sáng tối chia mảng, cạnh pixel sắc | Thân gần như đứng yên (Shanks cũng thiếu nhịp thở) |
-| Aura lõi tối, viền màu sáng, lưỡi liềm đuôi nhọn | Tông quá tối, dễ chìm trên nền trận |
-| Sét ngắn, gãy góc, chỉ xuất hiện 2–3 frame | Aura chạm mép khung |
+| Hình, số lượng, vị trí, kích thước từng hiệu ứng | Thân có nhịp thở |
+| Màu và độ sáng của aura | Nét pixel gọn hơn, 4–5 mảng màu phẳng |
+| Mức lớn dần rồi tan của từng frame | |
+
+Không gửi ảnh Shanks làm mẫu cho nhân vật khác: ChatGPT sẽ kéo aura về tông tối.
 
 ## 2. Nhịp 8 frame (6 fps, lặp liền mạch)
 
@@ -31,11 +35,32 @@
 
 ## 3. Aura / Haki
 
-- Aura cháy **từ cơ thể đi lên**: gốc dày ở chân và lưng, lên cao thì xoắn, mảnh và đứt thành tàn.
-- Ba lớp: lõi tối, thân màu bão hòa, viền sáng 1–2px. Mỗi lớp 2–3 màu phẳng.
-- Mỗi ngọn lửa đi tiếp từ frame trước sang frame sau, không vẽ lại hình mới từng frame.
-- Haki Bá Vương: lõi đen, viền đỏ hoặc tím, sét đen viền sáng.
-- Cấm: quầng mờ, blur, bloom, chuyển màu mịn, vòng tròn hoàn hảo, bóng kính, vệt cong đều như vector.
+- Aura của bản gốc là chuẩn, kể cả khi có quả cầu, vòng sáng hay vệt gió cong.
+- Đo trước khi vẽ: màu chính của aura và diện tích aura từng frame so với f05, rồi ghi số vào câu lệnh.
+- Frame sau lớn hơn frame trước một chút tới f05, rồi tan dần. Không frame nào nhảy vọt.
+
+Mức aura đo được (phần trăm so với f05):
+
+| Nhân vật | f01 | f02 | f03 | f04 | f05 | f06 | f07 | f08 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Zoro | 43 | 63 | 78 | 91 | 100 | 74 | 55 | 45 |
+| Ace | 23 | 37 | 58 | 82 | 100 | 62 | 35 | 22 |
+| Sabo | 33 | 42 | 55 | 76 | 100 | 64 | 47 | 37 |
+| Reiju | 45 | 54 | 60 | 80 | 100 | 64 | 53 | 47 |
+| Teach | 48 | 55 | 67 | 83 | 100 | 80 | 61 | 50 |
+| Law | 38 | 46 | 57 | 71 | 100 | 61 | 44 | 37 |
+| Kuma | 41 | 51 | 60 | 80 | 100 | 61 | 46 | 41 |
+| Aokiji | 34 | 40 | 55 | 76 | 100 | 61 | 38 | 34 |
+| Sengoku | 35 | 43 | 58 | 80 | 100 | 64 | 46 | 34 |
+| Chopper | 33 | 43 | 52 | 76 | 100 | 67 | 42 | 30 |
+| Mansherry | 42 | 52 | 65 | 86 | 100 | 65 | 52 | 42 |
+| Boa Hancock | 33 | 43 | 58 | 85 | 100 | 67 | 42 | 33 |
+| Ivankov | 20 | 30 | 45 | 65 | 100 | 50 | 33 | 22 |
+| Kizaru | 38 | 41 | 53 | 74 | 100 | 60 | 41 | 40 |
+| Doflamingo | 35 | 42 | 54 | 75 | 100 | 64 | 46 | 35 |
+| Vivi | 35 | 44 | 60 | 93 | 100 | 54 | 40 | 30 |
+| Oden | 34 | 46 | 58 | 84 | 100 | 65 | 47 | 35 |
+| Magellan | 18 | 25 | 53 | 82 | 100 | 53 | 23 | 17 |
 
 ## 4. Danh sách làm lại
 
@@ -45,53 +70,47 @@
 | 2 | Aokiji, Sengoku, Chopper, Mansherry, Boa Hancock, Ivankov, Kizaru, Doflamingo, Vivi, Oden, Magellan | Hiệu ứng trơn nhẹ, thân đứng yên |
 | 3 | Akainu, Whitebeard, Rayleigh, Dragon, Jinbei, Buggy, Kaido, Mihawk, Big Mom, Shirahoshi, Garp, Jozu, Marco, Shanks | Chất vẽ ổn, chủ yếu thêm nhịp thở |
 
-Làm thử **Enel** trước, duyệt xong mới làm tiếp.
+Đợt 1 và đợt 2 đã xong và đã thay vào game (2026-12-14). Tiếp theo là đợt 3.
 
 ## 5. Câu lệnh mẫu cho ChatGPT
 
-Đính kèm: `.ai/idle_refs/00_shanks_style_sheet.png` và `.ai/idle_refs/<id>_8frames.png` (đủ 8 frame gốc).
-Không chỉ gửi f01: nhiều hiệu ứng đặc trưng chỉ hiện ở f03–f06 (chim điện và quả cầu lớn dần của Enel, quái độc của Magellan, vòng sáng của Sengoku). Trong câu lệnh phải tả từng hiệu ứng đặc trưng theo từng frame và yêu cầu giữ đủ.
+Mở cuộc trò chuyện mới, chỉ đính kèm `.ai/idle_refs/<id>_goc.png`: 8 frame gốc xếp 4×2 trên khổ 1536×1024.
 
 ```
-Image 1 is the STYLE reference (pixel-art rendering and aura technique only).
-Image 2 is the CHARACTER reference: keep this exact character, face, outfit, colours, pose and facing direction (right).
+Faithful EDIT of the attached 4x2 sprite sheet (1536x1024, 8 frames, each cell 384x512). Use it as a tracing guide: same character, face, outfit, pose, size and position in every cell.
 
-Create one 1536x1024 sprite sheet: 4 columns x 2 rows, 8 frames, each cell exactly 384x512, transparent background, no grid lines, no text.
-It is a seamless 8-frame idle loop, read left to right, top row first.
+KEEP ALL EFFECTS EXACTLY as in the attachment: same shapes, number, places, size and COLOURS.
+<kể từng hiệu ứng: hình dạng, vị trí, xuất hiện ở frame nào>
+Colour samples from the original: <mã màu đo được>. Keep it this bright.
 
-BODY - must visibly breathe, not a still image with moving effects:
-1 exhaled, shoulders low; 2 chest starts to rise; 3 chest expands, shoulders up; 4 head follows half a beat later, fists tighten;
-5 peak inhale, shoulders highest (about 8px above frame 1); 6 starts to exhale; 7 chest sinks, arms lower; 8 almost back to frame 1.
-Hips shift weight slightly, knees flex slightly, arms and hands move with the breath, hair and cloth follow one frame late.
-Feet stay planted on the same pixels in every frame. Same body size and same face in every frame.
+SMOOTH GROWTH, copy the attachment: effect amount compared to frame 5 is f1 .. percent, f2 .., f3 .., f4 .., f5 100, f6 .., f7 .., f8 ...
+Every effect grows a little longer and wider from one frame to the next, then breaks apart.
 
-AURA - like the anime, in the same technique as image 1:
-<mô tả aura riêng của nhân vật>
-It burns upward from the feet and back, thick at the base, twisting, then breaking into sharp embers. Each tongue evolves from the previous frame.
-Dark core, saturated mid tone, thin bright rim, flat colour steps. Grows frames 1-5, breaks apart frames 6-8.
+ONLY TWO CHANGES:
+1) breathing: chest, shoulders and head rise 0,2,4,6,8,6,4,2 px in frames 1-8; feet stay on the same pixels.
+2) cleaner crisp pixel rendering with 4-5 flat colour steps.
 
-PIXEL ART: crisp hard edges, visible pixel clusters, dark outline, limited palette (about 48 colours), no anti-aliasing.
-FORBIDDEN: soft glow, blur, bloom, smooth gradients, glossy plastic shading, glass orbs, perfect circles, vector-like swooshes.
-Leave at least 12px empty margin inside every cell; nothing may cross into another cell.
+Real transparent background, no grid lines, no text, nothing crosses into another cell.
 ```
 
-Aura riêng đợt 1:
-
-| Nhân vật | Mô tả |
-|---|---|
-| Enel | Jagged blue-white lightning with near-black navy core, forking at hard angles and crawling over the arms and drums |
-| Zoro | Near-black purple haki flames behind the body; the two Asura faces formed from that flame, no halo |
-| Reiju | Dark magenta poison smoke curling from the hand and feet, butterflies as small crisp sprites |
-| Ace | Layered fire, dark red core, orange body, thin yellow rim, rising from arm and back |
-| Sabo | Fire curling from the raised hand and feet, with claw-shaped tips |
-| Teach | Pitch-black darkness with violet rim swallowing inward on one hand; angular white cracks in the air on the other, no glass bubble |
-| Law | Thin broken teal haki wisps with dark core; small angular ROOM sparks, no glowing orb |
-| Kuma | Low dark violet pressure waves from the feet; paw shockwave as broken angular arcs, no perfect ring |
+Màu lệch thì sửa tiếp trong cùng cuộc trò chuyện: yêu cầu giữ nguyên hình, chỉ đổi màu, kèm mã màu cho từng frame.
 
 ## 6. Kiểm tra trước khi nhận
 
 - Đủ 8 frame, không cắt mép, nền trong suốt sạch.
+- Đặt cạnh bản gốc: aura cùng hình, cùng màu, cùng chỗ, cùng mức lớn dần ở từng frame.
 - Chân dao động tối đa 2px. Vai chênh 5–8px giữa f01 và f05.
 - Cùng mặt, trang phục, kích cỡ ở cả 8 frame; f08 nối mượt về f01.
 - Điểm ảnh bán trong suốt dưới 5%.
 - Bản thử để trong `.ai/idle_drafts/<id>/`, chỉ chép vào `animations/` sau khi người dùng duyệt.
+
+## 7. Sau khi tải ảnh về
+
+ChatGPT thường vẽ nhịp thở không đều và làm lệch màu nhẹ, nên luôn đo lại:
+
+1. So từng frame với f01 theo dải ngang để biết thân đã nhô bao nhiêu, rồi căn về 0, 3, 6, 9, 10, 8, 5, 2px. Chân giữ nguyên.
+2. Đưa về khung 448×576 với tỉ lệ khoảng 1,125, khớp vị trí chân của idle cũ.
+3. So màu trung bình của aura với bản gốc; lệch thì chỉnh riêng vùng aura.
+4. Cắt alpha cứng, gom về 128 màu, làm GIF cũ/mới cho người dùng duyệt.
+
+Script đã dùng cho đợt 2: `.ai/idle_drafts/xu_ly_dot2.ps1` (đọc số đo từ `reg_w2.txt`, `reg_ch.txt`). Khung cũ của mỗi nhân vật nằm trong `.ai/idle_drafts/<id>/khung_cu/`.

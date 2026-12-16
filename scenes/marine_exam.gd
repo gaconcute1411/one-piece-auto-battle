@@ -60,24 +60,71 @@ func _exam_list() -> Control:
 	var weekly := GameState.weekly_exam_ids()
 	for entry in ExamData.EXAMS:
 		var id := String(entry["id"])
+		var is_sel := id == _exam_id
+		var is_week := weekly.has(id)
+		var medal := GameState.exam_medal(id)
 		var button := Button.new()
 		button.focus_mode = Control.FOCUS_NONE
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var paper := UIKit.style(Color("ffe0a0") if id == _exam_id else Color("e9bd7c"), 8, HakiUI.GOLD if id == _exam_id else Color("7a4a22"), 4 if id == _exam_id else 2, 6.0, 3)
-		for state in ["normal", "hover", "pressed"]:
-			button.add_theme_stylebox_override(state, paper)
+
+		var tint := Color(1.06, 1.04, 0.96) if is_sel else (Color(1.0, 0.97, 0.90) if is_week else Color(0.88, 0.84, 0.78))
+		button.add_theme_stylebox_override("normal", HakiUI.box("parchment", tint))
+		button.add_theme_stylebox_override("hover", HakiUI.box("parchment", Color(1.08, 1.06, 1.0)))
+		button.add_theme_stylebox_override("pressed", HakiUI.box("parchment", Color(0.92, 0.90, 0.85)))
+		button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+		# Dấu mộc Hải Quân mờ ở góc phải dưới tờ đề thi
+		var seal := HakiUI.picture("res://assets/items/huy_chuong_hai_quan.png", Vector2(54, 54))
+		seal.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		seal.offset_left = -62
+		seal.offset_top = -60
+		seal.offset_right = -8
+		seal.offset_bottom = -6
+		seal.modulate = Color(1.0, 0.92, 0.72, 0.34 if is_week else 0.20)
+		button.add_child(seal)
+
 		var column := VBoxContainer.new()
 		button.add_child(column)
 		column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		column.offset_left = 14
+		column.offset_right = -14
+		column.offset_top = 10
+		column.offset_bottom = -10
 		column.alignment = BoxContainer.ALIGNMENT_CENTER
 		column.add_theme_constant_override("separation", 4)
-		column.add_child(HakiUI.wrapped(String(entry["name"]), 16, HakiUI.INK, HORIZONTAL_ALIGNMENT_CENTER))
-		column.add_child(HakiUI.stars(GameState.exam_medal(id), ExamData.MAX_TIER, 26))
+
+		# Nhãn phân biệt Đề tuần (đỏ nổi bật) và Đề luyện tập (nâu nhẹ)
 		var paid := GameState.exam_week_tier(id)
-		column.add_child(HakiUI.text("Đề tuần · đã nhận %d/3" % paid if weekly.has(id) else "Đề luyện tập", 13, Color("9a2f17") if weekly.has(id) else HakiUI.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER))
+		var tag_wrap := CenterContainer.new()
+		var tag_bg := Color("8c2218") if is_week else Color(0.32, 0.22, 0.14, 0.75)
+		var tag_border := Color("ffd466") if is_week else Color("8a6844")
+		var tag_pill := PanelContainer.new()
+		var ps := UIKit.style(tag_bg, 6, tag_border, 1, 3.0)
+		ps.content_margin_left = 8.0
+		ps.content_margin_right = 8.0
+		tag_pill.add_theme_stylebox_override("panel", ps)
+		tag_pill.add_child(HakiUI.text("★ ĐỀ TUẦN · %d/3" % paid if is_week else "LUYỆN TẬP", 12, HakiUI.GOLD if is_week else HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER))
+		tag_wrap.add_child(tag_pill)
+		column.add_child(tag_wrap)
+
+		column.add_child(HakiUI.wrapped(String(entry["name"]), 15, HakiUI.INK, HORIZONTAL_ALIGNMENT_CENTER))
+
+		# Hàng sao: sao đạt sáng hẳn, sao chưa đạt tối mờ
+		var star_row := HBoxContainer.new()
+		star_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		star_row.add_theme_constant_override("separation", 4)
+		for s in range(ExamData.MAX_TIER):
+			var earned := s < medal
+			var st := HakiUI.stat_icon("star" if earned else "star_empty", 26.0)
+			st.modulate = Color(1.22, 1.15, 0.85, 1.0) if earned else Color(0.42, 0.36, 0.30, 0.55)
+			star_row.add_child(st)
+		column.add_child(star_row)
+
 		UIKit.ignore_mouse(column)
+		if is_sel:
+			HakiUI.select_glow(button)
 		button.pressed.connect(func():
 			_exam_id = id
 			_build()
@@ -139,11 +186,11 @@ func _field() -> Control:
 	var note := HakiUI.text("Mượn %d / %d người" % [loans, ExamData.MAX_LOANS], 15, HakiUI.CREAM if loans <= ExamData.MAX_LOANS else HakiUI.RED)
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(note)
-	var remove := HakiUI.button("BỎ Ô NÀY", "red", Vector2(112, 40), 13)
+	var remove := HakiUI.button("BỎ Ô NÀY", "red", Vector2(116, 44), 13)
 	remove.disabled = String(slots[_slot]) == ""
 	remove.pressed.connect(_assign.bind(_slot, ""))
 	foot.add_child(remove)
-	var done := HakiUI.button("XONG", "green", Vector2(100, 40), 14)
+	var done := HakiUI.button("XONG", "green", Vector2(104, 44), 14)
 	done.pressed.connect(func():
 		_editing = false
 		_build()
@@ -218,7 +265,10 @@ func _tier_row(tier: int, team_ready: bool, weekly: bool) -> Control:
 	var open := GameState.is_exam_tier_unlocked(_exam_id, tier)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
-	row.add_child(HakiUI.stat_icon("star" if GameState.exam_medal(_exam_id) >= tier else "star_empty", 24))
+	var earned := GameState.exam_medal(_exam_id) >= tier
+	var star_ic := HakiUI.stat_icon("star" if earned else "star_empty", 24)
+	star_ic.modulate = Color(1.22, 1.15, 0.85, 1.0) if earned else Color(0.45, 0.42, 0.38, 0.55)
+	row.add_child(star_ic)
 	var title := HakiUI.text(String(data["name"]), 15, HakiUI.CREAM)
 	title.custom_minimum_size.x = 62
 	row.add_child(title)
@@ -241,7 +291,7 @@ func _tier_row(tier: int, team_ready: bool, weekly: bool) -> Control:
 		reward.add_child(HakiUI.text(HakiUI.number(beri), 13, HakiUI.GOLD))
 	else:
 		reward.add_child(HakiUI.text("Đã nhận hết", 13, HakiUI.MUTED))
-	var go := HakiUI.button("THI" if open else "KHÓA", "orange", Vector2(84, 36), 14)
+	var go := HakiUI.button("THI" if open else "KHÓA", "orange" if open else "grey", Vector2(90, 44), 14)
 	go.disabled = not open or not team_ready
 	go.pressed.connect(func(): GameState.begin_exam(_exam_id, tier))
 	row.add_child(go)

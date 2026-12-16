@@ -18,6 +18,7 @@ const BATTLE_SCRIPT := preload("res://battle.gd")
 ##   "enemy_scale": float – nhân chỉ số đội phải (như ải chiến dịch).
 ##   "weather", "boss_rule": luật riêng của trận, xem scripts/battle_rules.gd.
 ##   "relics", "hero_hp": cổ vật và HP mang theo của đội trái (Log Pose).
+##   "attack_off_share": phần của chỉ số phụ trong sức tấn công (mặc định 0.2), chỉ để so sánh cân bằng.
 ## Trả về {seed, finished, winner, rounds, units: [...], log: PackedStringArray}.
 static func simulate(team_a: Array, team_b: Array, seed: int, options: Dictionary = {}) -> Dictionary:
 	var battle: Node2D = BATTLE_SCRIPT.new()
@@ -32,7 +33,10 @@ static func simulate(team_a: Array, team_b: Array, seed: int, options: Dictionar
 	for carry_key in ["relics", "hero_hp"]:
 		if options.has(carry_key):
 			context[carry_key] = options[carry_key]
+	if options.has("draft_kits"):
+		context["draft_kits"] = Array(options["draft_kits"]).duplicate()
 	battle.battle_context = context
+	battle.attack_off_share = float(options.get("attack_off_share", GameData.ATTACK_OFF_SHARE))
 	battle.team_a_ids = team_a.duplicate()
 	battle.team_b_ids = team_b.duplicate()
 	battle.build_ui()

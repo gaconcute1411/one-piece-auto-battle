@@ -34,6 +34,7 @@ Trả lời người dùng bằng tiếng Việt.
 - Không sửa `battle.gd` bằng lệnh thay thế hàng loạt (sed, regex); sửa từng đoạn rồi xem lại `git diff`.
 - Không đụng vào `.godot/` và thư mục con `2d-battle-onepiece-animated/` (bản cũ của dự án).
 - Không commit, push hay hoàn tác thay đổi có sẵn khi người dùng chưa yêu cầu.
+- **Mọi file lưu ra đều nằm ở ổ D, không ghi vào ổ C** (ổ C gần đầy). File tạm, bản sao, log, ảnh nháp để trong `.ai/tam/`; xóa bản sao lớn ngay khi dùng xong.
 
 ## Kiểm thử
 
@@ -41,6 +42,8 @@ Godot trên máy này: `D:/Godot/Godot_v4.7.2-stable_win64_console.exe`. Chạy 
 
 ```
 GODOT=D:/Godot/Godot_v4.7.2-stable_win64_console.exe
+export APPDATA="D:\\Godot\\2d-battle-onepiece-animated\\.ai\\tam\\testdata"   # save và log của test nằm ở ổ D, không đụng save thật
+mkdir -p .ai/tam/testdata
 "$GODOT" --headless --path . res://tests/combat_power_test.tscn
 "$GODOT" --headless --path . res://tests/formation_slots_test.tscn
 "$GODOT" --headless --path . res://tests/skill_alignment_test.tscn

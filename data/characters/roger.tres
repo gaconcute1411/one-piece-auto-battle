@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_roger"]
+
+[resource]
+script = ExtResource("1_roger")
+id = "roger"
+display_name = "Gol D. Roger"
+tier = "UR"
+tier_variant = "Tier 1"
+role = "Đấu sĩ / Phủ đầu Haki"
+cp_role = "DPS"
+battle_role = "warrior"
+new_rules = true
+hp = 13200
+atk = 1590
+mag = 260
+def = 670
+spd = 100
+crit = 0.13
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.04
+effect_res = 0.13
+battle_color = Color(0.95, 0.32, 0.32, 1)
+faces_right = true
+pixel = true
+art_scale = 1.2
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Ace Slash",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.2],
+"ignore_def": 0.15,
+"name": "Supreme Haki Slash",
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"hits": [1.4],
+"name": "Conqueror's Clash",
+"target": "enemy_row"
+},
+"ult": {
+"hits": [3.4],
+"ignore_def": 0.4,
+"name": "Divine Departure",
+"target": "enemy"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 90% ATK lên địch hợp lệ có tỷ lệ HP cao nhất. Không Xuyên hàng.",
+"title": "Ace Slash"
+},
+"passive": {
+"description": "Tăng 30% sát thương trực tiếp (ngoài trần hệ số kỹ năng) khi mục tiêu thực tế còn từ 70% HP trở lên ngay trước hit (xét sau Chặn đòn, riêng từng mục tiêu và từng hit).",
+"title": "King of the Pirates"
+},
+"s1": {
+"description": "Gây 120% ATK lên địch hợp lệ có tỷ lệ HP cao nhất, bỏ qua 15% DEF. Không Xuyên hàng.",
+"title": "Supreme Haki Slash"
+},
+"s2": {
+"description": "Gây 140% ATK lên hàng địch có tỷ lệ HP trung bình cao nhất (bằng nhau ưu tiên hàng trước), sau hành động tăng 12 điểm % Chí mạng bản thân trong 2 lượt.",
+"title": "Conqueror's Clash"
+},
+"ult": {
+"description": "Gây 340% ATK lên địch hợp lệ có tỷ lệ HP cao nhất, bỏ qua 40% DEF. Không Xuyên hàng, không sóng lan hay truy kích.",
+"title": "Divine Departure"
+}
+}

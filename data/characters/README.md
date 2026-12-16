@@ -24,7 +24,9 @@ Nhớ sửa cả phần `profile` nếu con số trong mô tả thay đổi.
 1. Nhân bản một file có sẵn (ví dụ `zoro.tres`) thành `<id_moi>.tres`.
 2. Đổi `id` trong file thành `<id_moi>` và sửa các trường còn lại.
 3. Thêm `<id_moi>` vào `CHARACTER_IDS` trong `scripts/autoload/game_data.gd`.
+   Nhân vật viết theo khung cơ chế mới thì đặt `new_rules = true`, kit nằm ở `scripts/kits/<id_moi>.gd`.
 4. Thêm hoạt ảnh trong `animations/<id_moi>/` (xem `README_ANIMATIONS.md`).
+   và khai báo chiều cao thân trong `BODY_REFERENCE_PX` (`scripts/character_animations.gd`).
 5. Chạy test: `godot --headless --path . res://tests/skill_alignment_test.tscn`.
    Test sẽ báo lỗi nếu file thiếu tên, kỹ năng, hồi chiêu hay mô tả.
 

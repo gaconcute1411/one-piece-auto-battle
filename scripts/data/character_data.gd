@@ -29,6 +29,9 @@ const FRONT_ROLES := ["vanguard", "warrior"]
 ## controller (Khống chế), support (Hỗ trợ), healer (Hồi phục). Tiên phong và Đấu sĩ đứng hàng
 ## trước khi đội hình được xếp tự động (đội địch, mô phỏng).
 @export var battle_role: String = ""
+## Bộ kỹ năng viết theo khung cơ chế mới (docs/khung_co_che_ky_nang.md): trận đấu áp dụng luật mới
+## (trần hệ số, thứ tự giảm sát thương...) cho nhân vật này. Nhân vật cũ để false.
+@export var new_rules: bool = false
 
 @export_group("Chỉ số gốc")
 # Mặc định cố ý để 0/rỗng: Godot không ghi giá trị trùng mặc định vào file .tres,

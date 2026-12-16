@@ -3,7 +3,7 @@ const GEM_ICON_SCRIPT := preload("res://scripts/ui/gem_icon.gd")
 ## Character profile demo: fixed star bonuses, team assignment, and four gear slots.
 
 const GOLD := Color("ffd36a")
-const PAGE_NAMES := ["INFO", "KỸ NĂNG", "NÂNG SAO", "CƯỜNG HÓA", "ĐỘT PHÁ"]
+const PAGE_NAMES := ["THÔNG TIN", "KỸ NĂNG", "NÂNG SAO", "CƯỜNG HÓA", "ĐỘT PHÁ"]
 var character_id: String
 var cp_label: Label
 var _active_page: int = 0
@@ -93,6 +93,7 @@ func _refresh_page() -> void:
 	match _active_page:
 		0:
 			_page_content.add_child(_stats_panel())
+			_page_content.add_child(_loadout_panel())
 		1:
 			_page_content.add_child(_skill_panel())
 		2:
@@ -119,7 +120,9 @@ func _breakthrough_panel() -> Control:
 	var stage_data: Dictionary = GameData.BREAKTHROUGH_STAGES[stage]
 	col.add_child(UIKit.label("ĐỘT PHÁ NHÂN VẬT", 22, GOLD))
 	col.add_child(UIKit.label("Bậc hiện tại: %s" % String(stage_data["label"]), 18, Color("fff0d6")))
-	col.add_child(UIKit.label("Mỗi bậc tăng 3% HP, ATK, MAG và DEF. Đột phá mở bậc đá thiên phú cao hơn.", 13, UIKit.MUTED_COLOR))
+	var desc := UIKit.label("Mỗi bậc tăng 3% HP, ATK, MAG và DEF. Đột phá mở bậc đá thiên phú cao hơn.", 13, UIKit.MUTED_COLOR)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(desc)
 	if stage >= GameData.BREAKTHROUGH_STAGES.size() - 1:
 		col.add_child(UIKit.label("Đã đạt bậc tối đa.", 16, Color("9de0b0")))
 		return panel
@@ -128,7 +131,9 @@ func _breakthrough_panel() -> Control:
 	var stone_cost := GameState.breakthrough_stone_cost(character_id)
 	var cost := GameState.breakthrough_cost(character_id)
 	col.add_child(UIKit.label("Bậc kế tiếp: %s" % next_label, 16, Color("9de0b0")))
-	col.add_child(UIKit.label("Cần %s ×%d (đang có %d) và %d Beri." % [String(GameData.ITEMS.get(stone_id, {}).get("name", stone_id)), stone_cost, int(GameState.items.get(stone_id, 0)), cost], 14, Color("e7cf9f")))
+	var cost_lbl := UIKit.label("Cần %s ×%d (đang có %d) và %d Beri." % [String(GameData.ITEMS.get(stone_id, {}).get("name", stone_id)), stone_cost, int(GameState.items.get(stone_id, 0)), cost], 14, Color("e7cf9f"))
+	cost_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(cost_lbl)
 	var button := _gold_button("ĐỘT PHÁ", Vector2(200, 44))
 	button.disabled = int(GameState.items.get(stone_id, 0)) < stone_cost or GameState.beri < cost
 	button.pressed.connect(func():
@@ -150,17 +155,23 @@ func _talent_panel() -> Control:
 	var stage := GameState.breakthrough_level(character_id)
 	var unlocked := GameState.player_level >= GameData.CHARACTER_TALENT_UNLOCK_LEVEL or stage >= 2
 	col.add_child(UIKit.label("THIÊN PHÚ", 18, Color("754414")))
-	col.add_child(UIKit.label("Đá thường cộng HP/ATK/MAG/DEF; đá hiếm cộng chỉ số chiến đấu đặc biệt.", 12, Color("755d42")))
+	var t_desc := UIKit.label("Đá thường cộng HP/ATK/MAG/DEF; đá hiếm cộng chỉ số chiến đấu đặc biệt.", 12, Color("755d42"))
+	t_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(t_desc)
 	if not unlocked:
-		col.add_child(UIKit.label("Mở ở cấp Thuyền trưởng %d hoặc đột phá Lục +2." % GameData.CHARACTER_TALENT_UNLOCK_LEVEL, 12, Color("a14f3c")))
+		var lock_lbl := UIKit.label("Mở ở cấp Thuyền trưởng %d hoặc đột phá Lục +2." % GameData.CHARACTER_TALENT_UNLOCK_LEVEL, 12, Color("a14f3c"))
+		lock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(lock_lbl)
 	for kind in ["basic", "special"]:
 		var stone_id := GameState.talent_stone_id(character_id, kind)
 		var level := GameState.talent_level(character_id, kind)
 		var cost := GameState.talent_upgrade_cost(character_id, kind)
 		var stone_cost := level + 1
 		var title := "Thiên phú đặc biệt" if kind == "special" else "Thiên phú cơ bản"
-		col.add_child(UIKit.label("%s · Cấp %d/%d · %s ×%d/%d · %d Beri" % [title, level, GameData.TALENT_MAX_LEVEL, String(GameData.ITEMS.get(stone_id, {}).get("name", stone_id)), int(GameState.items.get(stone_id, 0)), stone_cost, cost], 12, Color("5e4b35")))
-		var button := _gold_button("NÂNG " + title.to_upper(), Vector2(205, 36))
+		var row_lbl := UIKit.label("%s · Cấp %d/%d · %s ×%d/%d · %d Beri" % [title, level, GameData.TALENT_MAX_LEVEL, String(GameData.ITEMS.get(stone_id, {}).get("name", stone_id)), int(GameState.items.get(stone_id, 0)), stone_cost, cost], 12, Color("5e4b35"))
+		row_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(row_lbl)
+		var button := _gold_button("NÂNG " + title.to_upper(), Vector2(240, 44))
 		button.disabled = not unlocked or cost <= 0 or int(GameState.items.get(stone_id, 0)) < stone_cost or GameState.beri < cost
 		button.pressed.connect(func():
 			if GameState.upgrade_talent(character_id, kind):
@@ -190,8 +201,8 @@ func _awakening_panel() -> Control:
 	var level := GameState.weapon_awakening_level(weapon_id)
 	var cost := 1000 * (level + 1) if level < GameData.WEAPON_AWAKENING_MAX_LEVEL else 0
 	col.add_child(UIKit.label("%s · Thức tỉnh %d/%d · Đá: %d · %d Beri" % [String(GameData.EQUIPMENT[weapon_id].get("name", weapon_id)), level, GameData.WEAPON_AWAKENING_MAX_LEVEL, int(GameState.items.get("weapon_awakening_stone", 0)), cost], 13, Color("5e4b35")))
-	col.add_child(UIKit.label("Mỗi cấp tăng 4% chỉ số món vũ khí.", 11, Color("755d42")))
-	var button := _gold_button("THỨC TỈNH", Vector2(190, 38))
+	col.add_child(UIKit.label("Mỗi cấp tăng 4% chỉ số món vũ khí.", 12, Color("755d42")))
+	var button := _gold_button("THỨC TỈNH", Vector2(190, 44))
 	button.disabled = cost <= 0 or int(GameState.items.get("weapon_awakening_stone", 0)) <= 0 or GameState.beri < cost
 	button.pressed.connect(func():
 		if GameState.awaken_weapon(weapon_id):
@@ -242,9 +253,9 @@ func _open_equipment() -> void:
 func _stats_panel() -> Control:
 	var panel := _wood_panel(Color("f0dfbd"), Color("ae7d3d"))
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
+	col.add_theme_constant_override("separation", 5)
 	panel.add_child(col)
-	col.add_child(HakiUI.text("THUỘC TÍNH", 20, HakiUI.INK))
+	col.add_child(HakiUI.text("THUỘC TÍNH", 18, HakiUI.INK))
 	var base: Dictionary = GameData.BASE_STATS[character_id]
 	var bonus: Dictionary = GameState.character_flat_bonus(character_id)
 	var percent: Dictionary = GameState.character_percent_bonus(character_id)
@@ -254,13 +265,13 @@ func _stats_panel() -> Control:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		col.add_child(row)
-		row.add_child(HakiUI.stat_icon(stat, 34))
-		var title := HakiUI.text(_stat_name(stat), 17, HakiUI.INK)
-		title.custom_minimum_size.x = 52
+		row.add_child(HakiUI.stat_icon(stat, 28))
+		var title := HakiUI.text(_stat_name(stat), 16, HakiUI.INK)
+		title.custom_minimum_size.x = 50
 		row.add_child(title)
 		var total := roundi(float(final.get(stat, 0.0)))
-		var value := HakiUI.text(HakiUI.number(total), 21, Color("7a2f0c"))
-		value.custom_minimum_size.x = 92
+		var value := HakiUI.text(HakiUI.number(total), 19, Color("7a2f0c"))
+		value.custom_minimum_size.x = 88
 		row.add_child(value)
 		var parts := ["gốc %s" % HakiUI.number(int(base[stat]))]
 		if int(bonus[stat]) != 0:
@@ -272,8 +283,8 @@ func _stats_panel() -> Control:
 		row.add_child(HakiUI.wrapped(" · ".join(parts), 13, HakiUI.INK_SOFT))
 	var grid := GridContainer.new()
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 8)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 4)
 	col.add_child(grid)
 	for entry in [["spd", "Tốc độ"], ["crit", "Bạo kích"], ["crit_dmg", "ST bạo kích"], ["accuracy", "Chính xác"], ["evasion", "Né"], ["effect_res", "Kháng hiệu ứng"]]:
 		var stat := String(entry[0])
@@ -286,6 +297,105 @@ func _stats_panel() -> Control:
 	if not skill_names.is_empty():
 		col.add_child(HakiUI.wrapped("Chiêu thức: %s" % " · ".join(skill_names), 14, HakiUI.INK_SOFT))
 	return panel
+
+
+func _loadout_panel() -> Control:
+	var panel := _wood_panel(Color("f0dfbd"), Color("ae7d3d"))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 5)
+	panel.add_child(col)
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	col.add_child(head)
+	var title := HakiUI.text("TRANG BỊ · TRÁI ÁC QUỶ · PET ĐANG MANG", 15, HakiUI.INK)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	var go_btn := HakiUI.button("MỞ TRANG BỊ", "orange", Vector2(148, 44), 13)
+	go_btn.pressed.connect(_open_equipment)
+	head.add_child(go_btn)
+
+	var equipped: Dictionary = GameState.equipment.get(character_id, {})
+	var gear_count := 0
+	var slots_row := HBoxContainer.new()
+	slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	slots_row.add_theme_constant_override("separation", 6)
+	col.add_child(slots_row)
+
+	var short_slot := {"Vũ khí": "Vũ khí", "Mũ": "Mũ", "Giáp": "Giáp", "Giày": "Giày", "Nhẫn": "Nhẫn", "Dây chuyền": "D.chuyền"}
+	for slot in GameData.EQUIPMENT_SLOTS:
+		var item_id := String(equipped.get(slot, ""))
+		var icon: Control = null
+		var tip := "%s: Trống" % slot
+		if item_id != "" and GameData.EQUIPMENT.has(item_id):
+			gear_count += 1
+			var enh := GameState.equipment_enhancement_level(item_id)
+			icon = HakiUI.gear_item(item_id, 54, "+%d" % enh if enh > 0 else "")
+			tip = "%s: %s" % [slot, String(GameData.EQUIPMENT[item_id]["name"])]
+		slots_row.add_child(_loadout_slot_button(icon, String(short_slot.get(slot, slot)), tip))
+
+	var fruit_id := String(GameState.devil_fruits_equipped.get(character_id, ""))
+	var fruit_icon: Control = null
+	var fruit_name := "Chưa gắn"
+	if fruit_id != "" and GameData.DEVIL_FRUITS.has(fruit_id):
+		fruit_name = String(GameData.DEVIL_FRUITS[fruit_id]["name"])
+		fruit_icon = HakiUI.item_icon(String(GameData.DEVIL_FRUITS[fruit_id]["icon"]), "purple", 54)
+	slots_row.add_child(_loadout_slot_button(fruit_icon, "Trái ÁQ", "Trái ác quỷ: %s" % fruit_name))
+
+	var pet_id := GameState.pet_of(character_id)
+	var pet_icon: Control = null
+	var pet_name := "Chưa mang"
+	if pet_id != "" and GameData.PETS.has(pet_id):
+		var pet_lv := int(GameState.pet_levels.get(pet_id, 1))
+		pet_name = "%s (Lv%d)" % [String(GameData.PETS[pet_id]["name"]), pet_lv]
+		pet_icon = HakiUI.item_icon("res://assets/pets/%s.png" % pet_id, "", 54, "Lv%d" % pet_lv, false)
+	slots_row.add_child(_loadout_slot_button(pet_icon, "Pet", "Pet đang mang: %s" % pet_name))
+
+	col.add_child(HakiUI.wrapped("Đang mặc: %d/6 trang bị · Trái: %s · Pet: %s" % [gear_count, fruit_name, pet_name], 12, HakiUI.INK_SOFT))
+	return panel
+
+
+func _loadout_slot_button(icon: Control, caption: String, tip: String) -> Button:
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(74, 80)
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.tooltip_text = tip
+	btn.add_theme_stylebox_override("normal", UIKit.style(Color(0.84, 0.72, 0.52, 0.65), 8, Color("9e6b36"), 2, 4.0))
+	btn.add_theme_stylebox_override("hover", UIKit.style(Color(0.92, 0.80, 0.58, 0.85), 8, Color("ffe36e"), 2, 4.0))
+	btn.add_theme_stylebox_override("pressed", UIKit.style(Color(0.76, 0.64, 0.45, 0.85), 8, Color("ffe36e"), 2, 4.0))
+
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 2
+	box.offset_right = -2
+	box.offset_top = 3
+	box.offset_bottom = -3
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 2)
+	btn.add_child(box)
+
+	var holder := CenterContainer.new()
+	holder.custom_minimum_size = Vector2(54, 54)
+	if icon != null:
+		holder.add_child(icon)
+	else:
+		var empty_box := PanelContainer.new()
+		empty_box.custom_minimum_size = Vector2(50, 50)
+		empty_box.add_theme_stylebox_override("panel", UIKit.style(Color(0.24, 0.14, 0.06, 0.22), 8, Color("9e6b36"), 1, 0.0))
+		empty_box.add_child(HakiUI.text("+", 20, HakiUI.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER))
+		holder.add_child(empty_box)
+	box.add_child(holder)
+
+	var lbl := HakiUI.text(caption, 12, HakiUI.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
+	lbl.clip_text = true
+	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(lbl)
+
+	UIKit.ignore_mouse(box)
+	btn.pressed.connect(_open_equipment)
+	return btn
 
 
 func _star_panel() -> Control:
@@ -316,13 +426,13 @@ func _star_panel() -> Control:
 		for stat in ["hp", "atk", "mag", "def"]:
 			var total_pct := float(GameData.STAR_RATE_PER_STEP[stat]) * 100.0 * steps
 			var cell_text := "+%s%% (+%s)" % [String.num(total_pct, 1).trim_suffix(".0").replace(".", ","), _fmt(int(values[stat]))]
-			grid.add_child(UIKit.label(cell_text, 11, tint, HORIZONTAL_ALIGNMENT_CENTER))
+			grid.add_child(UIKit.label(cell_text, 12, tint, HORIZONTAL_ALIGNMENT_CENTER))
 	col.add_child(grid)
 	var next_star: int = current + 1
 	var next_cost: int = int(GameData.STAR_COPY_COST.get(next_star, 0))
 	col.add_child(UIKit.label("Bản sao hiện có: %d" % GameState.copies_of(character_id), 14, Color("63472b")))
 	var upgrade_text := "TỐI ĐA 15 SAO" if current >= GameData.MAX_STARS else "NÂNG LÊN %d SAO · %d bản sao" % [next_star, next_cost]
-	var upgrade := _gold_button(upgrade_text, Vector2(300, 42))
+	var upgrade := _gold_button(upgrade_text, Vector2(300, 46))
 	upgrade.disabled = current >= GameData.MAX_STARS
 	if current < GameData.MAX_STARS and GameState.copies_of(character_id) < next_cost:
 		upgrade.disabled = true
@@ -369,8 +479,11 @@ func _show_star_up_transition(old_stars: int, new_stars: int) -> void:
 	stack.add_child(stars_label)
 	var continue_button := UIKit.button("TIẾP TỤC", Color("9b7028"), 20, Vector2(260, 58))
 	continue_button.disabled = true
-	
 	stack.add_child(continue_button)
+	overlay.set_meta("on_back", func():
+		if not continue_button.disabled:
+			continue_button.pressed.emit()
+	)
 	var tween := create_tween()
 	tween.tween_property(dim, "color:a", 0.86, 0.25)
 	stars_label.scale = Vector2(0.65, 0.65)
@@ -393,11 +506,11 @@ func _level_panel() -> Control:
 	var refund: int = GameState.character_level_refund_beri(character_id)
 	var btn_row := HBoxContainer.new()
 	btn_row.add_theme_constant_override("separation", 10)
-	var button := _gold_button("NÂNG CẤP · %s Beri" % HakiUI.number(cost) if level < GameData.MAX_CHARACTER_LEVEL else "ĐÃ ĐẠT CẤP TỐI ĐA", Vector2(230, 42))
+	var button := _gold_button("NÂNG CẤP · %s Beri" % HakiUI.number(cost) if level < GameData.MAX_CHARACTER_LEVEL else "ĐÃ ĐẠT CẤP TỐI ĐA", Vector2(230, 44))
 	button.disabled = level >= GameData.MAX_CHARACTER_LEVEL or GameState.beri < cost
 	button.pressed.connect(_level_up)
 	btn_row.add_child(button)
-	var reset_btn := HakiUI.button("TẨY CẤP (+%s Beri)" % HakiUI.number(refund) if refund > 0 else "TẨY CẤP", "blue" if refund > 0 else "grey", Vector2(210, 42), 13)
+	var reset_btn := HakiUI.button("TẨY CẤP (+%s Beri)" % HakiUI.number(refund) if refund > 0 else "TẨY CẤP", "blue" if refund > 0 else "grey", Vector2(210, 44), 13)
 	reset_btn.disabled = refund <= 0
 	reset_btn.pressed.connect(_reset_level)
 	btn_row.add_child(reset_btn)
@@ -444,40 +557,23 @@ func _ensure_power_change_popup() -> void:
 func _equipment_panel() -> Control:
 	var panel := _wood_panel(Color("f0dfbd"), Color("ae7d3d"))
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 4)
+	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
 	col.add_child(UIKit.label("TRANG BỊ", 18, Color("754414")))
 	var equipped: Dictionary = GameState.equipment.get(character_id, {})
 	for slot in GameData.EQUIPMENT_SLOTS:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		var slot_label := UIKit.label(slot, 13, Color("755d42"))
-		slot_label.custom_minimum_size.x = 88
-		row.add_child(slot_label)
-		var options: Array = [""]
-		var select := OptionButton.new()
-		select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		select.add_item("Trống · chọn vật phẩm")
-		select.set_item_metadata(0, "")
-		select.select(0)
-		for item_id in GameData.equipment_ids_for_slot(slot):
-			if GameState.equipment_count(item_id) <= 0:
-				continue
-			options.append(item_id)
-			var item: Dictionary = GameData.EQUIPMENT[item_id]
-			var rarity := String(GameData.EQUIPMENT_RARITY_NAMES.get(String(item.get("rarity", "legacy")), ""))
-			var set_name := GameData.equipment_set_name(item)
-			var set_suffix := " · " + set_name if set_name != "" else ""
-			select.add_item("%s +%d · %s%s · túi %d · %s" % [item["name"], GameState.equipment_enhancement_level(String(item_id)), rarity, set_suffix, GameState.equipment_count(item_id), _gear_summary(GameState.equipment_effective_stats(String(item_id)))])
-			select.set_item_metadata(select.item_count - 1, item_id)
-		var selected_id: String = String(equipped.get(slot, ""))
-		for i in range(select.item_count):
-			if String(select.get_item_metadata(i)) == selected_id:
-				select.select(i)
-				break
-		select.item_selected.connect(_on_equipment_selected.bind(character_id, slot, options))
-		row.add_child(select)
-		col.add_child(row)
+		var slot_name := String(slot)
+		var selected_id := String(equipped.get(slot_name, ""))
+		var icon: Control = null
+		var title := "Trống · bấm để chọn"
+		var sub := ""
+		if selected_id != "" and GameData.EQUIPMENT.has(selected_id):
+			var item: Dictionary = GameData.EQUIPMENT[selected_id]
+			var enh := GameState.equipment_enhancement_level(selected_id)
+			icon = HakiUI.gear_item(selected_id, 44, "+%d" % enh if enh > 0 else "")
+			title = "%s +%d" % [String(item["name"]), enh]
+			sub = "%s · Túi: %d" % [_gear_summary(GameState.equipment_effective_stats(selected_id)), GameState.equipment_count(selected_id)]
+		col.add_child(_picker_slot_row(slot_name, icon, title, sub, _open_equipment_picker.bind(slot_name, selected_id)))
 	var set_counts: Dictionary = GameState.character_equipment_set_counts(character_id)
 	for set_id in set_counts:
 		var set_data: Dictionary = GameData.EQUIPMENT_SETS.get(set_id, {})
@@ -494,28 +590,240 @@ func _treasure_panel() -> Control:
 	col.add_child(UIKit.label("BẢO VẬT", 18, Color("754414")))
 	var equipped: Dictionary = GameState.treasures.get(character_id, {})
 	for slot in GameData.TREASURE_SLOTS:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		var slot_label := UIKit.label(slot, 13, Color("755d42"))
-		slot_label.custom_minimum_size.x = 88
-		row.add_child(slot_label)
-		var select := OptionButton.new()
-		select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		select.add_item("Trống · chọn bảo vật")
-		select.set_item_metadata(0, "")
-		for treasure_id in GameData.TREASURES:
-			var treasure: Dictionary = GameData.TREASURES[treasure_id]
-			select.add_item("%s · %s" % [treasure["name"], _gear_summary(treasure["stats"])])
-			select.set_item_metadata(select.item_count - 1, treasure_id)
-		var selected: String = String(equipped.get(slot, ""))
-		for index in range(select.item_count):
-			if String(select.get_item_metadata(index)) == selected:
-				select.select(index)
-				break
-		select.item_selected.connect(_on_treasure_selected.bind(character_id, slot, select))
-		row.add_child(select)
-		col.add_child(row)
+		var slot_name := String(slot)
+		var selected := String(equipped.get(slot_name, ""))
+		var icon: Control = null
+		var title := "Trống · bấm để chọn bảo vật"
+		var sub := ""
+		if selected != "" and GameData.TREASURES.has(selected):
+			var treasure: Dictionary = GameData.TREASURES[selected]
+			icon = HakiUI.item_icon(String(treasure.get("icon", "")), "orange", 44)
+			title = String(treasure["name"])
+			sub = _gear_summary(treasure["stats"])
+		col.add_child(_picker_slot_row(slot_name, icon, title, sub, _open_treasure_picker.bind(slot_name, selected)))
 	return panel
+
+
+func _picker_slot_row(slot_name: String, icon: Control, title: String, sub: String, on_open: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var slot_label := UIKit.label(slot_name, 13, Color("755d42"))
+	slot_label.custom_minimum_size.x = 88
+	row.add_child(slot_label)
+
+	var btn := Button.new()
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size = Vector2(0, 52)
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.add_theme_stylebox_override("normal", UIKit.style(Color(0.84, 0.72, 0.52, 0.65), 8, Color("9e6b36"), 2, 6.0))
+	btn.add_theme_stylebox_override("hover", UIKit.style(Color(0.92, 0.80, 0.58, 0.85), 8, Color("ffe36e"), 2, 6.0))
+	btn.add_theme_stylebox_override("pressed", UIKit.style(Color(0.76, 0.64, 0.45, 0.85), 8, Color("ffe36e"), 2, 6.0))
+
+	var inner := HBoxContainer.new()
+	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inner.offset_left = 8
+	inner.offset_right = -10
+	inner.offset_top = 4
+	inner.offset_bottom = -4
+	inner.add_theme_constant_override("separation", 10)
+	btn.add_child(inner)
+
+	if icon != null:
+		var holder := CenterContainer.new()
+		holder.add_child(icon)
+		inner.add_child(holder)
+
+	var text_col := VBoxContainer.new()
+	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	text_col.add_theme_constant_override("separation", 1)
+	inner.add_child(text_col)
+	var t_lbl := HakiUI.text(title, 13, HakiUI.INK)
+	t_lbl.clip_text = true
+	t_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	text_col.add_child(t_lbl)
+	if sub != "":
+		var s_lbl := HakiUI.text(sub, 12, HakiUI.INK_SOFT)
+		s_lbl.clip_text = true
+		s_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		text_col.add_child(s_lbl)
+
+	var cue := HakiUI.text("Đổi ▾", 12, Color("7a3c12"))
+	inner.add_child(cue)
+	UIKit.ignore_mouse(inner)
+	btn.pressed.connect(on_open)
+	row.add_child(btn)
+	return row
+
+
+func _open_equipment_picker(slot: String, selected_id: String) -> void:
+	var entries: Array[Dictionary] = []
+	for raw_id in GameData.equipment_ids_for_slot(slot):
+		var item_id := String(raw_id)
+		var owned := GameState.equipment_count(item_id)
+		if owned <= 0:
+			continue
+		var item: Dictionary = GameData.EQUIPMENT[item_id]
+		var enh := GameState.equipment_enhancement_level(item_id)
+		var rarity := String(GameData.EQUIPMENT_RARITY_NAMES.get(String(item.get("rarity", "legacy")), ""))
+		entries.append({
+			"id": item_id,
+			"name": "%s +%d" % [String(item["name"]), enh],
+			"meta": "%s · Túi: %d · Đang lắp: %d" % [rarity, owned, GameState.equipment_item_use_count(item_id)],
+			"stats": _gear_summary(GameState.equipment_effective_stats(item_id)),
+			"icon": HakiUI.gear_item(item_id, 56, "+%d" % enh if enh > 0 else ""),
+			"selected": item_id == selected_id,
+		})
+	_open_picker_modal("CHỌN TRANG BỊ · %s" % slot.to_upper(), entries, selected_id != "", func(chosen_id: String):
+		if GameState.equip_item(character_id, slot, chosen_id):
+			_refresh_character_header()
+			_refresh_page()
+		else:
+			UIKit.toast(self, "Không thể lắp trang bị này (có thể đã dùng hết bản sao).")
+	)
+
+
+func _open_treasure_picker(slot: String, selected_id: String) -> void:
+	var entries: Array[Dictionary] = []
+	for raw_id in GameData.TREASURES:
+		var tid := String(raw_id)
+		var treasure: Dictionary = GameData.TREASURES[tid]
+		entries.append({
+			"id": tid,
+			"name": String(treasure["name"]),
+			"meta": "Bảo vật dùng chung",
+			"stats": _gear_summary(treasure["stats"]),
+			"icon": HakiUI.item_icon(String(treasure.get("icon", "")), "orange", 56),
+			"selected": tid == selected_id,
+		})
+	_open_picker_modal("CHỌN %s" % slot.to_upper(), entries, selected_id != "", func(chosen_id: String):
+		if GameState.equip_treasure(character_id, slot, chosen_id):
+			_refresh_character_header()
+			_refresh_page()
+	)
+
+
+func _open_picker_modal(title: String, entries: Array[Dictionary], has_equipped: bool, on_choose: Callable) -> void:
+	var overlay := ColorRect.new()
+	overlay.add_to_group("haki_modal")
+	overlay.color = Color(0, 0, 0, 0.68)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 85
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	overlay.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			overlay.queue_free()
+	)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+
+	var frame := HakiUI.panel("wood_panel")
+	frame.custom_minimum_size = Vector2(760, 480)
+	frame.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(frame)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	frame.add_child(col)
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	col.add_child(head)
+	var heading := HakiUI.text(title, 18, HakiUI.GOLD)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(heading)
+	if has_equipped:
+		var unequip := HakiUI.button("THÁO RA", "red", Vector2(126, 44), 14)
+		unequip.pressed.connect(func():
+			overlay.queue_free()
+			on_choose.call("")
+		)
+		head.add_child(unequip)
+	var close_btn := HakiUI.button("ĐÓNG", "grey", Vector2(110, 44), 14)
+	close_btn.pressed.connect(func(): overlay.queue_free())
+	head.add_child(close_btn)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_right", 6)
+	scroll.add_child(margin)
+
+	if entries.is_empty():
+		var empty := HakiUI.wrapped("Chưa có món nào phù hợp trong túi.", 15, HakiUI.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+		empty.custom_minimum_size.y = 120
+		margin.add_child(empty)
+		return
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	margin.add_child(grid)
+
+	for entry in entries:
+		var is_sel := bool(entry.get("selected", false))
+		var tile := Button.new()
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.custom_minimum_size = Vector2(0, 78)
+		tile.focus_mode = Control.FOCUS_NONE
+		tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var bg := Color(0.24, 0.14, 0.06, 0.95) if is_sel else Color(0.12, 0.06, 0.03, 0.88)
+		tile.add_theme_stylebox_override("normal", UIKit.style(bg, 10, Color("f0c46c") if is_sel else Color("8a5e33"), 2, 6.0))
+		tile.add_theme_stylebox_override("hover", UIKit.style(Color(0.28, 0.16, 0.07, 0.95), 10, Color("ffe36e"), 2, 6.0))
+		tile.add_theme_stylebox_override("pressed", UIKit.style(Color(0.18, 0.10, 0.04, 0.95), 10, Color("ffe36e"), 2, 6.0))
+
+		var row := HBoxContainer.new()
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 8
+		row.offset_right = -10
+		row.offset_top = 6
+		row.offset_bottom = -6
+		row.add_theme_constant_override("separation", 10)
+		tile.add_child(row)
+
+		var icon_wrap := CenterContainer.new()
+		icon_wrap.add_child(entry["icon"])
+		row.add_child(icon_wrap)
+
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.alignment = BoxContainer.ALIGNMENT_CENTER
+		info.add_theme_constant_override("separation", 2)
+		row.add_child(info)
+		var n_lbl := HakiUI.text(String(entry["name"]), 13, HakiUI.GOLD if is_sel else HakiUI.CREAM)
+		n_lbl.clip_text = true
+		n_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		info.add_child(n_lbl)
+		var st_lbl := HakiUI.text(String(entry["stats"]), 12, HakiUI.GREEN)
+		st_lbl.clip_text = true
+		st_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		info.add_child(st_lbl)
+		var m_lbl := HakiUI.text(String(entry["meta"]), 12, HakiUI.MUTED)
+		m_lbl.clip_text = true
+		m_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		info.add_child(m_lbl)
+
+		UIKit.ignore_mouse(row)
+		if is_sel:
+			HakiUI.select_glow(tile)
+		var chosen_id := String(entry["id"])
+		tile.pressed.connect(func():
+			overlay.queue_free()
+			on_choose.call(chosen_id)
+		)
+		grid.add_child(tile)
 
 
 func _gem_panel() -> Control:
@@ -524,10 +832,10 @@ func _gem_panel() -> Control:
 	col.add_theme_constant_override("separation", 7)
 	panel.add_child(col)
 	col.add_child(UIKit.label("TÚI NGỌC · 10 CẤP · 2 NHÓM CHỈ SỐ", 18, Color("3d806e")))
-	var description := UIKit.label("Pha lê: cộng cố định. Lục giác: cộng theo phần trăm. Ghép 3 viên cùng loại/cấp thành 1 viên cấp kế tiếp. Ngọc được lắp trong ô của trang bị.", 11, Color("755d42"))
+	var description := UIKit.label("Pha lê: cộng cố định. Lục giác: cộng theo phần trăm. Ghép 3 viên cùng loại/cấp thành 1 viên cấp kế tiếp. Ngọc được lắp trong ô của trang bị.", 12, Color("755d42"))
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(description)
-	var go_equipment := _gold_button("ĐẾN TRANG BỊ ĐỂ GẮN NGỌC", Vector2(270, 38))
+	var go_equipment := _gold_button("ĐẾN TRANG BỊ ĐỂ GẮN NGỌC", Vector2(270, 44))
 	go_equipment.disabled = not GameState.team.has(character_id)
 	go_equipment.pressed.connect(func():
 		GameState.selected_character = character_id
@@ -535,7 +843,7 @@ func _gem_panel() -> Control:
 	)
 	col.add_child(go_equipment)
 	if not GameState.team.has(character_id):
-		col.add_child(UIKit.label("Chỉ nhân vật đang thuộc đội chính xuất hiện trong màn Trang bị.", 11, Color("a14f3c")))
+		col.add_child(UIKit.label("Chỉ nhân vật đang thuộc đội chính xuất hiện trong màn Trang bị.", 12, Color("a14f3c")))
 	for group_mode in ["flat", "percent"]:
 		var group_name := "NGỌC PHA LÊ · CHỈ SỐ CỐ ĐỊNH" if group_mode == "flat" else "NGỌC LỤC GIÁC · CHỈ SỐ THEO %"
 		col.add_child(UIKit.label(group_name, 14, Color("ffe08a") if group_mode == "flat" else Color("a9d4ff")))
@@ -548,17 +856,21 @@ func _gem_panel() -> Control:
 			var tint := Color("#" + String(data["color"]))
 			row.add_child(GEM_ICON_SCRIPT.make(String(gem_type), 1, Vector2(42, 42)))
 			var name_label := UIKit.label("%s %s" % [String(data["shape"]), String(data["name"])], 12, tint.lightened(0.45) if tint.get_luminance() < 0.35 else tint)
-			name_label.custom_minimum_size.x = 190
+			name_label.custom_minimum_size.x = 160
+			name_label.clip_text = true
+			name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			row.add_child(name_label)
-			var strength := UIKit.label(_gem_strength_text(data), 9, Color("755d42"))
-			strength.custom_minimum_size.x = 116
+			var strength := UIKit.label(_gem_strength_text(data), 12, Color("755d42"))
+			strength.custom_minimum_size.x = 128
 			row.add_child(strength)
 			var inventory_texts: Array[String] = []
 			for level in range(1, GameData.GEM_LEVELS + 1):
 				var amount := GameState.gem_count(String(gem_type), level)
 				if amount > 0: inventory_texts.append("%d×%d" % [level, amount])
-			var inventory := UIKit.label("Túi: " + (" · ".join(inventory_texts) if not inventory_texts.is_empty() else "trống"), 10, Color("5f674e"))
+			var inventory := UIKit.label("Túi: " + (" · ".join(inventory_texts) if not inventory_texts.is_empty() else "trống"), 12, Color("5f674e"))
 			inventory.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			inventory.clip_text = true
+			inventory.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			row.add_child(inventory)
 			var low_level := 0
 			for level in range(1, GameData.GEM_LEVELS):
@@ -566,28 +878,12 @@ func _gem_panel() -> Control:
 					low_level = level
 					break
 			var combine_text := "Ghép ×3 → %d" % (low_level + 1) if low_level > 0 else "Thiếu ngọc"
-			var combine := UIKit.button(combine_text, Color("357f70"), 11, Vector2(116, 36))
+			var combine := HakiUI.button(combine_text, "green" if low_level > 0 else "grey", Vector2(130, 44), 12)
 			combine.disabled = low_level == 0
 			combine.pressed.connect(_combine_gem.bind(gem_type, low_level))
 			row.add_child(combine)
 			col.add_child(row)
 	return panel
-
-
-func _on_treasure_selected(index: int, id: String, slot: String, select: OptionButton) -> void:
-	var treasure_id: String = String(select.get_item_metadata(index))
-	if GameState.equip_treasure(id, slot, treasure_id):
-		_refresh_character_header()
-		_refresh_page()
-
-
-func _on_gem_selected(index: int, id: String, gem_type: String, select: OptionButton) -> void:
-	var level: int = int(select.get_item_metadata(index))
-	if GameState.equip_gem(id, gem_type, level):
-		_refresh_character_header()
-		_refresh_page()
-	else:
-		UIKit.toast(self, "Không có viên ngọc đó trong túi.")
 
 
 func _combine_gem(gem_type: String, level: int) -> void:
@@ -603,6 +899,9 @@ func _skill_panel() -> Control:
 	col.add_theme_constant_override("separation", 8)
 	panel.add_child(col)
 	col.add_child(UIKit.label("KỸ NĂNG", 20, Color("754414")))
+	var power_note := UIKit.label("% ATK hoặc % MAG trong mô tả tính trên sức tấn công: 80% chỉ số đó + 20% chỉ số còn lại.", 12, Color("755d42"))
+	power_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(power_note)
 	var profile: Dictionary = GameData.character_profile(character_id)
 	var labels := {"passive": "Nội tại", "basic": "Đánh thường", "s1": "Kỹ năng 1", "s2": "Kỹ năng 2", "ult": "Tuyệt kỹ"}
 	for key in ["passive", "basic", "s1", "s2", "ult"]:
@@ -614,15 +913,6 @@ func _skill_panel() -> Control:
 		body_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(body_text)
 	return panel
-
-
-func _on_equipment_selected(index: int, id: String, slot: String, options: Array) -> void:
-	if index < 0 or index >= options.size():
-		return
-	var item_id: String = String(options[index])
-	if GameState.equip_item(id, slot, item_id):
-		_refresh_character_header()
-		_refresh_page()
 
 
 func _refresh_character_header() -> void:

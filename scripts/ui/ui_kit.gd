@@ -343,6 +343,8 @@ static func character_view(id: String, body_height: float, view_size: Vector2, s
 		"sengoku", "whitebeard", "teach", "shirahoshi", "magellan", "law", "shanks", "sabo", "kizaru", "kuma",
 		"rayleigh", "reiju", "zoro", "mansherry", "mihawk", "oden", "dragon", "big_mom", "buggy", "boa_hancock",
 		"ivankov", "vivi",
+		"luffy_gear5", "roger", "xebec", "bullet", "shiki", "gaban", "sanji", "uta", "katakuri", "yamato",
+		"kid", "beckman", "nami", "robin", "perona",
 	]
 	holder.clip_contents = not has_wide_idle_aura
 	var anchor := Node2D.new()
@@ -351,7 +353,21 @@ static func character_view(id: String, body_height: float, view_size: Vector2, s
 	var art_scale: float = GameData.character_art_scale(id)
 	var max_height: float = maxf(8.0, view_size.y - 8.0)
 	var display_height: float = minf(body_height * art_scale, max_height)
-	var sprite: CanvasItem = CHARACTER_ANIMATIONS.create_sprite(id, display_height, 0)
+	var sf_path: String = CHARACTER_ANIMATIONS.spriteframes_path(id)
+	var is_headless: bool = DisplayServer.get_name() == "headless"
+	var sprite: CanvasItem = null
+	if sf_path != "":
+		if is_headless or ResourceLoader.has_cached(sf_path):
+			sprite = CHARACTER_ANIMATIONS.create_sprite(id, display_height, 0)
+		else:
+			var preview: Sprite2D = CHARACTER_ANIMATIONS.create_static_preview(id, display_height, 0)
+			if preview != null:
+				if silhouette:
+					preview.modulate = Color(0.02, 0.02, 0.05, 0.9)
+				anchor.add_child(preview)
+				_attach_async_animation(anchor, preview, id, sf_path, display_height, silhouette)
+				return holder
+			sprite = CHARACTER_ANIMATIONS.create_sprite(id, display_height, 0)
 	if sprite != null:
 		if silhouette:
 			sprite.modulate = Color(0.02, 0.02, 0.05, 0.9)
@@ -374,6 +390,77 @@ static func character_view(id: String, body_height: float, view_size: Vector2, s
 					still.modulate = Color(0.02, 0.02, 0.05, 0.9)
 				anchor.add_child(still)
 	return holder
+
+
+static var _async_active_path: String = ""
+
+
+static func _attach_async_animation(anchor: Node2D, preview: Sprite2D, id: String, sf_path: String, display_height: float, silhouette: bool) -> void:
+	var loader := _AsyncCharacterLoader.new()
+	loader.setup(anchor, preview, id, sf_path, display_height, silhouette)
+	anchor.add_child(loader)
+
+
+class _AsyncCharacterLoader extends Node:
+	var _anchor: Node2D
+	var _preview: Sprite2D
+	var _id: String
+	var _path: String
+	var _height: float
+	var _silhouette: bool
+	var _requested: bool = false
+	var _warmup_frames: int = 2
+
+	func setup(anchor: Node2D, preview: Sprite2D, id: String, sf_path: String, display_height: float, silhouette: bool) -> void:
+		_anchor = anchor
+		_preview = preview
+		_id = id
+		_path = sf_path
+		_height = display_height
+		_silhouette = silhouette
+
+	func _exit_tree() -> void:
+		if _requested and UIKit._async_active_path == _path:
+			UIKit._async_active_path = ""
+
+	func _process(_delta: float) -> void:
+		if not is_instance_valid(_anchor):
+			queue_free()
+			return
+		if _warmup_frames > 0:
+			_warmup_frames -= 1
+			return
+		if not _requested:
+			if ResourceLoader.has_cached(_path):
+				_apply_frames(load(_path) as SpriteFrames)
+				queue_free()
+				return
+			if UIKit._async_active_path != "" and UIKit._async_active_path != _path:
+				return
+			UIKit._async_active_path = _path
+			ResourceLoader.load_threaded_request(_path, "SpriteFrames")
+			_requested = true
+			return
+		var status := ResourceLoader.load_threaded_get_status(_path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		if UIKit._async_active_path == _path:
+			UIKit._async_active_path = ""
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			_apply_frames(ResourceLoader.load_threaded_get(_path) as SpriteFrames)
+		queue_free()
+
+	func _apply_frames(frames: SpriteFrames) -> void:
+		if frames == null or not is_instance_valid(_anchor):
+			return
+		var anim := CHARACTER_ANIMATIONS.create_sprite_from_frames(_id, _height, 0, frames)
+		if anim == null:
+			return
+		if _silhouette:
+			anim.modulate = Color(0.02, 0.02, 0.05, 0.9)
+		_anchor.add_child(anim)
+		if is_instance_valid(_preview):
+			_preview.queue_free()
 
 
 ## Đặt mouse_filter = IGNORE cho cả cây con (để click xuyên xuống Button cha).

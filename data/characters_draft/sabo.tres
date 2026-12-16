@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_vj4oo"]
+
+[resource]
+script = ExtResource("1_vj4oo")
+id = "sabo"
+display_name = "Sabo"
+tier = "SP"
+role = "Pháp sư / Phá giáp"
+cp_role = "DPS"
+battle_role = "mage"
+hp = 10000
+atk = 260
+mag = 1530
+def = 470
+spd = 102
+crit = 0.15
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.05
+effect_res = 0.1
+battle_color = Color(0.9, 0.6, 0.2, 1)
+faces_right = true
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Dragon Claw Fist",
+"on_hit": [{
+"chance": 0.6,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [0.825],
+"name": "Hiken",
+"on_hit": [{
+"chance": 0.85,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy_row"
+},
+"s2": {
+"cd": 3,
+"has_utility": true,
+"hits": [0.975],
+"name": "Dragon's Breath",
+"target": "enemy_all"
+},
+"ult": {
+"hits": [2.1],
+"name": "Flaming Dragon King",
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một kẻ địch, 60% tỷ lệ gây Burn trong 2 lượt.",
+"title": "Dragon Claw Fist – Long Trảo Quyền"
+},
+"passive": {
+"description": "Miễn nhiễm Burn. Khi trực tiếp tấn công địch đang chịu Burn hoặc Magma Scorch, bỏ qua 25% DEF (không cộng dồn với mức 40% của Tuyệt kỹ).",
+"title": "Inheritor of Will – Kế Thừa Ý Chí"
+},
+"s1": {
+"description": "Gây 82.5% MAG lên hàng địch đông nhất, 85% tỷ lệ gây Burn trong 2 lượt.",
+"title": "Hiken – Hỏa Quyền"
+},
+"s2": {
+"description": "Gây 97.5% MAG lên toàn địch. Với mục tiêu đã chịu Burn hoặc Magma Scorch trước hit, có 85% tỷ lệ giảm 15% DEF trong 2 lượt.",
+"title": "Dragon's Breath – Hơi Thở Của Rồng"
+},
+"ult": {
+"description": "Gây 210% MAG lên toàn địch. Với mục tiêu đang chịu Burn hoặc Magma Scorch, bỏ qua 40% DEF (thay cho 25% của nội tại).",
+"title": "Flaming Dragon King – Hỏa Long Vương"
+}
+}

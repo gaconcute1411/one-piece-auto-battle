@@ -11,7 +11,9 @@ func _ready() -> void:
 	_test_full_six_vs_six()
 	_test_enemy_scale()
 	_test_simulation_leaves_game_state_alone()
-	_test_speed_ties_follow_entry_order()
+	_test_speed_ties_use_combat_power()
+	_test_speed_ties_use_player_growth()
+	_test_mirror_ties_alternate_sides()
 	if failures == 0:
 		print("Battle simulation tests passed.")
 		get_tree().quit(0)
@@ -74,11 +76,62 @@ func _test_simulation_leaves_game_state_alone() -> void:
 	_check(before == after, "Simulations must not grant rewards or touch GameState")
 
 
-func _test_speed_ties_follow_entry_order() -> void:
-	# Ace và Marco cùng tốc độ: ai vào trận trước (đội trái) luôn hành động trước.
+func _test_speed_ties_use_combat_power() -> void:
+	# Ace và Marco cùng tốc độ, Marco có lực chiến cao hơn: Marco đi trước dù đứng bên nào, seed nào.
 	_check(GameData.character("ace").spd == GameData.character("marco").spd, "Test needs Ace and Marco at equal speed")
-	_check(_first_actor(BattleSimulator.simulate(["ace"], ["marco"], 11)) == "Ace", "Left Ace should act before Marco")
-	_check(_first_actor(BattleSimulator.simulate(["marco"], ["ace"], 11)) == "Marco", "Left Marco should act before Ace")
+	for seed in range(6):
+		_check(_first_actor(BattleSimulator.simulate(["ace"], ["marco"], seed)) == "Marco", "Right Marco should act before Ace (seed %d)" % seed)
+		_check(_first_actor(BattleSimulator.simulate(["marco"], ["ace"], seed)) == "Marco", "Left Marco should act before Ace (seed %d)" % seed)
+	# Hệ số địch nâng lực chiến của Ace vượt Marco nên Ace đi trước.
+	_check(_first_actor(BattleSimulator.simulate(["marco"], ["ace"], 11, {"enemy_scale": 3.0})) == "Ace", "enemy_scale must count toward combat power")
+
+
+func _test_speed_ties_use_player_growth() -> void:
+	# Ace của người chơi lên cấp, sao: lực chiến hiển thị vượt Marco địch nên Ace đi trước.
+	var saved := [GameState.owned, GameState.character_levels, GameState.team]
+	GameState.team = ["ace"]
+	for grown in [false, true]:
+		GameState.owned = {"ace": 5 if grown else 1}
+		GameState.character_levels = {"ace": 40 if grown else 1}
+		var battle: Node2D = BattleSimulator.BATTLE_SCRIPT.new()
+		battle.simulating = true
+		battle.instant = true
+		battle.battle_context = {"seed": 11, "team_a": ["ace"], "team_b": ["marco"]}
+		battle.team_a_ids = ["ace"]
+		battle.team_b_ids = ["marco"]
+		battle.build_ui()
+		battle.setup_battle()
+		var order: Array = battle.turn_order(1)
+		var ace: Dictionary = battle.units.filter(func(u): return u["id"] == "ace")[0]
+		var marco: Dictionary = battle.units.filter(func(u): return u["id"] == "marco")[0]
+		_check(is_equal_approx(battle.get_stat(ace, "spd"), battle.get_stat(marco, "spd")), "Growth test needs equal speed")
+		_check(int(ace["entry_cp"]) == GameState.calcCharacterCP("ace"), "In-battle power must equal the displayed power")
+		_check(order[0]["id"] == ("ace" if grown else "marco"), "Higher displayed power must act first (grown=%s)" % grown)
+		battle.free()
+	GameState.owned = saved[0]
+	GameState.character_levels = saved[1]
+	GameState.team = saved[2]
+
+
+func _test_mirror_ties_alternate_sides() -> void:
+	# Cùng nhân vật ở hai đội: hòa cả SPD lẫn lực chiến, hai đội thay nhau đi trước mỗi hiệp.
+	var left_starts := 0
+	for seed in range(40):
+		var battle: Node2D = BattleSimulator.BATTLE_SCRIPT.new()
+		battle.simulating = true
+		battle.instant = true
+		battle.battle_context = {"seed": seed}
+		battle.team_a_ids = ["kaido", "zoro"]
+		battle.team_b_ids = ["kaido", "zoro"]
+		battle.build_ui()
+		battle.setup_battle()
+		var first: Array = []
+		for round_num in [1, 2, 3]:
+			first.append(int(battle.turn_order(round_num)[0]["team"]))
+		_check(first[0] != first[1] and first[0] == first[2], "Mirror ties must alternate sides each round (seed %d: %s)" % [seed, first])
+		left_starts += int(first[0] == 0)
+		battle.free()
+	_check(left_starts >= 8 and left_starts <= 32, "Both sides should open round 1 across seeds (left opened %d/40)" % left_starts)
 	var a := BattleSimulator.simulate(["kaido", "kaido"], ["kaido", "kaido"], 11)
 	var b := BattleSimulator.simulate(["kaido", "kaido"], ["kaido", "kaido"], 11)
 	_check(a["log"] == b["log"], "Turn order with equal speeds must be stable")

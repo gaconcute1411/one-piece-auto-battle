@@ -38,7 +38,7 @@ func on_passive_check(b: Node, u: Dictionary) -> void:
 		return
 	# One action can cross both thresholds: grant both Will stacks, but only one quake.
 	u["stacks"]["quake_counter"] = mini(MAX_WILL, int(u["stacks"].get("quake_counter", 0)) + crossed)
-	var counter_atk: float = b.get_stat(u, "atk")
+	var counter_atk: float = b.attack_power(u, "atk")
 	for enemy in b.alive_units(1 - int(u["team"])):
 		b.deal_damage(u, enemy, "atk", COUNTER_DAMAGE, 0.0, {"extra": true})
 	b.float_text(b.popup_pos(u), "Ý Chí Bất Khuất x%d" % int(u["stacks"]["quake_counter"]), Color(1.0, 0.72, 0.28), 20)

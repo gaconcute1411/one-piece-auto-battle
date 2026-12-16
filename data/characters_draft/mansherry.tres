@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_hpkra"]
+
+[resource]
+script = ExtResource("1_hpkra")
+id = "mansherry"
+display_name = "Mansherry"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Hồi phục / Hồi phục theo thời gian"
+cp_role = "Healer"
+battle_role = "healer"
+hp = 14000
+atk = 200
+mag = 1600
+def = 560
+spd = 101
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.08
+evasion = 0.06
+effect_res = 0.2
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 0.9
+skills = {
+"basic": {
+"name": "Watering Can",
+"target": "self"
+},
+"s1": {
+"cd": 2,
+"name": "Dandelion Seeds",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"name": "Tears of Healing",
+"target": "self"
+},
+"ult": {
+"name": "Garden of Hope",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Không gây sát thương. Hồi 50% MAG cho đồng đội yếu nhất.",
+"title": "Watering Can – Bình Tưới"
+},
+"passive": {
+"description": "Khi hồi HP trực tiếp thành công (không tính hồi theo thời gian), cấp Giọt Lệ Tiên cho 1 người được hồi (ưu tiên HP% thấp nhất, 1 người/hành động): hồi 50% MAG (chốt lúc cấp) một lần ở đầu lượt tiếp theo của người nhận rồi biến mất.",
+"title": "Healing Tears – Giọt Lệ Tiên"
+},
+"s1": {
+"description": "Áp dụng hồi phục theo thời gian toàn đội 20% MAG mỗi đầu lượt trong 2 lượt (chốt MAG lúc thi triển). Không hồi tức thời, không tạo Lá Chắn.",
+"title": "Dandelion Seeds – Hạt Bồ Công Anh"
+},
+"s2": {
+"description": "Hồi 200% MAG cho đồng đội yếu nhất và xóa 1 hiệu ứng bất lợi (ưu tiên khống chế cứng rồi giảm hồi phục).",
+"title": "Tears of Healing – Nước Mắt Chữa Lành"
+},
+"ult": {
+"description": "Áp dụng hồi phục theo thời gian toàn đội 35% MAG mỗi đầu lượt trong 2 lượt (thay thế Dandelion Seeds yếu hơn, không cộng chồng). Sau thi triển, Mansherry chịu Kiệt sức trong 1 lượt.",
+"title": "Garden of Hope – Khu Vườn Hy Vọng"
+}
+}

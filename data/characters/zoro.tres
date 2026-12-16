@@ -60,7 +60,7 @@ skills = {
 "t": "mod",
 "turns": 1
 }, {
-"label": "Crit Damage+200%",
+"label": "Crit Damage+80%",
 "pct": 0.8,
 "stat": "crit_dmg",
 "t": "mod",

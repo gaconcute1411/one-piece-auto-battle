@@ -95,7 +95,7 @@ func _field() -> Control:
 	var count := HakiUI.text("Đang cổ vũ: %d / 6" % GameState.support_team.filter(func(id): return String(id) != "").size(), 16)
 	count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(count)
-	var quick := HakiUI.button("XẾP NHANH", "green", Vector2(126, 40), 14)
+	var quick := HakiUI.button("XẾP NHANH", "green", Vector2(126, 44), 14)
 	quick.pressed.connect(_quick_fill)
 	head.add_child(quick)
 	var totals := HBoxContainer.new()
@@ -127,14 +127,14 @@ func _detail() -> Control:
 		var buttons := HBoxContainer.new()
 		buttons.add_theme_constant_override("separation", 8)
 		column.add_child(buttons)
-		var profile := HakiUI.button("HỒ SƠ", "green", Vector2(0, 42), 14)
+		var profile := HakiUI.button("HỒ SƠ", "green", Vector2(0, 44), 14)
 		profile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		profile.pressed.connect(func():
 			GameState.selected_character = id
 			SceneManager.change_scene(GameData.SCENE_CHARACTER)
 		)
 		buttons.add_child(profile)
-		var leave := HakiUI.button("RỜI Ô", "red", Vector2(0, 42), 14)
+		var leave := HakiUI.button("RỜI Ô", "red", Vector2(0, 44), 14)
 		leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		leave.pressed.connect(func(): _assign(_selected_slot, ""))
 		buttons.add_child(leave)

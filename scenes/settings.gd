@@ -75,11 +75,11 @@ func _build() -> void:
 	_sfx_value_label = HakiUI.text("%d%%" % roundi(_audio.sfx_volume * 100.0), 15, HakiUI.INK, HORIZONTAL_ALIGNMENT_RIGHT)
 	_sfx_value_label.custom_minimum_size.x = 56
 	sfx_row.add_child(_sfx_value_label)
-	var test_btn := HakiUI.button("THỬ", "blue", Vector2(78, 36), 13)
+	var test_btn := HakiUI.button("THỬ", "blue", Vector2(78, 44), 13)
 	test_btn.pressed.connect(func(): _audio.play_sfx("reward"))
 	sfx_row.add_child(test_btn)
 	audio_col.add_child(sfx_row)
-	audio_col.add_child(HakiUI.text(AUDIO.MUSIC_CREDIT, 11, HakiUI.INK_SOFT))
+	audio_col.add_child(HakiUI.text(AUDIO.MUSIC_CREDIT, 12, HakiUI.INK_SOFT))
 
 	col.add_child(audio_paper)
 
@@ -99,7 +99,7 @@ func _build() -> void:
 	for spd in [1, 2, 3]:
 		var speed_val: int = int(spd)
 		var active: bool = _audio.default_battle_speed == speed_val
-		var btn := HakiUI.button("x%d" % speed_val, "orange" if active else "blue", Vector2(76, 40), 15)
+		var btn := HakiUI.button("x%d" % speed_val, "orange" if active else "blue", Vector2(76, 44), 15)
 		if active:
 			HakiUI.select_glow(btn)
 		btn.pressed.connect(_set_battle_speed.bind(speed_val))
@@ -113,7 +113,7 @@ func _build() -> void:
 	shake_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shake_row.add_child(shake_lbl)
 	var shake_on := _audio.screen_shake_enabled
-	var shake_btn := HakiUI.button("ĐANG BẬT" if shake_on else "ĐÃ TẮT", "green" if shake_on else "grey", Vector2(144, 40), 14)
+	var shake_btn := HakiUI.button("ĐANG BẬT" if shake_on else "ĐÃ TẮT", "green" if shake_on else "grey", Vector2(144, 44), 14)
 	shake_btn.pressed.connect(_toggle_shake)
 	shake_row.add_child(shake_btn)
 	play_col.add_child(shake_row)
@@ -125,7 +125,7 @@ func _build() -> void:
 	fs_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fs_row.add_child(fs_lbl)
 	var fs_on := _audio.fullscreen_enabled
-	var fs_btn := HakiUI.button("TOÀN MÀN HÌNH" if fs_on else "CỬA SỔ", "green" if fs_on else "blue", Vector2(174, 40), 14)
+	var fs_btn := HakiUI.button("TOÀN MÀN HÌNH" if fs_on else "CỬA SỔ", "green" if fs_on else "blue", Vector2(174, 44), 14)
 	fs_btn.pressed.connect(_toggle_fullscreen)
 	fs_row.add_child(fs_btn)
 	play_col.add_child(fs_row)

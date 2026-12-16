@@ -63,7 +63,7 @@ skills = {
 "t": "burn",
 "turns": 2
 }, {
-"label": "DEF-15%",
+"label": "DEF-20%",
 "pct": -0.2,
 "stat": "def",
 "t": "mod",

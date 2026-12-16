@@ -10,7 +10,7 @@ var _page: VBoxContainer
 var _login_subtab := "day"
 var _login_subtabs: Dictionary = {}
 var _login_content: VBoxContainer
-var _sp_choice_select: OptionButton
+var _sp_choice_id: String = ""
 var _selected_chapter: int = -1
 var _selected_campaign_stage: int = -1
 var _stage_detail_box: PanelContainer
@@ -107,7 +107,7 @@ func _login_panel() -> Control:
 
 
 func _make_login_subtab(key: String, title: String) -> Button:
-	var button := UIKit.button(title, Color("493b70"), 14, Vector2(188, 42))
+	var button := UIKit.button(title, Color("493b70"), 14, Vector2(188, 44))
 	button.pressed.connect(_select_login_subtab.bind(key))
 	_login_subtabs[key] = button
 	return button
@@ -162,7 +162,7 @@ func _build_login_day_detail() -> void:
 	claim_center.add_child(claim)
 	_login_content.add_child(claim_center)
 	if GameState.can_makeup_login_day():
-		var makeup := UIKit.button("BÙ NGÀY · 50 COIN · 1 LẦN/TUẦN", Color("a77932"), 14, Vector2(320, 42))
+		var makeup := UIKit.button("BÙ NGÀY · 50 COIN · 1 LẦN/TUẦN", Color("a77932"), 14, Vector2(320, 44))
 		makeup.pressed.connect(_makeup_login_day)
 		var makeup_center := CenterContainer.new()
 		makeup_center.add_child(makeup)
@@ -191,23 +191,23 @@ func _make_login_day_cell(day: int, state: String) -> Control:
 	cell.add_child(col)
 	col.add_child(UIKit.label("NGÀY %d" % day, 12, UIKit.MUTED_COLOR, HORIZONTAL_ALIGNMENT_CENTER))
 	col.add_child(UIKit.label("%d xu" % amount, 15, Color("ffe08a"), HORIZONTAL_ALIGNMENT_CENTER))
-	col.add_child(UIKit.label("ĐÃ NHẬN" if claimed else ("HÔM NAY" if today else ""), 10, Color("76e39e") if claimed else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(UIKit.label("ĐÃ NHẬN" if claimed else ("HÔM NAY" if today else ""), 12, Color("76e39e") if claimed else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
 	return cell
 
 
 func _build_login_event_detail() -> void:
+	if _sp_choice_id == "" and not GameData.SP_CHOICE_CHEST_IDS.is_empty():
+		_sp_choice_id = String(GameData.SP_CHOICE_CHEST_IDS[0])
 	_login_content.add_child(UIKit.label("Điểm danh liên tiếp 3 ngày để nhận rương SP tự chọn.", 16, UIKit.MUTED_COLOR, HORIZONTAL_ALIGNMENT_CENTER))
 	_login_content.add_child(UIKit.label("Tiến độ: %d/3 ngày liên tiếp" % mini(GameState.login_event_streak, 3), 22, Color("e8d39c"), HORIZONTAL_ALIGNMENT_CENTER))
-	_login_content.add_child(UIKit.label("Phần thưởng: Teach · Shirahoshi · Magellan · Enel · Aokiji", 16, Color("ffe08a"), HORIZONTAL_ALIGNMENT_CENTER))
+	_login_content.add_child(UIKit.label("Đang chọn: %s" % GameData.char_name(_sp_choice_id), 16, Color("ffe08a"), HORIZONTAL_ALIGNMENT_CENTER))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
-	_sp_choice_select = OptionButton.new()
-	_sp_choice_select.custom_minimum_size.x = 250
-	for id in GameData.SP_CHOICE_CHEST_IDS:
-		_sp_choice_select.add_item(GameData.char_name(id))
-		_sp_choice_select.set_item_metadata(_sp_choice_select.item_count - 1, id)
-	row.add_child(_sp_choice_select)
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(HakiUI.sp_picker(_sp_choice_id, func(sid: String):
+		_sp_choice_id = sid
+		_refresh_login_detail()
+	, 52.0))
 	var claim_chest := UIKit.button("NHẬN RƯƠNG SP", Color("8a4fd8"), 16, Vector2(220, 46))
 	claim_chest.disabled = not GameState.can_claim_sp_choice()
 	if GameState.sp_choice_claimed:
@@ -219,11 +219,11 @@ func _build_login_event_detail() -> void:
 
 
 func _campaign_panel() -> Control:
-	var panel := UIKit.panel(Color(0.05, 0.08, 0.14, 0.94), 14, Color("e8b95f"), 2)
+	var panel := HakiUI.panel("wood_panel")
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
+	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
 
 	GameState.refresh_energy()
@@ -239,64 +239,69 @@ func _campaign_panel() -> Control:
 	if _selected_campaign_stage < chapter_first or _selected_campaign_stage > chapter_last or _selected_campaign_stage > GameState.campaign_stage:
 		_selected_campaign_stage = _default_stage_for_chapter(_selected_chapter)
 
-	# 1. Hàng 6 nút chương
+	# 1. Hàng 6 tab chương dùng HakiUI
 	var chapter_row := HBoxContainer.new()
-	chapter_row.add_theme_constant_override("separation", 6)
+	chapter_row.add_theme_constant_override("separation", 5)
 	col.add_child(chapter_row)
 	for i in range(VoyageData.CHAPTERS.size()):
 		var ch: Dictionary = VoyageData.CHAPTERS[i]
 		var unlocked := GameState.is_chapter_unlocked(i)
 		var active := i == _selected_chapter
 		var stars := GameState.chapter_stars(i)
-		var ch_color := Color(String(ch["color"]))
-		var label_text := "%s\n%d/30 ★" % [String(ch["name"]), stars] if unlocked else "%s\nKhóa" % String(ch["name"])
-		var btn := UIKit.button(label_text, ch_color.darkened(0.28) if active else (Color("24344d") if unlocked else Color("1d2330")), 13, Vector2(0, 50))
+		var label_text := "%s (%d★)" % [String(ch["name"]), stars] if unlocked else "%s (Khóa)" % String(ch["name"])
+		var tone := "orange" if active else ("blue" if unlocked else "grey")
+		var btn := HakiUI.button(label_text, tone, Vector2(0, 44), 12)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.disabled = not unlocked
 		if active:
-			btn.add_theme_stylebox_override("normal", UIKit.style(ch_color.darkened(0.32), 10, ch_color.lightened(0.25), 3, 6.0))
-			btn.add_theme_stylebox_override("hover", UIKit.style(ch_color.darkened(0.22), 10, Color("fff0b8"), 3, 6.0))
-		elif unlocked:
-			btn.add_theme_stylebox_override("normal", UIKit.style(Color("1c2940"), 10, ch_color.darkened(0.2), 2, 6.0))
-			btn.add_theme_stylebox_override("hover", UIKit.style(Color("273a59"), 10, ch_color, 2, 6.0))
+			HakiUI.select_glow(btn)
 		btn.pressed.connect(_select_campaign_chapter.bind(i))
 		chapter_row.add_child(btn)
 
-	# 2. Tên chương, phụ đề, lời dẫn + năng lượng / trạng thái hành trình
+	# 2. Tiêu đề chương + trạng thái / năng lượng
 	var current_ch: Dictionary = VoyageData.CHAPTERS[_selected_chapter]
 	var accent := Color(String(current_ch["color"]))
 	var header_row := HBoxContainer.new()
-	header_row.add_theme_constant_override("separation", 12)
+	header_row.add_theme_constant_override("separation", 10)
 	col.add_child(header_row)
 
-	var title_lbl := UIKit.label("CHƯƠNG %d · %s — %s" % [_selected_chapter + 1, String(current_ch["name"]).to_upper(), String(current_ch["subtitle"])], 18, accent.lightened(0.18))
+	var title_lbl := HakiUI.text("CHƯƠNG %d · %s — %s" % [_selected_chapter + 1, String(current_ch["name"]).to_upper(), String(current_ch["subtitle"])], 15, HakiUI.GOLD)
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_lbl.clip_text = true
+	title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	header_row.add_child(title_lbl)
 
 	var status_text := ""
-	var status_color := Color("ffe08a")
+	var status_color := HakiUI.GOLD
 	if all_cleared:
-		status_text = "Đã hoàn thành toàn bộ %d ải Đại Hải Trình!" % total_stages
-		status_color = UIKit.SUCCESS_COLOR
+		status_text = "Đã hoàn thành %d/%d ải · NL %d/%d" % [total_stages, total_stages, GameState.energy, GameState.energy_cap()]
+		status_color = HakiUI.GREEN
 	else:
 		var next_info := VoyageData.stage(next_stage)
-		status_text = "Ải kế tiếp: %s  ·  Năng lượng %d/%d" % [String(next_info["label"]), GameState.energy, GameState.energy_cap()]
-	header_row.add_child(UIKit.label(status_text, 13, status_color, HORIZONTAL_ALIGNMENT_RIGHT))
+		status_text = "Kế tiếp: %s · Năng lượng %d/%d" % [String(next_info["label"]), GameState.energy, GameState.energy_cap()]
+	header_row.add_child(HakiUI.text(status_text, 13, status_color, HORIZONTAL_ALIGNMENT_RIGHT))
 
-	var chapter_boss_cleared := GameState.is_stage_cleared(chapter_last)
-	var story_text := String(current_ch["outro"]) if chapter_boss_cleared else String(current_ch["intro"])
-	var story_lbl := UIKit.label(story_text, 13, Color("d7e2f0"))
-	story_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(story_lbl)
+	# 3. Thân chính 2 cột: Bản đồ hải đồ + Rương sao (trái) | Chi tiết ải (phải)
+	var body := HBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 10)
+	col.add_child(body)
 
-	# 3. Hải đồ 10 ải nối bằng đường kẻ + Rương Sao Chương (10 / 20 / 30 sao)
-	col.add_child(_build_voyage_map(_selected_chapter, accent))
-	col.add_child(_build_chapter_star_chests(_selected_chapter))
+	var left_col := VBoxContainer.new()
+	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_col.size_flags_stretch_ratio = 1.65
+	left_col.add_theme_constant_override("separation", 6)
+	body.add_child(left_col)
 
-	# 4. Bảng thông tin ải ngay trong trang
-	_stage_detail_box = UIKit.panel(Color(0.07, 0.11, 0.19, 0.96), 12, accent.darkened(0.1), 2)
-	_stage_detail_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_child(_stage_detail_box)
+	left_col.add_child(_build_voyage_map(_selected_chapter, accent))
+	left_col.add_child(_build_chapter_star_chests(_selected_chapter))
+
+	_stage_detail_box = HakiUI.panel("wood_panel")
+	_stage_detail_box.custom_minimum_size = Vector2(392, 0)
+	_stage_detail_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(_stage_detail_box)
 
 	_show_campaign_stage_actions(_selected_campaign_stage)
 	return panel
@@ -322,25 +327,23 @@ func _select_campaign_chapter(chapter_idx: int) -> void:
 
 
 func _build_chapter_star_chests(chapter_idx: int) -> Control:
-	var bar := HakiUI.inset(6.0, Color(0.12, 0.07, 0.04, 0.72))
+	var bar := HakiUI.inset(6.0, Color(0.11, 0.055, 0.025, 0.84))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 8)
 	bar.add_child(row)
 
 	var stars := GameState.chapter_stars(chapter_idx)
-	row.add_child(HakiUI.text("RƯƠNG SAO CHƯƠNG (%d/30 ★)" % stars, 13, HakiUI.GOLD))
-
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
+	var lbl := HakiUI.text("RƯƠNG SAO (%d/30 ★)" % stars, 12, HakiUI.GOLD)
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(lbl)
 
 	for t in JOURNEY_DATA.CHAPTER_STAR_THRESHOLDS:
 		var threshold := int(t)
 		var claimed := GameState.is_chapter_star_chest_claimed(chapter_idx, threshold)
 		var can_claim := GameState.can_claim_chapter_star_chest(chapter_idx, threshold)
-		var label := "%d★ · ĐÃ NHẬN" % threshold if claimed else ("%d★ · NHẬN!" % threshold if can_claim else "%d★ · Rương" % threshold)
+		var label := "%d★ ĐÃ NHẬN" % threshold if claimed else ("%d★ NHẬN!" % threshold if can_claim else "%d★ Rương" % threshold)
 		var tone := "grey" if claimed else ("orange" if can_claim else "blue")
-		var btn := HakiUI.button(label, tone, Vector2(146, 36), 13)
+		var btn := HakiUI.button(label, tone, Vector2(126, 44), 13)
 		btn.disabled = claimed
 		if can_claim:
 			HakiUI.select_glow(btn)
@@ -372,25 +375,36 @@ func _on_chapter_chest_pressed(chapter_idx: int, threshold: int) -> void:
 func _build_voyage_map(chapter_idx: int, accent: Color) -> Control:
 	var frame := PanelContainer.new()
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	frame.add_theme_stylebox_override("panel", UIKit.style(Color("081524"), 12, accent.darkened(0.35), 2, 8.0))
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame.add_theme_stylebox_override("panel", UIKit.style(Color("24140a"), 10, Color("c49245"), 3, 4.0))
 
 	var map_area := Control.new()
-	map_area.custom_minimum_size = Vector2(0, 142)
+	map_area.custom_minimum_size = Vector2(0, 310)
 	map_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	map_area.clip_contents = true
 	frame.add_child(map_area)
 
+	var ch_id := String(VoyageData.CHAPTERS[chapter_idx].get("id", "east_blue"))
+	var map_path := "res://assets/backgrounds/voyage/%s.jpg" % ch_id
+	if ResourceLoader.exists(map_path):
+		var map_bg := TextureRect.new()
+		map_bg.texture = load(map_path) as Texture2D
+		map_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		map_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		map_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		map_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		map_area.add_child(map_bg)
+
+	# Lớp chứa nét đứt mờ cho đoạn đường chưa tới
 	var line_base := Line2D.new()
-	line_base.width = 3.0
-	line_base.default_color = Color(0.55, 0.72, 0.90, 0.32)
-	line_base.joint_mode = Line2D.LINE_JOINT_ROUND
-	line_base.begin_cap_mode = Line2D.LINE_CAP_ROUND
-	line_base.end_cap_mode = Line2D.LINE_CAP_ROUND
+	line_base.width = 0.0
+	line_base.default_color = Color(1.0, 0.96, 0.85, 0.55)
 	map_area.add_child(line_base)
 
 	var line_progress := Line2D.new()
-	line_progress.width = 4.0
-	line_progress.default_color = accent.lightened(0.22)
+	line_progress.width = 5.0
+	line_progress.default_color = Color("ffe066")
 	line_progress.joint_mode = Line2D.LINE_JOINT_ROUND
 	line_progress.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line_progress.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -407,10 +421,27 @@ func _build_voyage_map(chapter_idx: int, accent: Color) -> Control:
 		_stage_buttons[stage] = btn
 		nodes.append(btn)
 
+	# Dải lời dẫn chương nhỏ ở góc trên trái bản đồ
+	var chapter_last := first + VoyageData.STAGES_PER_CHAPTER - 1
+	var current_ch: Dictionary = VoyageData.CHAPTERS[chapter_idx]
+	var story_text := String(current_ch["outro"]) if GameState.is_stage_cleared(chapter_last) else String(current_ch["intro"])
+	var banner := HakiUI.inset(5.0, Color(0.11, 0.055, 0.02, 0.78))
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	banner.offset_left = 10
+	banner.offset_right = -10
+	banner.offset_top = 8
+	banner.offset_bottom = 34
+	var story_lbl := HakiUI.text(story_text, 12, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
+	story_lbl.clip_text = true
+	story_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	banner.add_child(story_lbl)
+	map_area.add_child(banner)
+
 	var layout_fn := func() -> void:
 		_layout_voyage_map(map_area, line_base, line_progress, nodes, first)
 	map_area.resized.connect(layout_fn)
-	layout_fn.call()
+	layout_fn.call_deferred()
 	return frame
 
 
@@ -419,58 +450,75 @@ func _make_stage_node_button(stage: int, info: Dictionary) -> Button:
 	var is_next := stage == GameState.campaign_stage and stage <= VoyageData.stage_count()
 	var is_elite := bool(info.get("elite", false))
 	var is_boss := bool(info.get("boss", false))
-	var weather_id := String(info.get("weather", ""))
-	var weather_icon := String(BattleRules.WEATHERS.get(weather_id, {}).get("icon", ""))
+	var stars := GameState.campaign_star_rating(stage)
+	var enemies: Array = info.get("enemies", [])
+	var leader_id := String(enemies[0]) if not enemies.is_empty() else ""
 
 	var btn := Button.new()
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.disabled = not unlocked
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
-	var btn_size := Vector2(168, 60) if is_boss else (Vector2(158, 56) if is_elite else Vector2(152, 52))
+	var btn_size := Vector2(74, 74) if is_boss else (Vector2(64, 64) if is_elite else Vector2(54, 54))
 	btn.custom_minimum_size = btn_size
 	btn.size = btn_size
+	btn.pivot_offset = btn_size * 0.5
+
+	if (is_boss or is_elite) and leader_id != "":
+		var face_tex := _campaign_face_texture(leader_id)
+		if face_tex != null:
+			var face := TextureRect.new()
+			face.texture = face_tex
+			face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			face.offset_left = 5
+			face.offset_right = -5
+			face.offset_top = 5
+			face.offset_bottom = -5
+			face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if not unlocked:
+				face.modulate = Color(0.45, 0.45, 0.5, 0.85)
+			btn.add_child(face)
 
 	var col := VBoxContainer.new()
 	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	col.offset_left = 6
-	col.offset_right = -6
-	col.offset_top = 2
-	col.offset_bottom = -2
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 1)
+	col.add_theme_constant_override("separation", 0)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(col)
 
-	var top_row := HBoxContainer.new()
-	top_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	top_row.add_theme_constant_override("separation", 5)
-	col.add_child(top_row)
-
-	var tag := ""
-	if is_boss:
-		tag = "BOSS"
-	elif is_elite:
-		tag = "TINH ANH"
-	elif is_next:
-		tag = "KẾ TIẾP"
-
-	var lbl_color := Color("ffe89a") if is_next else (Color("ffb2a8") if is_boss else (Color("e3b8ff") if is_elite else UIKit.TEXT_COLOR))
-	if not unlocked:
-		lbl_color = UIKit.MUTED_COLOR
-	var stage_text := String(info["label"])
-	if tag != "":
-		stage_text += " · " + tag
-	top_row.add_child(UIKit.label(stage_text, 13, lbl_color, HORIZONTAL_ALIGNMENT_CENTER))
-	if weather_icon != "":
-		var w_color := Color(String(BattleRules.WEATHERS[weather_id]["color"]))
-		top_row.add_child(UIKit.label(weather_icon, 14, w_color if unlocked else UIKit.MUTED_COLOR, HORIZONTAL_ALIGNMENT_CENTER))
-
-	var stars := GameState.campaign_star_rating(stage)
-	var bottom_text := _campaign_star_text(stars) if unlocked else "Khóa"
-	var bottom_color := Color("ffd45a") if (unlocked and stars > 0) else UIKit.MUTED_COLOR
-	col.add_child(UIKit.label(bottom_text, 14, bottom_color, HORIZONTAL_ALIGNMENT_CENTER))
+	# Ải tinh anh và boss: mặt thủ lĩnh để trống, chữ dồn vào một dải tối dưới đáy cho dễ đọc.
+	if is_boss or is_elite:
+		col.alignment = BoxContainer.ALIGNMENT_END
+		var strip := HakiUI.inset(0.0, Color(0.06, 0.03, 0.02, 0.88))
+		strip.add_theme_stylebox_override("panel", UIKit.style(Color(0.06, 0.03, 0.02, 0.88), 8, Color.TRANSPARENT, 0, 1.0))
+		col.add_child(strip)
+		var caption := String(info["label"])
+		if not unlocked:
+			caption = "🔒 " + caption
+		elif stars > 0:
+			caption += " " + "★".repeat(stars)
+		elif is_boss:
+			caption += " BOSS"
+		strip.add_child(HakiUI.text(caption, 12, HakiUI.GOLD if unlocked else Color("e6dccb"), HORIZONTAL_ALIGNMENT_CENTER))
+	else:
+		var lbl_color := HakiUI.GOLD if is_next else (HakiUI.CREAM if unlocked else Color("cfc5b4"))
+		col.add_child(HakiUI.text(String(info["label"]) if unlocked else "🔒", 13, lbl_color, HORIZONTAL_ALIGNMENT_CENTER))
+		if unlocked and stars > 0:
+			col.add_child(HakiUI.text(_campaign_star_text(stars), 12, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+		elif is_next:
+			col.add_child(HakiUI.text("KẾ TIẾP", 12, HakiUI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+		elif not unlocked:
+			col.add_child(HakiUI.text(String(info["label"]), 12, Color("e6dccb"), HORIZONTAL_ALIGNMENT_CENTER))
 
 	UIKit.ignore_mouse(col)
 	_apply_stage_button_style(btn, stage, info)
+	if not unlocked:
+		btn.modulate.a = 0.72
+	elif is_next:
+		var tw := btn.create_tween().set_loops()
+		tw.tween_property(btn, "scale", Vector2(1.07, 1.07), 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(btn, "scale", Vector2.ONE, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	btn.pressed.connect(_show_campaign_stage_actions.bind(stage))
 	return btn
 
@@ -481,75 +529,113 @@ func _apply_stage_button_style(btn: Button, stage: int, info: Dictionary) -> voi
 	var is_selected := stage == _selected_campaign_stage
 	var is_elite := bool(info.get("elite", false))
 	var is_boss := bool(info.get("boss", false))
+	var cleared := GameState.is_stage_cleared(stage)
 
-	var bg := Color("1d3a5c")
-	var border := Color("5fa0db")
-	var bw := 2
+	var bg := Color("1f4f6e", 0.94) if cleared else Color("2c1a0e", 0.94)
+	var border := Color("80e8ff") if cleared else Color("d9a959")
+	var bw := 3
 	if not unlocked:
-		bg = Color("1b2230")
-		border = Color("364154")
-	elif is_boss:
-		bg = Color("6b1d26")
-		border = Color("ff6e57")
-		bw = 3
-	elif is_elite:
-		bg = Color("472266")
-		border = Color("d38bff")
+		bg = Color("1f1b18", 0.86)
+		border = Color("6b5d4d")
 		bw = 2
+	elif is_boss:
+		bg = Color("7a1b1b", 0.95)
+		border = Color("ff6e57")
+		bw = 4
+	elif is_elite:
+		bg = Color("4f2373", 0.95)
+		border = Color("d994ff")
+		bw = 3
 	if is_next:
-		border = Color("ffe066")
-		bw = 3
+		bg = Color("8c4d11", 0.96)
+		border = Color("ffe866")
+		bw = 4
 	if is_selected and unlocked:
-		bg = bg.lightened(0.18)
-		border = Color("7cf2ff") if not is_next else Color("fff2a6")
-		bw = 3
+		border = Color("5fe0ff")
+		bw = 4
 
-	var radius := 12 if is_boss else 10
-	btn.add_theme_stylebox_override("normal", UIKit.style(bg, radius, border, bw, 4.0))
-	btn.add_theme_stylebox_override("hover", UIKit.style(bg.lightened(0.14), radius, Color("fff0b8"), bw, 4.0))
-	btn.add_theme_stylebox_override("pressed", UIKit.style(bg.darkened(0.12), radius, border, bw, 4.0))
-	btn.add_theme_stylebox_override("disabled", UIKit.style(Color("181e2b"), radius, Color("2e3748"), 1, 4.0))
+	var radius := 14 if (is_boss or is_elite) else 27
+	btn.add_theme_stylebox_override("normal", UIKit.style(bg, radius, border, bw, 2.0, 5, Vector2(0, 3)))
+	btn.add_theme_stylebox_override("hover", UIKit.style(bg.lightened(0.14), radius, Color("fff3b0"), bw, 2.0, 6, Vector2(0, 3)))
+	btn.add_theme_stylebox_override("pressed", UIKit.style(bg.darkened(0.14), radius, border, bw, 2.0, 2, Vector2(0, 1)))
+	btn.add_theme_stylebox_override("disabled", UIKit.style(Color("1c1815", 0.82), radius, Color("5c5042"), 2, 2.0))
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
 func _layout_voyage_map(map_area: Control, line_base: Line2D, line_progress: Line2D, nodes: Array[Button], first_stage: int) -> void:
-	var width := map_area.size.x if map_area.size.x > 120.0 else 1044.0
-	var pad_x := 94.0
-	var span_x := maxf(200.0, width - pad_x * 2.0)
-	var step_x := span_x / 4.0
-	var top_ys := [34.0, 29.0, 35.0, 30.0, 34.0]
-	var bot_ys := [106.0, 101.0, 107.0, 102.0, 106.0]
-
+	var w := map_area.size.x if map_area.size.x > 160.0 else 660.0
+	var h := map_area.size.y if map_area.size.y > 160.0 else 330.0
+	var chapter_idx := VoyageData.chapter_index(first_stage)
+	var chapter_routes := {
+		# Chương 1: Biển Đông — đảo tây bắc -> làng chài -> cối xay gió -> đảo đông bắc -> đảo đông nam
+		0: [
+			Vector2(0.18, 0.28), Vector2(0.32, 0.42), Vector2(0.46, 0.36), Vector2(0.65, 0.25), Vector2(0.76, 0.36),
+			Vector2(0.86, 0.56), Vector2(0.77, 0.77), Vector2(0.57, 0.72), Vector2(0.43, 0.72), Vector2(0.28, 0.67),
+		],
+		# Chương 2: Alabasta — bờ tây -> ốc đảo tây bắc -> cồn cát -> sông xanh -> ốc đảo nam -> đồi đông -> thành Alubarna
+		1: [
+			Vector2(0.24, 0.44), Vector2(0.36, 0.28), Vector2(0.51, 0.24), Vector2(0.39, 0.52), Vector2(0.33, 0.75),
+			Vector2(0.52, 0.75), Vector2(0.68, 0.68), Vector2(0.80, 0.54), Vector2(0.75, 0.31), Vector2(0.61, 0.44),
+		],
+		# Chương 3: Skypiea — đảo mây tây -> tàn tích tây bắc -> đền dây leo tây nam -> đảo giữa -> tàn tích đông nam -> đền vàng
+		2: [
+			Vector2(0.14, 0.46), Vector2(0.27, 0.33), Vector2(0.40, 0.25), Vector2(0.28, 0.68), Vector2(0.41, 0.78),
+			Vector2(0.56, 0.66), Vector2(0.74, 0.76), Vector2(0.87, 0.65), Vector2(0.86, 0.36), Vector2(0.69, 0.32),
+		],
+		# Chương 4: Impel Down — tàu tù -> hải đăng tây -> xác tàu -> cầu đá -> cổng ngục -> sân tháp -> hải đăng đông bắc, đông, nam -> tầng ngầm
+		3: [
+			Vector2(0.14, 0.51), Vector2(0.18, 0.34), Vector2(0.30, 0.26), Vector2(0.36, 0.46), Vector2(0.46, 0.39),
+			Vector2(0.60, 0.27), Vector2(0.81, 0.21), Vector2(0.83, 0.54), Vector2(0.73, 0.77), Vector2(0.57, 0.64),
+		],
+		# Chương 5: Marineford — tàu tây -> băng trôi -> hai chiến thuyền -> pháo đài tây nam -> tường nam -> phố cảng -> rừng đông -> quảng trường -> tổng bộ
+		4: [
+			Vector2(0.12, 0.29), Vector2(0.27, 0.34), Vector2(0.37, 0.39), Vector2(0.42, 0.56), Vector2(0.32, 0.74),
+			Vector2(0.48, 0.77), Vector2(0.65, 0.74), Vector2(0.77, 0.56), Vector2(0.59, 0.54), Vector2(0.67, 0.29),
+		],
+		# Chương 6: Wano — vách đá tây -> rừng anh đào tây -> cảng làng -> thác nước nam -> rừng đông -> núi tuyết -> thành Wano
+		5: [
+			Vector2(0.24, 0.45), Vector2(0.34, 0.30), Vector2(0.36, 0.56), Vector2(0.48, 0.72), Vector2(0.65, 0.70),
+			Vector2(0.79, 0.56), Vector2(0.75, 0.37), Vector2(0.60, 0.26), Vector2(0.48, 0.40), Vector2(0.62, 0.48),
+		],
+	}
+	var rel_pts: Array = chapter_routes.get(chapter_idx, chapter_routes[3])
 	var centers: Array[Vector2] = []
-	for idx in range(nodes.size()):
-		var col_idx := idx % 5
-		var cx := pad_x + step_x * float(col_idx)
-		var cy: float = top_ys[col_idx] if idx < 5 else bot_ys[col_idx]
-		var center := Vector2(cx, cy)
+	for idx in range(mini(nodes.size(), rel_pts.size())):
+		var p: Vector2 = rel_pts[idx]
+		var center := Vector2(w * p.x, h * p.y)
 		centers.append(center)
 		var btn: Button = nodes[idx]
 		btn.position = center - btn.size * 0.5
 
-	var base_pts := PackedVector2Array()
+	# Xóa các đoạn nét đứt cũ trên line_base rồi vẽ lại cho đoạn chưa tới
+	for ch in line_base.get_children():
+		line_base.remove_child(ch)
+		ch.queue_free()
+
+	var max_unlocked_idx := clampi(GameState.campaign_stage - first_stage, -1, centers.size() - 1)
 	var prog_pts := PackedVector2Array()
-	var max_unlocked_idx := clampi(GameState.campaign_stage - first_stage, -1, nodes.size() - 1)
-
-	for i in range(centers.size()):
-		base_pts.append(centers[i])
-		if i == 4 and centers.size() > 5:
-			var mid_y := 70.0
-			base_pts.append(Vector2(centers[4].x, mid_y))
-			base_pts.append(Vector2(centers[5].x, mid_y))
-	line_base.points = base_pts
-
 	if max_unlocked_idx >= 1:
 		for i in range(max_unlocked_idx + 1):
 			prog_pts.append(centers[i])
-			if i == 4 and max_unlocked_idx >= 5:
-				var mid_y := 70.0
-				prog_pts.append(Vector2(centers[4].x, mid_y))
-				prog_pts.append(Vector2(centers[5].x, mid_y))
 	line_progress.points = prog_pts
+
+	var dash_start := maxi(0, max_unlocked_idx)
+	for i in range(dash_start, centers.size() - 1):
+		var a: Vector2 = centers[i]
+		var b: Vector2 = centers[i + 1]
+		var dist := a.distance_to(b)
+		var dir := (b - a) / maxf(1.0, dist)
+		var cursor := 10.0
+		while cursor < dist - 10.0:
+			var seg_end := minf(cursor + 11.0, dist - 8.0)
+			var dash := Line2D.new()
+			dash.width = 3.5
+			dash.default_color = Color(1.0, 0.95, 0.82, 0.62)
+			dash.begin_cap_mode = Line2D.LINE_CAP_ROUND
+			dash.end_cap_mode = Line2D.LINE_CAP_ROUND
+			dash.points = PackedVector2Array([a + dir * cursor, a + dir * seg_end])
+			line_base.add_child(dash)
+			cursor += 20.0
 
 
 func _format_number(value: int) -> String:
@@ -590,144 +676,146 @@ func _show_campaign_stage_actions(stage: int) -> void:
 	var recommended := GameState.recommended_campaign_cp(stage, "campaign")
 	var team_cp := GameState.calcTeamCP(GameState.team)
 
-	var split := HBoxContainer.new()
-	split.add_theme_constant_override("separation", 16)
 	var detail := VBoxContainer.new()
-	detail.add_theme_constant_override("separation", 6)
+	detail.add_theme_constant_override("separation", 4)
 	_stage_detail_box.add_child(detail)
-	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 8)
-	detail.add_child(top_bar)
-	detail.add_child(split)
-
-	# --- Cột trái: chân dung đội địch, thời tiết & luật boss ---
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.35
-	left.add_theme_constant_override("separation", 6)
-	split.add_child(left)
 
 	var kind_label := " · BOSS" if is_boss else (" · TINH ANH" if is_elite else "")
-	var title_color := Color("ff8070") if is_boss else (Color("dfa3ff") if is_elite else GOLD)
-	var stage_title := UIKit.label("ẢI %s%s" % [String(info["label"]), kind_label], 18, title_color)
-	stage_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_bar.add_child(stage_title)
+	var title_color := HakiUI.RED if is_boss else (Color("dfa3ff") if is_elite else HakiUI.GOLD)
+	var title_row := HBoxContainer.new()
+	detail.add_child(title_row)
+	var title := HakiUI.text("ẢI %s%s" % [String(info["label"]), kind_label], 17, title_color)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(title)
+	title_row.add_child(HakiUI.text("%d năng lượng / lượt" % GameData.ENERGY_CAMPAIGN_COST, 12, HakiUI.MUTED))
+	detail.add_child(HakiUI.text("Đề xuất %s · Đội bạn %s" % [_format_number(recommended), _format_number(team_cp)], 12, GameState.campaign_difficulty_color(stage, "campaign")))
 
-	var cp_lbl := UIKit.label("Đề xuất %s · Đội bạn %s" % [_format_number(recommended), _format_number(team_cp)], 13, GameState.campaign_difficulty_color(stage, "campaign"), HORIZONTAL_ALIGNMENT_RIGHT)
-	top_bar.add_child(cp_lbl)
-
-	# Hàng chân dung đội địch
+	# Đội địch (6 chân dung nhỏ gọn)
+	var enemy_box := HakiUI.inset(5.0)
 	var enemy_row := HBoxContainer.new()
-	enemy_row.add_theme_constant_override("separation", 6)
-	left.add_child(enemy_row)
+	enemy_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	enemy_row.add_theme_constant_override("separation", 4)
+	enemy_box.add_child(enemy_row)
 	var enemies: Array = info.get("enemies", [])
 	for idx in range(enemies.size()):
 		enemy_row.add_child(_make_enemy_portrait_card(String(enemies[idx]), is_boss and idx == 0))
+	detail.add_child(enemy_box)
 
 	# Thời tiết & Luật Boss
 	var weather_id := String(info.get("weather", ""))
 	if weather_id != "" and BattleRules.WEATHERS.has(weather_id):
 		var w: Dictionary = BattleRules.WEATHERS[weather_id]
 		var w_color := Color(String(w["color"]))
-		var w_lbl := UIKit.label("%s Thời tiết · %s: %s" % [String(w["icon"]), String(w["name"]), String(w["description"])], 13, w_color)
-		w_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		left.add_child(w_lbl)
+		detail.add_child(HakiUI.wrapped("%s %s: %s" % [String(w["icon"]), String(w["name"]), String(w["description"])], 11, w_color))
 
 	var boss_rule_id := String(info.get("boss_rule", ""))
 	if boss_rule_id != "" and BattleRules.BOSS_RULES.has(boss_rule_id):
 		var br: Dictionary = BattleRules.BOSS_RULES[boss_rule_id]
-		var br_lbl := UIKit.label("Luật Boss · %s: %s" % [String(br["name"]), String(br["description"])], 13, Color("ff9e7d"))
-		br_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		left.add_child(br_lbl)
+		detail.add_child(HakiUI.wrapped("Luật Boss · %s: %s" % [String(br["name"]), String(br["description"])], 11, Color("ff9e7d")))
 
 	if weather_id == "" and boss_rule_id == "":
-		left.add_child(UIKit.label("Thời tiết: Trời quang · Không có hiệu ứng đặc biệt.", 13, UIKit.MUTED_COLOR))
+		detail.add_child(HakiUI.text("Thời tiết: Trời quang · Không có luật đặc biệt.", 12, HakiUI.MUTED))
 
-	# --- Cột phải: 3 mục tiêu sao ---
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.size_flags_stretch_ratio = 1.0
-	right.add_theme_constant_override("separation", 6)
-	split.add_child(right)
-
-	right.add_child(UIKit.label("MỤC TIÊU SAO (%d/3)" % stars, 14, GOLD))
-
+	# 3 Mục tiêu sao
+	var goal_box := HakiUI.inset(6.0)
+	var goal_col := VBoxContainer.new()
+	goal_col.add_theme_constant_override("separation", 3)
+	goal_box.add_child(goal_col)
+	var goal_head := HBoxContainer.new()
+	goal_col.add_child(goal_head)
+	var goal_title := HakiUI.text("MỤC TIÊU SAO (%d/3)" % stars, 13, HakiUI.GOLD)
+	goal_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	goal_head.add_child(goal_title)
+	var basic_goals := HBoxContainer.new()
+	basic_goals.add_theme_constant_override("separation", 8)
+	goal_col.add_child(basic_goals)
 	var goal: Dictionary = info.get("goal", {})
-	_add_star_goal_row(right, (star_mask & VoyageData.STAR_WIN) != 0, "Thắng trận")
-	_add_star_goal_row(right, (star_mask & VoyageData.STAR_ALIVE) != 0, "Mất tối đa 1 nhân vật")
-	_add_star_goal_row(right, (star_mask & VoyageData.STAR_GOAL) != 0, VoyageData.goal_text(goal))
-
+	_add_star_goal_row(basic_goals, (star_mask & VoyageData.STAR_WIN) != 0, "Thắng trận")
+	_add_star_goal_row(basic_goals, (star_mask & VoyageData.STAR_ALIVE) != 0, "Mất tối đa 1 nhân vật")
+	_add_star_goal_row(goal_col, (star_mask & VoyageData.STAR_GOAL) != 0, VoyageData.goal_text(goal))
 	if VoyageData.is_team_goal(goal):
 		var met := VoyageData.team_goal_met(goal, GameState.team)
-		var team_check := UIKit.label("Đội hiện tại: %s mục tiêu đội hình" % ("Đã thỏa" if met else "Chưa thỏa"), 13, UIKit.SUCCESS_COLOR if met else Color("ff8c6b"))
-		right.add_child(team_check)
+		goal_head.add_child(HakiUI.text("Đội bạn đã hợp" if met else "Đội bạn chưa hợp", 12, HakiUI.GREEN if met else Color("ff9b7d")))
+	detail.add_child(goal_box)
 
-	# --- Nút hành động nằm trên cùng để luôn thấy mà không phải cuộn ---
 	var can_sweep := stars >= 3 and stage < GameState.campaign_stage
 	var sweep_ten_cost := GameData.ENERGY_CAMPAIGN_COST * 10
 
-	var sweep_1 := UIKit.button("QUÉT 1", Color("2e7d63"), 13, Vector2(80, 38))
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail.add_child(spacer)
+
+	# 2 hàng nút HakiUI
+	var row_sweep := HBoxContainer.new()
+	row_sweep.add_theme_constant_override("separation", 8)
+	var sweep_1 := HakiUI.button("QUÉT 1" if can_sweep else "QUÉT 1 · CẦN 3★", "green" if (can_sweep and GameState.energy >= GameData.ENERGY_CAMPAIGN_COST) else "grey", Vector2(0, 44), 13)
+	sweep_1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sweep_1.disabled = not can_sweep or GameState.energy < GameData.ENERGY_CAMPAIGN_COST
 	sweep_1.pressed.connect(_sweep_campaign_stage.bind(stage, 1))
-	top_bar.add_child(sweep_1)
+	row_sweep.add_child(sweep_1)
 
-	var sweep_10 := UIKit.button("QUÉT 10", Color("246652"), 13, Vector2(84, 38))
+	var sweep_10 := HakiUI.button("QUÉT 10" if can_sweep else "QUÉT 10 · CẦN 3★", "green" if (can_sweep and GameState.energy >= sweep_ten_cost) else "grey", Vector2(0, 44), 13)
+	sweep_10.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sweep_10.disabled = not can_sweep or GameState.energy < sweep_ten_cost
 	sweep_10.pressed.connect(_sweep_campaign_stage.bind(stage, 10))
-	top_bar.add_child(sweep_10)
+	row_sweep.add_child(sweep_10)
+	detail.add_child(row_sweep)
 
-	var formation_btn := UIKit.button("ĐỔI ĐỘI HÌNH", Color("366a9e"), 13, Vector2(124, 38))
+	var row_act := HBoxContainer.new()
+	row_act.add_theme_constant_override("separation", 8)
+	var formation_btn := HakiUI.button("ĐỔI ĐỘI HÌNH", "blue", Vector2(0, 44), 13)
+	formation_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	formation_btn.pressed.connect(func(): SceneManager.change_scene(GameData.SCENE_FORMATION))
-	top_bar.add_child(formation_btn)
+	row_act.add_child(formation_btn)
 
-	var fight_btn := UIKit.button("CHIẾN ĐẤU", Color("c94a2a"), 15, Vector2(140, 38))
-	fight_btn.disabled = not _team_ready() or GameState.energy < GameData.ENERGY_CAMPAIGN_COST or stage > GameState.campaign_stage
+	var can_fight := _team_ready() and GameState.energy >= GameData.ENERGY_CAMPAIGN_COST and stage <= GameState.campaign_stage
+	var fight_btn := HakiUI.button("CHIẾN ĐẤU", "red" if can_fight else "grey", Vector2(0, 44), 14)
+	fight_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fight_btn.disabled = not can_fight
 	fight_btn.pressed.connect(_launch.bind("campaign", stage))
-	top_bar.add_child(fight_btn)
-
-	var hint_text := "Mỗi lượt tốn %d năng lượng · Đạt đủ 3 sao để mở quét." % GameData.ENERGY_CAMPAIGN_COST if not can_sweep else "Mỗi lượt quét tốn %d năng lượng." % GameData.ENERGY_CAMPAIGN_COST
-	right.add_child(UIKit.label(hint_text, 13, UIKit.MUTED_COLOR))
+	row_act.add_child(fight_btn)
+	detail.add_child(row_act)
 
 
-func _add_star_goal_row(parent: VBoxContainer, achieved: bool, text: String) -> void:
+func _add_star_goal_row(parent: BoxContainer, achieved: bool, text: String) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	row.add_child(UIKit.label("★" if achieved else "☆", 15, Color("ffd45a") if achieved else UIKit.MUTED_COLOR))
-	var lbl := UIKit.label("%s %s" % [text, "(Đã đạt)" if achieved else "(Chưa đạt)"], 13, Color("8be8a8") if achieved else UIKit.TEXT_COLOR)
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 5)
+	row.add_child(HakiUI.text("★" if achieved else "☆", 13, HakiUI.GOLD if achieved else HakiUI.MUTED))
+	var lbl := HakiUI.wrapped(text, 12, HakiUI.GREEN if achieved else HakiUI.CREAM)
 	row.add_child(lbl)
 	parent.add_child(row)
 
 
 func _make_enemy_portrait_card(char_id: String, is_boss_unit: bool) -> Control:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(84, 84)
-	var border := Color("ff5c4d") if is_boss_unit else UIKit.tier_color(GameData.char_tier(char_id)).darkened(0.25)
-	card.add_theme_stylebox_override("panel", UIKit.style(Color("161f30"), 8, border, 2 if is_boss_unit else 1, 4.0))
+	card.custom_minimum_size = Vector2(52, 60)
+	var border := Color("ff5c4d") if is_boss_unit else UIKit.tier_color(GameData.char_tier(char_id)).darkened(0.2)
+	card.add_theme_stylebox_override("panel", UIKit.style(Color("1c120b"), 6, border, 2 if is_boss_unit else 1, 2.0))
 
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 2)
+	col.add_theme_constant_override("separation", 1)
 	card.add_child(col)
 
 	var face_tex := _campaign_face_texture(char_id)
 	if face_tex != null:
 		var face := TextureRect.new()
 		face.texture = face_tex
-		face.custom_minimum_size = Vector2(74, 52)
+		face.custom_minimum_size = Vector2(46, 38)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(face)
 	else:
-		col.add_child(UIKit.character_view(char_id, 50.0, Vector2(74, 52)))
+		col.add_child(UIKit.character_view(char_id, 36.0, Vector2(46, 38)))
 
 	var display_name := GameData.char_name(char_id).get_slice(" · ", 0)
-	var name_lbl := UIKit.label(display_name, 13, Color("ff9e92") if is_boss_unit else UIKit.TEXT_COLOR, HORIZONTAL_ALIGNMENT_CENTER)
+	var name_lbl := HakiUI.text(display_name, 12, Color("ff9e92") if is_boss_unit else HakiUI.CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	name_lbl.clip_text = true
-	name_lbl.custom_minimum_size.x = 74
+	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_lbl.custom_minimum_size.x = 46
 	col.add_child(name_lbl)
 	return card
 
@@ -774,7 +862,7 @@ func _activities_panel() -> Control:
 	col.add_child(UIKit.label("Năng lượng: %d/%d · Hải trình tốn %d, phó bản ngày thường tốn %d." % [GameState.energy, GameState.energy_cap(), GameData.ENERGY_CAMPAIGN_COST, GameData.ENERGY_DUNGEON_COST], 14, UIKit.MUTED_COLOR))
 	var purchase_index := mini(GameState.energy_purchases_today, GameData.ENERGY_PURCHASE_PRICES.size() - 1)
 	var energy_price := int(GameData.ENERGY_PURCHASE_PRICES[purchase_index])
-	var buy_energy := UIKit.button("MUA +%d NĂNG LƯỢNG · %d BERI · %d/%d" % [GameData.ENERGY_PURCHASE_AMOUNT, energy_price, GameState.energy_purchases_today, GameData.ENERGY_PURCHASES_PER_DAY], Color("28738b"), 14, Vector2(360, 42))
+	var buy_energy := UIKit.button("MUA +%d NĂNG LƯỢNG · %d BERI · %d/%d" % [GameData.ENERGY_PURCHASE_AMOUNT, energy_price, GameState.energy_purchases_today, GameData.ENERGY_PURCHASES_PER_DAY], Color("28738b"), 14, Vector2(360, 44))
 	buy_energy.disabled = GameState.energy_purchases_today >= GameData.ENERGY_PURCHASES_PER_DAY or GameState.beri < energy_price or GameState.energy >= GameState.energy_cap() * GameData.ENERGY_HARD_CAP_MULT
 	buy_energy.pressed.connect(_buy_energy)
 	buy_energy.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -868,7 +956,7 @@ func _add_activity_milestone(parent: VBoxContainer, milestone: Dictionary) -> vo
 	var label := UIKit.label("Mốc %d điểm · %s" % [threshold, _bundle_summary(milestone["bundle"])], 13, Color("e9d9b8"))
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
-	var button := UIKit.button("ĐÃ NHẬN" if claimed else "NHẬN", Color("388a76"), 13, Vector2(100, 36))
+	var button := UIKit.button("ĐÃ NHẬN" if claimed else "NHẬN", Color("388a76"), 13, Vector2(100, 44))
 	button.disabled = claimed or GameState.activity_points < threshold
 	button.pressed.connect(_claim_activity_milestone.bind(threshold))
 	row.add_child(button)
@@ -887,7 +975,7 @@ func _add_configured_quest(parent: VBoxContainer, quest: Dictionary) -> void:
 	detail.add_child(UIKit.label(_quest_title(quest_id), 15))
 	detail.add_child(UIKit.label("%d/%d · +%d điểm · %s" % [mini(progress, target), target, int(quest["points"]), _bundle_summary(quest["bundle"])], 12, UIKit.MUTED_COLOR))
 	row.add_child(detail)
-	var button := UIKit.button("ĐÃ NHẬN" if claimed else ("NHẬN" if progress >= target else "ĐANG LÀM"), Color("2f8d75") if progress >= target and not claimed else Color("374252"), 13, Vector2(112, 40))
+	var button := UIKit.button("ĐÃ NHẬN" if claimed else ("NHẬN" if progress >= target else "ĐANG LÀM"), Color("2f8d75") if progress >= target and not claimed else Color("374252"), 13, Vector2(112, 44))
 	button.disabled = claimed or progress < target
 	button.pressed.connect(_claim_configured_quest.bind(quest_id))
 	row.add_child(button)
@@ -956,11 +1044,10 @@ func _makeup_login_day() -> void:
 
 
 func _claim_sp_choice() -> void:
-	if _sp_choice_select == null or _sp_choice_select.item_count == 0:
+	if _sp_choice_id == "":
 		return
-	var id := String(_sp_choice_select.get_item_metadata(_sp_choice_select.selected))
-	if GameState.claim_sp_choice(id):
-		UIKit.toast(self, "Đã nhận rương SP: %s." % GameData.char_name(id))
+	if GameState.claim_sp_choice(_sp_choice_id):
+		UIKit.toast(self, "Đã nhận rương SP: %s." % GameData.char_name(_sp_choice_id))
 	else:
 		UIKit.toast(self, "Cần điểm danh đủ 3 ngày liên tiếp.")
 	_refresh_login_detail()

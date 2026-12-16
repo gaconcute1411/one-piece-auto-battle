@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_kid"]
+
+[resource]
+script = ExtResource("1_kid")
+id = "kid"
+display_name = "Eustass Kid"
+tier = "SP"
+role = "Khống chế / Hoán đổi vị trí"
+cp_role = "DPS"
+battle_role = "controller"
+new_rules = true
+hp = 10200
+atk = 1460
+mag = 260
+def = 470
+spd = 104
+crit = 0.12
+crit_dmg = 1.45
+accuracy = 0.13
+evasion = 0.06
+effect_res = 0.11
+battle_color = Color(0.85, 0.25, 0.25, 1)
+faces_right = true
+pixel = true
+art_scale = 1.2
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Punk Fist",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [0.825],
+"name": "Punk Gibson",
+"target": "enemy_column"
+},
+"s2": {
+"cd": 3,
+"name": "Magnetic Assign",
+"target": "self"
+},
+"ult": {
+"hits": [1.875],
+"name": "Damned Punk",
+"target": "enemy_column"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% ATK lên một địch hợp lệ. Không Xuyên hàng.",
+"title": "Punk Fist"
+},
+"passive": {
+"description": "Khi Magnetic Assign hoán đổi vị trí thành công (tối đa 1 lần/trận, không khôi phục khi hồi sinh), địch bị kéo từ hàng sau lên hàng trước lập tức chịu giảm 15% DEF trong 2 lượt không kiểm tra Kháng lần hai.",
+"title": "Jiki Jiki no Mi"
+},
+"s1": {
+"description": "Gây 82.5% ATK lên cột đông địch nhất (tổng tỷ lệ HP thấp hơn, chỉ số cột nhỏ hơn), 85% tỷ lệ giảm 8% SPD trong 2 lượt.",
+"title": "Punk Gibson"
+},
+"s2": {
+"description": "Chưa hoán đổi: bỏ qua che chắn, chọn cột có đủ 2 địch và hàng sau Công chính cao hơn hàng trước (ưu tiên hàng sau Công chính cao nhất, chỉ số cột nhỏ hơn), 85% tỷ lệ hoán đổi ngay 2 vị trí (thất bại giữ quyền nhưng vẫn vào hồi chiêu; không có cột hợp lệ -> AI bỏ qua). Sau khi đã hoán đổi: gây 112.5% ATK lên cột tổng Công chính cao nhất, 85% tỷ lệ giảm 8% DEF trong 2 lượt.",
+"title": "Magnetic Assign"
+},
+"ult": {
+"description": "Gây 187.5% ATK lên cột tổng Công chính cao nhất (tổng tỷ lệ HP thấp hơn, chỉ số cột nhỏ hơn), 85% tỷ lệ gây Câm lặng trong 1 lượt.",
+"title": "Damned Punk"
+}
+}

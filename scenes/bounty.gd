@@ -72,6 +72,7 @@ func _build_poster(current_bounty: int) -> Control:
 		captain_name = "Thuyền trưởng"
 	var name_lbl := HakiUI.text(captain_name.to_upper(), 22, HakiUI.INK, HORIZONTAL_ALIGNMENT_CENTER)
 	name_lbl.clip_text = true
+	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_lbl.custom_minimum_size.x = 270
 	col.add_child(name_lbl)
 
@@ -194,7 +195,7 @@ func _build_milestones_section(current_bounty: int) -> Control:
 
 		var btn_text := "ĐÃ NHẬN" if claimed else ("NHẬN" if can_claim else "CHƯA ĐẠT")
 		var tone := "green" if claimed else ("orange" if can_claim else "grey")
-		var claim_btn := HakiUI.button(btn_text, tone, Vector2(112, 40), 13)
+		var claim_btn := HakiUI.button(btn_text, tone, Vector2(112, 44), 13)
 		claim_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		claim_btn.disabled = not can_claim
 		claim_btn.pressed.connect(_on_claim_milestone.bind(i))

@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_boa"]
+
+[resource]
+script = ExtResource("1_boa")
+id = "boa_hancock"
+display_name = "Boa Hancock"
+tier = "SP"
+role = "Khống chế / Hóa đá"
+cp_role = "DPS"
+battle_role = "controller"
+hp = 9800
+atk = 220
+mag = 1530
+def = 450
+spd = 108
+crit = 0.12
+crit_dmg = 1.45
+accuracy = 0.13
+evasion = 0.06
+effect_res = 0.1
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Mero Mero Mellow",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [0.825],
+"name": "Slave Arrow",
+"target": "enemy_row"
+},
+"s2": {
+"cd": 3,
+"hits": [1.275],
+"name": "Perfume Femur",
+"pierce": true,
+"target": "enemy"
+},
+"ult": {
+"name": "Empress' Gaze",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một địch hợp lệ, 20% tỷ lệ gây Hóa đá trong 1 lượt.",
+"title": "Mero Mero Mellow"
+},
+"passive": {
+"description": "Chỉ tích 1 Petrification Mastery (tối đa 2 tầng) khi hành động có ít nhất một phép kiểm tra Hóa đá hợp lệ nhưng tất cả đều thất bại (đòn né hoặc mục tiêu miễn nhiễm không được tính). Đủ 2 tầng thì tiêu hao ở hành động Hóa đá hợp lệ tiếp theo để tăng 20 điểm % Chính xác riêng cho phép kiểm tra Hóa đá (tuân theo trần hiệu ứng của engine).",
+"title": "Love-Love Fruit"
+},
+"s1": {
+"description": "Gây 82.5% MAG lên hàng có nhiều địch chưa hành động nhất trong hiệp, 25% tỷ lệ gây Hóa đá trong 1 lượt.",
+"title": "Slave Arrow"
+},
+"s2": {
+"description": "Xuyên hàng, ưu tiên địch chưa hành động có Công chính cao nhất (nếu không có thì địch Công chính cao nhất), gây 127.5% MAG và 65% tỷ lệ gây Hóa đá trong 1 lượt.",
+"title": "Perfume Femur"
+},
+"ult": {
+"description": "Không gây sát thương trực tiếp. Kiểm tra Hóa đá trên toàn bộ địch trong 1 lượt với tỷ lệ 35%.",
+"title": "Empress' Gaze"
+}
+}

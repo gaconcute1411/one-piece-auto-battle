@@ -12,7 +12,7 @@ const EVENT_ITEMS := [
 ]
 
 var _selected_event: String = "boss_hunt"
-var _sp_choice_select: OptionButton
+var _sp_choice_id: String = ""
 var _jar_result_text: String = "Lắc hũ để nhận thưởng ngẫu nhiên."
 
 
@@ -119,7 +119,7 @@ func _build_boss_hunt_detail(content: VBoxContainer) -> void:
 		var claimed := bool(GameState.event_boss_milestones_claimed.get(str(cnt), false))
 		var ready := GameState.can_claim_event_boss_milestone(cnt)
 		var label := "%d trận · Đã nhận" % cnt if claimed else ("%d trận · NHẬN!" % cnt if ready else "%d trận" % cnt)
-		var btn := HakiUI.button(label, "grey" if claimed else ("orange" if ready else "blue"), Vector2(138, 36), 13)
+		var btn := HakiUI.button(label, "grey" if claimed else ("orange" if ready else "blue"), Vector2(138, 44), 13)
 		btn.disabled = claimed
 		if ready:
 			HakiUI.select_glow(btn)
@@ -222,7 +222,7 @@ func _build_weekly_detail(content: VBoxContainer) -> void:
 		var claimed := bool(GameState.weekly_point_claimed.get(str(pts), false))
 		var ready := not claimed and GameState.weekly_points >= pts
 		var label := "%dđ · Đã nhận" % pts if claimed else ("%dđ · NHẬN!" % pts if ready else "%d điểm" % pts)
-		var btn := HakiUI.button(label, "grey" if claimed else ("orange" if ready else "blue"), Vector2(132, 36), 13)
+		var btn := HakiUI.button(label, "grey" if claimed else ("orange" if ready else "blue"), Vector2(132, 44), 13)
 		btn.disabled = claimed
 		if ready:
 			HakiUI.select_glow(btn)
@@ -255,7 +255,7 @@ func _build_weekly_detail(content: VBoxContainer) -> void:
 
 		row.add_child(HakiUI.reward_row(wq["reward"], 50))
 
-		var btn := HakiUI.button("ĐÃ NHẬN" if claimed else ("NHẬN" if ready else "ĐANG LÀM"), "orange" if ready else "grey", Vector2(114, 42), 14)
+		var btn := HakiUI.button("ĐÃ NHẬN" if claimed else ("NHẬN" if ready else "ĐANG LÀM"), "orange" if ready else "grey", Vector2(114, 44), 14)
 		btn.disabled = not ready
 		btn.pressed.connect(_claim_weekly_quest.bind(qid))
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -334,7 +334,7 @@ func _build_exchange_detail(content: VBoxContainer) -> void:
 		info.add_child(price_row)
 		row.add_child(info)
 
-		var btn := HakiUI.button("HẾT LƯỢT" if bought >= limit else "ĐỔI", "green" if can_buy else "grey", Vector2(96, 42), 14)
+		var btn := HakiUI.button("HẾT LƯỢT" if bought >= limit else "ĐỔI", "green" if can_buy else "grey", Vector2(96, 44), 14)
 		btn.disabled = not can_buy
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		btn.pressed.connect(_buy_exchange.bind(oid))
@@ -385,21 +385,22 @@ func _build_login_detail(content: VBoxContainer) -> void:
 	var paper_col := VBoxContainer.new()
 	paper_col.add_theme_constant_override("separation", 10)
 	paper.add_child(paper_col)
+	if _sp_choice_id == "" and not GameData.SP_CHOICE_CHEST_IDS.is_empty():
+		_sp_choice_id = String(GameData.SP_CHOICE_CHEST_IDS[0])
 	paper_col.add_child(HakiUI.text("RƯƠNG SP TỰ CHỌN", 18, HakiUI.INK))
-	paper_col.add_child(HakiUI.wrapped("Nhân vật có thể chọn: Teach · Shirahoshi · Magellan · Enel · Aokiji", 14, HakiUI.INK_SOFT))
+	paper_col.add_child(HakiUI.wrapped("Chọn tướng SP: %s" % GameData.char_name(_sp_choice_id), 14, HakiUI.INK_SOFT))
 
 	var choice_row := HBoxContainer.new()
 	choice_row.add_theme_constant_override("separation", 12)
-	_sp_choice_select = OptionButton.new()
-	_sp_choice_select.custom_minimum_size = Vector2(260, 44)
-	for id in GameData.SP_CHOICE_CHEST_IDS:
-		_sp_choice_select.add_item(GameData.char_name(id))
-		_sp_choice_select.set_item_metadata(_sp_choice_select.item_count - 1, id)
-	choice_row.add_child(_sp_choice_select)
+	choice_row.add_child(HakiUI.sp_picker(_sp_choice_id, func(sid: String):
+		_sp_choice_id = sid
+		_build()
+	, 52.0))
 
 	var can_chest := GameState.can_claim_sp_choice()
 	var chest_label := "ĐÃ NHẬN RƯƠNG" if GameState.sp_choice_claimed else "NHẬN RƯƠNG SP"
 	var claim_chest := HakiUI.button(chest_label, "purple" if can_chest else "grey", Vector2(210, 46), 15)
+	claim_chest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	claim_chest.disabled = not can_chest
 	claim_chest.pressed.connect(_claim_sp_choice)
 	choice_row.add_child(claim_chest)
@@ -430,11 +431,10 @@ func _makeup_login_day() -> void:
 
 
 func _claim_sp_choice() -> void:
-	if _sp_choice_select == null or _sp_choice_select.item_count == 0:
+	if _sp_choice_id == "":
 		return
-	var id := String(_sp_choice_select.get_item_metadata(_sp_choice_select.selected))
-	if GameState.claim_sp_choice(id):
-		UIKit.toast(self, "Đã nhận rương: %s." % GameData.char_name(id))
+	if GameState.claim_sp_choice(_sp_choice_id):
+		UIKit.toast(self, "Đã nhận rương: %s." % GameData.char_name(_sp_choice_id))
 	else:
 		UIKit.toast(self, "Cần điểm danh đủ 3 ngày liên tiếp.")
 	_build()
@@ -497,7 +497,7 @@ func _add_spend_milestone(parent: VBoxContainer, milestone: Dictionary) -> void:
 	rewards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(rewards)
 
-	var button := HakiUI.button("ĐÃ NHẬN" if claimed else "NHẬN", "orange" if ready else "grey", Vector2(114, 42), 14)
+	var button := HakiUI.button("ĐÃ NHẬN" if claimed else "NHẬN", "orange" if ready else "grey", Vector2(114, 44), 14)
 	button.disabled = claimed or GameState.spend_event_total < threshold
 	button.pressed.connect(_claim_spend_milestone.bind(threshold))
 	row.add_child(button)

@@ -4,11 +4,11 @@ extends CharacterKit
 const MAX_RESOLVE := 5
 
 
-func setup_unit(_b: Node, u: Dictionary) -> void:
+func setup_unit(b: Node, u: Dictionary) -> void:
 	u["stacks"]["boiled_resolve"] = 0
 	u["oden_resolve_action_id"] = -1
 	u["oden_action_hp_loss"] = 0
-	u["oden_action_atk"] = float(u["atk"])
+	u["oden_action_atk"] = lerpf(float(u["atk"]), float(u["mag"]), b.attack_off_share)
 	u["oden_action_crit"] = float(u["crit"])
 	u["oden_action_crit_dmg"] = float(u["crit_dmg"])
 

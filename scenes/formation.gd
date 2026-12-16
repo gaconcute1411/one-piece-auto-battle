@@ -71,6 +71,18 @@ func _field() -> Control:
 			)
 			card.dropped.connect(_assign)
 			if id != "":
+				var pet_id := GameState.pet_of(id)
+				if pet_id != "" and GameData.PETS.has(pet_id):
+					var pet_badge := PanelContainer.new()
+					pet_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					pet_badge.add_theme_stylebox_override("panel", UIKit.style(Color(0.12, 0.06, 0.02, 0.88), 8, HakiUI.GOLD, 2, 2.0))
+					pet_badge.add_child(HakiUI.picture("res://assets/pets/%s.png" % pet_id, Vector2(32, 32)))
+					card.add_child(pet_badge)
+					pet_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+					pet_badge.offset_left = -44
+					pet_badge.offset_right = -8
+					pet_badge.offset_top = 8
+					pet_badge.offset_bottom = 44
 				var role := HakiUI.text(GameData.battle_role_name(id), 12, HakiUI.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
 				card.add_child(role)
 				role.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -85,7 +97,7 @@ func _field() -> Control:
 	power.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(power)
 	foot.add_child(HakiUI.text("Ra trận: %d / %d" % [GameState.team.size(), GameData.TEAM_SIZE_MAX], 14, HakiUI.CREAM))
-	var auto_btn := HakiUI.button("TỰ XẾP ĐỘI", "orange", Vector2(138, 38), 13)
+	var auto_btn := HakiUI.button("TỰ XẾP ĐỘI", "orange", Vector2(142, 44), 13)
 	auto_btn.pressed.connect(func():
 		GameState.auto_assign_best_team()
 		_build()
@@ -107,7 +119,7 @@ func _detail() -> Control:
 		buttons.add_theme_constant_override("separation", 6)
 		column.add_child(buttons)
 		for entry in [["HỒ SƠ", "green", _open_profile.bind(id)], ["TRANG BỊ", "orange", _open_equipment], ["RỜI ĐỘI", "red", _remove]]:
-			var button := HakiUI.button(entry[0], entry[1], Vector2(0, 42), 14)
+			var button := HakiUI.button(entry[0], entry[1], Vector2(0, 44), 14)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.pressed.connect(entry[2])
 			buttons.add_child(button)

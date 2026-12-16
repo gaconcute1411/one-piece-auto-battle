@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_a1rht"]
+
+[resource]
+script = ExtResource("1_a1rht")
+id = "jozu"
+display_name = "Jozu"
+tier = "SSR"
+role = "Tiên phong / Chặn đòn / Phản sát thương vật lý"
+cp_role = "Tank"
+battle_role = "vanguard"
+hp = 12200
+atk = 900
+mag = 180
+def = 760
+spd = 86
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.08
+evasion = 0.01
+effect_res = 0.14
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"bonus_stat": {
+"pct": 0.2,
+"stat": "def"
+},
+"hits": [0.675],
+"name": "Diamond Punch",
+"self_fx": [{
+"label": "DEF+15%",
+"pct": 0.15,
+"stat": "def",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"bonus_stat": {
+"pct": 0.25,
+"stat": "def"
+},
+"cd": 2,
+"hits": [1.2],
+"name": "Brilliant Punk",
+"on_hit": [{
+"chance": 0.85,
+"t": "taunt",
+"turns": 1
+}],
+"target": "enemy_high_power"
+},
+"s2": {
+"block": {
+"charges": 2,
+"label": "Diamond Protection",
+"no_hard_cc": true,
+"once_per_action": true,
+"per_round": 1,
+"scope": "allies",
+"single_only": true,
+"turns": 2
+},
+"cd": 3,
+"name": "Diamond Bastion",
+"target": "self"
+},
+"ult": {
+"bonus_stat": {
+"pct": 0.25,
+"stat": "def"
+},
+"hits": [1.3],
+"name": "Glacier Toss",
+"on_hit": [{
+"chance": 1.0,
+"label": "ATK-15%",
+"pct": -0.15,
+"stat": "atk",
+"t": "mod",
+"turns": 2
+}, {
+"chance": 1.0,
+"label": "Chí mạng-12%",
+"pct": -0.12,
+"stat": "crit",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% ATK cộng 20% DEF bản thân lên một kẻ địch, tăng 15% DEF bản thân trong 1 lượt.",
+"title": "Diamond Punch – Quyền Kim Cương"
+},
+"passive": {
+"description": "Tăng 20% DEF. Sau mỗi hành động trực tiếp gây sát thương lên Jozu, nhận 1 Giáp Kim Cương (tối đa 4 tầng vĩnh viễn, 1 tầng/hành động). Mỗi tầng +3% DEF, giảm 3% sát thương vật lý và phản 5% sát thương vật lý (theo tầng trước hành động, không Crit, tối đa 80% DEF hiện tại/hành động).",
+"title": "Brilliant Punk Wall – Kim Cương Bất Hoại"
+},
+"s1": {
+"description": "Chọn địch Công chính cao nhất (bỏ qua che chắn nhưng vẫn chịu giảm sát thương hàng sau), gây 120% ATK cộng 25% DEF, 85% tỷ lệ Khiêu khích trong 1 lượt.",
+"title": "Brilliant Punk – Kim Cương Đột Kích"
+},
+"s2": {
+"description": "Tạo Lá Chắn 12% HP tối đa Jozu cho bản thân và 1 đồng đội yếu nhất trong 2 lượt người nhận. Nhận Diamond Protection 2 lượt bản thân: Chặn trọn hành động đơn mục tiêu nhắm đồng đội (tối đa 1 lần/hiệp, 2 lần/thi triển).",
+"title": "Diamond Bastion – Pháo Đài Kim Cương"
+},
+"ult": {
+"description": "Gây 130% ATK cộng 25% DEF lên toàn địch, tỷ lệ cơ bản 100% giảm 15% ATK và 12 điểm % Tỉ lệ chí mạng trong 2 lượt (không giảm MAG).",
+"title": "Glacier Toss – Ném Tảng Băng Khổng Lồ"
+}
+}

@@ -41,8 +41,8 @@ const VARIED_PITCH := ["fist", "blade", "heavy", "magic", "crit", "ko", "shield"
 const SFX_GAP_MS := 55
 
 ## Tiếng đòn theo kiểu đánh của nhân vật; không có ở đây thì phép dùng "magic", còn lại dùng "fist".
-const BLADE_USERS := ["zoro", "mihawk", "shanks", "law", "oden", "rayleigh", "big_mom", "doflamingo", "vivi"]
-const HEAVY_USERS := ["whitebeard", "kaido", "jozu", "garp", "sengoku", "kuma"]
+const BLADE_USERS := ["zoro", "mihawk", "shanks", "law", "oden", "rayleigh", "big_mom", "doflamingo", "vivi", "roger", "xebec", "gaban", "shiki", "katakuri"]
+const HEAVY_USERS := ["whitebeard", "kaido", "jozu", "garp", "sengoku", "kuma", "bullet", "kid", "yamato"]
 
 ## Ghi công bắt buộc theo giấy phép CC-BY, hiện ở màn Cài đặt.
 const MUSIC_CREDIT := "Nhạc: Emma Andersson (CC-BY 4.0) · Little Robot Sound Factory, Matthew Pablo (CC-BY 3.0)\nDizzy Crow, Eldritch Grim (CC0)"

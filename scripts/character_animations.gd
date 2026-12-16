@@ -11,6 +11,9 @@ const BODY_REFERENCE_PX := {
 	"shirahoshi": 418.0, "teach": 357.5, "whitebeard": 473.0, "zoro": 399.5,
 	"mansherry": 399.0, "mihawk": 473.0, "oden": 388.0, "dragon": 446.0,
 	"big_mom": 337.0, "buggy": 413.5, "boa_hancock": 406.0, "ivankov": 411.0, "vivi": 410.0,
+	"luffy_gear5": 438.0, "roger": 434.0, "xebec": 435.0, "bullet": 452.0, "shiki": 415.0, "gaban": 390.0,
+	"sanji": 425.0, "uta": 403.0, "katakuri": 420.0, "yamato": 426.0, "kid": 428.0, "beckman": 428.0,
+	"nami": 366.0, "robin": 404.0, "perona": 345.0,
 }
 const LEGACY_SKILL_BODY_REFERENCE_PX := {
 	"ace": 242.0, "chopper": 145.0, "jinbei": 181.0, "kaido": 340.0,
@@ -49,6 +52,21 @@ const IDLE_PIVOTS := {
 	"boa_hancock": Vector2(224, 520),
 	"ivankov": Vector2(224, 520),
 	"vivi": Vector2(224, 520),
+	"robin": Vector2(224, 520),
+	"nami": Vector2(224, 520),
+	"sanji": Vector2(224, 520),
+	"roger": Vector2(224, 520),
+	"uta": Vector2(224, 520),
+	"yamato": Vector2(224, 520),
+	"xebec": Vector2(224, 520),
+	"shiki": Vector2(224, 520),
+	"perona": Vector2(224, 520),
+	"kid": Vector2(224, 520),
+	"katakuri": Vector2(224, 520),
+	"luffy_gear5": Vector2(224, 520),
+	"beckman": Vector2(224, 520),
+	"gaban": Vector2(224, 520),
+	"bullet": Vector2(224, 520),
 	"shanks": Vector2(192, 470),
 }
 const SHARED_PIVOT := Vector2(312, 500)
@@ -65,6 +83,9 @@ const DEFAULT_CANVAS := Vector2(768, 576)
 ## (scale: nhân thêm vào tỉ lệ hiển thị, 1.0 = giữ nguyên; dùng để thử nhanh bằng ảnh cũ phóng to)
 ## Bỏ dấu # ở dòng mẫu để bật:
 const CLIP_LAYOUT := {
+	"mihawk": {
+		"ult": {"canvas": Vector2(896, 640), "pivot": Vector2(370, 560), "scale": 1.0},
+	},
 	# Zoro attack sheets use different fixed cell sizes; these pivots keep the feet anchored.
 	# Marco's transformation uses a tall common canvas and a ground-locked pivot.
 	"marco": {
@@ -105,6 +126,7 @@ const CLIP_LAYOUT := {
 	"garp": {
 		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 490), "scale": 1.0},
 		"idle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 490), "scale": 1.0},
+		"ult": {"canvas": Vector2(896, 640), "pivot": Vector2(370, 560), "scale": 1.0},
 	},
 	"jinbei": {
 		"battle_loop": {"canvas": Vector2(448, 576), "pivot": Vector2(224, 535), "scale": 1.0},
@@ -142,6 +164,7 @@ const CLIP_LAYOUT := {
 	"whitebeard": {
 		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 480), "scale": 1.0},
 		"idle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 480), "scale": 1.0},
+		"ult": {"canvas": Vector2(896, 640), "pivot": Vector2(370, 560), "scale": 1.0},
 	},
 	"rayleigh": {
 		"battle_loop": {"canvas": Vector2(384, 512), "pivot": Vector2(192, 474), "scale": 1.0},
@@ -248,6 +271,66 @@ static func create_sprite(id: String, display_height: float, team: int) -> Anima
 	# Artwork in the animation sets faces right. Right-side team mirrors horizontally.
 	sprite.flip_h = team == 1
 	# Mỗi lần đổi clip (battle_loop -> ult ...) tự áp lại offset/scale của clip đó.
+	sprite.animation_changed.connect(func() -> void:
+		apply_layout(sprite, id, team, String(sprite.animation)))
+	var default_clip: String = standing_clip(resource)
+	if default_clip.is_empty():
+		return null
+	apply_layout(sprite, id, team, default_clip)
+	sprite.play(default_clip)
+	return sprite
+
+
+static func spriteframes_path(id: String) -> String:
+	if not BODY_REFERENCE_PX.has(id):
+		return ""
+	var path: String = "res://animations/%s/spriteframes.tres" % id
+	return path if ResourceLoader.exists(path) else ""
+
+
+static func create_static_preview(id: String, display_height: float, team: int = 0) -> Sprite2D:
+	if not BODY_REFERENCE_PX.has(id):
+		return null
+	var clip := ""
+	var frame_path := ""
+	for candidate in ["idle_loop", "battle_loop"]:
+		var p := "res://animations/%s/%s/f01.png" % [id, candidate]
+		if ResourceLoader.exists(p):
+			clip = candidate
+			frame_path = p
+			break
+	if frame_path == "":
+		return null
+	var tex := load(frame_path) as Texture2D
+	if tex == null:
+		return null
+	var still := Sprite2D.new()
+	still.name = "StaticIdlePreview_" + id
+	still.texture = tex
+	still.centered = false
+	still.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	still.flip_h = team == 1
+	var lay: Dictionary = layout_for(id, clip, tex.get_size())
+	var canvas: Vector2 = lay["canvas"]
+	var pivot: Vector2 = lay["pivot"]
+	var pivot_x: float = (canvas.x - pivot.x) if team == 1 else pivot.x
+	still.offset = Vector2(-pivot_x, -pivot.y)
+	var base_scale: float = display_height / float(BODY_REFERENCE_PX[id])
+	still.scale = Vector2.ONE * base_scale * float(lay["scale"])
+	return still
+
+
+static func create_sprite_from_frames(id: String, display_height: float, team: int, resource: SpriteFrames) -> AnimatedSprite2D:
+	if resource == null or not BODY_REFERENCE_PX.has(id):
+		return null
+	var sprite := AnimatedSprite2D.new()
+	sprite.name = "BattleAnimation_" + id
+	sprite.sprite_frames = resource
+	sprite.centered = false
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var body_height: float = float(BODY_REFERENCE_PX[id])
+	sprite.set_meta("base_scale", display_height / body_height)
+	sprite.flip_h = team == 1
 	sprite.animation_changed.connect(func() -> void:
 		apply_layout(sprite, id, team, String(sprite.animation)))
 	var default_clip: String = standing_clip(resource)

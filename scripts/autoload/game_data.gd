@@ -53,6 +53,10 @@ const MAX_CHARACTER_LEVEL := 100
 const CHARACTER_LEVEL_UP_BASE_COST := 25
 const LEVEL_RATE_PER_STEP := {"hp": 0.0185, "atk": 0.015, "mag": 0.015, "def": 0.025}
 
+# Sức tấn công = 80% chỉ số chính + 20% chỉ số còn lại (ATK/MAG); dùng chung cho trận đấu và lực chiến.
+const ATTACK_MAIN_SHARE := 1.0 - ATTACK_OFF_SHARE
+const ATTACK_OFF_SHARE := 0.2
+
 # Công thức chiến lực; tách riêng để tiện cân bằng mà không chạm chỉ số chiến đấu.
 const CHARACTER_CP_CONFIG := {
 	"defense_scale": 2000.0,
@@ -60,8 +64,13 @@ const CHARACTER_CP_CONFIG := {
 	"evasion_cap": 0.75,
 	"crit_rate_cap": 1.0,
 	"speed_scale": 200.0,
-	"coefficient": 0.811077,
+	"coefficient": 0.8835,
 	"exponent": 1.0,
+	# Cuối game DEF đáng giá nhất, rồi tới HP: phần vượt mốc được cộng thẳng vào lực chiến.
+	"late_def_start": 2000.0,
+	"late_def_value": 10.0,
+	"late_hp_start": 35000.0,
+	"late_hp_value": 0.35,
 }
 # Bản sao cần để lên bậc sao kế tiếp, khóa theo số sao đích.
 const STAR_COPY_COST := {2: 1, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 4, 9: 4, 10: 5, 11: 5, 12: 6, 13: 6, 14: 7, 15: 8}
@@ -327,6 +336,8 @@ const CHARACTER_IDS := [
 	"marco", "aokiji", "enel", "akainu", "doflamingo", "garp", "jozu", "rayleigh",
 	"kizaru", "law", "sengoku", "whitebeard", "shirahoshi", "magellan", "kuma", "teach",
 	"mansherry", "mihawk", "oden", "dragon", "big_mom", "buggy", "boa_hancock", "ivankov", "vivi",
+	"luffy_gear5", "roger", "xebec", "bullet", "shiki", "gaban", "sanji", "uta",
+	"katakuri", "yamato", "kid", "beckman", "nami", "robin", "perona",
 ]
 const CHARACTER_DATA_DIR := "res://data/characters"
 
@@ -376,6 +387,12 @@ func _load_characters() -> void:
 func character(id: String) -> CharacterData:
 	return character_data.get(id) as CharacterData
 
+
+
+## Nhân vật dùng luật kỹ năng mới trong trận (xem CharacterData.new_rules).
+func uses_new_rules(id: String) -> bool:
+	var data := character(id)
+	return data != null and data.new_rules
 
 
 ## Tên hiển thị vai trò chiến đấu của nhân vật (Tiên phong, Đấu sĩ, ...).

@@ -69,6 +69,9 @@ const STACK_NAMES = {"ashura": "Ashura", "haki": "Haki", "heroic_haki": "Haki An
 # Thông số trận đấu của từng nhân vật, nạp từ res://data/characters/<id>.tres
 # qua GameData.battle_definition(). Thêm "training_dummy" cho chế độ huấn luyện.
 var roster: Dictionary = {}
+var draft_kits: Dictionary = {}
+var action_summary: Dictionary = {}
+var field_effects: Dictionary = {}
 
 # Chọn đội hình (đổi id ở đây để thử các đội khác nhau)
 var team_a_ids = ["kaido"]
@@ -93,6 +96,8 @@ var instant: bool = false
 var simulating: bool = false
 ## Thông tin trận (đội hình, chế độ, seed...). Trận thường lấy từ GameState.pending_battle.
 var battle_context: Dictionary = {}
+# Phần của chỉ số phụ trong sức tấn công; test hệ số kỹ năng và báo cáo so sánh có thể đặt 0.
+var attack_off_share: float = GameData.ATTACK_OFF_SHARE
 ## Bộ sinh số ngẫu nhiên riêng của trận: cùng seed + cùng đội hình = cùng diễn biến.
 var rng := RandomNumberGenerator.new()
 var battle_seed: int = 0
@@ -125,7 +130,7 @@ var ulti_cutin_skill: Label = null      # tên chiêu chữ lửa
 var ulti_cutin_lines: Node2D = null     # vệt tốc độ sau lưng nhân vật
 
 ## Đỉnh đầu nằm cao bao nhiêu lần chiều cao chuẩn, cho nhân vật có thế đứng khác thường.
-const CUTIN_HEAD := {"zoro": 0.78, "chopper": 1.1}
+const CUTIN_HEAD := {"zoro": 0.78, "chopper": 1.1, "nami": 1.1, "gaban": 1.08, "shiki": 1.11, "perona": 1.16}
 ## Màu khung chiêu cuối theo năng lực; nhân vật không có tên ở đây dùng đỏ.
 const CUTIN_COLORS := {
 	"marco": "38b6ff", "aokiji": "7fdcff", "enel": "ffd83a", "akainu": "ff4a1c", "garp": "4d7dff",
@@ -133,6 +138,9 @@ const CUTIN_COLORS := {
 	"kuma": "c79bff", "mansherry": "8ee06a", "oden": "e8562b", "big_mom": "ff5c9d", "boa_hancock": "ff3d7f",
 	"vivi": "4fd0e8", "whitebeard": "e9e2c4", "mihawk": "a8d94a", "law": "ffd02e", "dragon": "3ddc84",
 	"ivankov": "c15cff", "magellan": "a64dff", "buggy": "ff5a3c", "rayleigh": "e0b25a", "teach": "7a4dff",
+	"luffy_gear5": "f2ebff", "roger": "f25252", "xebec": "a04de0", "bullet": "d98c40", "shiki": "f2c740", "gaban": "d99e52",
+	"sanji": "ffc83a", "uta": "f27ab8", "katakuri": "d95fb8", "yamato": "8ce6f2", "kid": "e0482e", "beckman": "8c9eb8",
+	"nami": "ff9e40", "robin": "bf73d9", "perona": "f28cd9",
 }
 const ULT_CUTIN_IN_TIME := 0.18
 const ULT_CUTIN_HOLD_TIME := 0.62
@@ -161,9 +169,45 @@ func _ready() -> void:
 	await run_battle()
 
 
+func _auto_formation_slots(ids: Array) -> Array:
+	if draft_kits.is_empty():
+		return GameData.auto_formation(ids)
+	var slots: Array = []
+	for i in ids.size():
+		slots.append(i)
+	if ids.size() <= 3:
+		return slots
+	var toughness := func(index: int) -> float:
+		var cid := String(ids[index])
+		if draft_kits.has(cid) and roster.has(cid):
+			var r: Dictionary = roster[cid]
+			return float(r.get("hp", 0)) * (1.0 + float(r.get("def", 0)) / 1000.0)
+		var base: Dictionary = GameData.BASE_STATS.get(cid, {})
+		return float(base.get("hp", 0)) * (1.0 + float(base.get("def", 0)) / 1000.0)
+	var by_toughness := func(a: int, b: int) -> bool: return toughness.call(a) > toughness.call(b)
+	var front: Array = []
+	var back: Array = []
+	for i in mini(ids.size(), 6):
+		var cid := String(ids[i])
+		var pref_front: bool = (String(roster.get(cid, {}).get("battle_role", "")) in CharacterData.FRONT_ROLES) if (draft_kits.has(cid) and roster.has(cid)) else GameData.prefers_front_row(cid)
+		(front if pref_front else back).append(i)
+	front.sort_custom(by_toughness)
+	back.sort_custom(by_toughness)
+	while back.size() > 3 or front.is_empty():
+		front.append(back.pop_front())
+	while front.size() > 3:
+		back.push_front(front.pop_back())
+	for i in front.size():
+		slots[front[i]] = [4, 3, 5][i]
+	for i in back.size():
+		slots[back[i]] = [1, 0, 2][i]
+	return slots
+
+
 ## Nạp đội hình, tạo nhân vật và kích hoạt nội tại đầu trận.
 ## Dùng chung cho trận thường và BattleSimulator; gọi sau khi đã đặt battle_context.
 func setup_battle() -> bool:
+	field_effects = {}
 	initialize_character_roster()
 	battle_seed = int(battle_context["seed"]) if battle_context.has("seed") else int(randi())
 	rng.seed = battle_seed
@@ -186,8 +230,8 @@ func setup_battle() -> bool:
 
 	# Tạo đội hình linh hoạt đến 6v6. Đội không có vị trí lưu sẵn (đội địch, mô phỏng) được xếp tự động
 	# theo vai trò: Tiên phong và Đấu sĩ đứng hàng trước (ô 3–5).
-	var auto_slots_a: Array = GameData.auto_formation(team_a_ids)
-	var auto_slots_b: Array = GameData.auto_formation(team_b_ids)
+	var auto_slots_a: Array = _auto_formation_slots(team_a_ids)
+	var auto_slots_b: Array = _auto_formation_slots(team_b_ids)
 	for i in range(maxi(count_a, count_b)):
 		if i < count_a:
 			var player_slot: int = int(team_a_position_by_id.get(String(team_a_ids[i]), auto_slots_a[i]))
@@ -564,7 +608,7 @@ func show_combat_stats() -> void:
 			var state_suffix := " · Gục" if not bool(unit["alive"]) else ""
 			row.add_child(_combat_stat_cell(String(unit["name"]) + state_suffix, 245.0, HakiUI.CREAM, HORIZONTAL_ALIGNMENT_LEFT))
 			row.add_child(_combat_stat_cell(_format_combat_number(int(stats.get("damage_dealt", 0))), 150.0, Color("ffd0c8"), HORIZONTAL_ALIGNMENT_RIGHT))
-			var heal_text := _format_combat_number(int(stats.get("healing", 0))) if unit_has_healing_skill(unit) else "—"
+			var heal_text := _format_combat_number(int(stats.get("healing", 0))) if (is_draft(unit) or unit_has_healing_skill(unit)) else "—"
 			row.add_child(_combat_stat_cell(heal_text, 150.0, Color("c8f5d4"), HORIZONTAL_ALIGNMENT_RIGHT))
 			row.add_child(_combat_stat_cell(_format_combat_number(int(stats.get("damage_taken", 0))), 170.0, Color("ddcaff"), HORIZONTAL_ALIGNMENT_RIGHT))
 
@@ -890,8 +934,50 @@ func make_training_dummy_visual() -> Node2D:
 
 func initialize_character_roster() -> void:
 	roster.clear()
+	draft_kits.clear()
+	for raw_id in battle_context.get("draft_kits", []):
+		draft_kits[String(raw_id)] = true
 	for id in GameData.CHARACTERS:
+		var draft_path := "res://data/characters_draft/%s.tres" % id
+		if draft_kits.has(id) and ResourceLoader.exists(draft_path):
+			var data: CharacterData = load(draft_path) as CharacterData
+			if data != null:
+				roster[id] = {
+					"name": data.display_name,
+					"tier": data.tier,
+					"battle_role": data.battle_role,
+					"hp": data.hp, "atk": data.atk, "mag": data.mag, "def": data.def,
+					"spd": data.spd, "crit": data.crit, "crit_dmg": data.crit_dmg,
+					"accuracy": data.accuracy, "evasion": data.evasion, "effect_res": data.effect_res,
+					"main": data.main_stat(),
+					"h": GameData.character_display_height(id),
+					"color": data.battle_color, "faces_right": data.faces_right, "pixel": data.pixel,
+					"skills": data.skills.duplicate(true),
+				}
+				continue
 		roster[id] = GameData.battle_definition(id)
+	# Nhân vật chỉ tồn tại ở bản nháp (chưa có trong GameData.CHARACTERS).
+	for raw_id in draft_kits.keys():
+		var did := String(raw_id)
+		if roster.has(did):
+			continue
+		var draft_path := "res://data/characters_draft/%s.tres" % did
+		if ResourceLoader.exists(draft_path):
+			var data: CharacterData = load(draft_path) as CharacterData
+			if data != null:
+				roster[did] = {
+					"name": data.display_name,
+					"tier": data.tier,
+					"battle_role": data.battle_role,
+					"hp": data.hp, "atk": data.atk, "mag": data.mag, "def": data.def,
+					"spd": data.spd, "crit": data.crit, "crit_dmg": data.crit_dmg,
+					"accuracy": data.accuracy, "evasion": data.evasion, "effect_res": data.effect_res,
+					"main": data.main_stat(),
+					"cp_role": data.cp_role,
+					"h": 150.0,
+					"color": data.battle_color, "faces_right": data.faces_right, "pixel": data.pixel,
+					"skills": data.skills.duplicate(true),
+				}
 	roster["training_dummy"] = {
 		"name": "Hình nộm", "hp": 250000, "atk": 0, "mag": 0, "def": 0,
 		"spd": 1, "main": "atk", "crit": 0.0, "crit_dmg": 1.0,
@@ -924,13 +1010,27 @@ func formation_position(team: int, slot: int, team_size: int) -> Vector2:
 		x = ARENA_WIDTH - x
 	return Vector2(x, 455.0)
 
+## Lực chiến lúc vào trận, dùng để phân thứ tự khi hòa SPD. Gọi trước nội tại và buff.
+## Nhân vật của người chơi (player_stats): đúng con số hiển thị ngoài trận, gồm cấp, sao, trang bị, cổ vũ, tàu.
+## Còn lại: tính trên chỉ số của u, đã nhân hệ số địch.
+func entry_combat_power(id: String, u: Dictionary, player_stats: bool) -> int:
+	if player_stats and not draft_kits.has(id) and GameData.BASE_STATS.has(id):
+		return GameState.calcCharacterCP(id)
+	# Không truyền "id", nếu không calcCharacterCP sẽ lấy chỉ số của người chơi cho địch.
+	var source: Dictionary = {"role": String(u.get("cp_role", GameData.CHARACTERS.get(id, {}).get("cp_role", "DPS")))}
+	for stat in ["hp", "atk", "mag", "def", "spd", "crit", "crit_dmg", "evasion"]:
+		source[stat] = u.get(stat, 0.0)
+	return GameState.calcCharacterCP(source)
+
+
 func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 	var d = roster[id]
 	var u = d.duplicate()
 	if id == "training_dummy":
 		u["name"] = "Hình nộm %d" % (slot + 1)
 	# [META] Cộng chỉ số theo số sao (chỉ đội người chơi, chỉ khi vào trận từ sảnh)
-	if team == 0 and battle_context.has("team_a") and not bool(battle_context.get("base_stats", false)):
+	var player_stats: bool = team == 0 and battle_context.has("team_a") and not bool(battle_context.get("base_stats", false))
+	if player_stats:
 		var bonus: Dictionary = GameState.character_flat_bonus(id)
 		var percent_bonus: Dictionary = GameState.character_percent_bonus(id)
 		var support_bonus: Dictionary = GameState.team_stat_bonus()
@@ -948,6 +1048,8 @@ func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 			u[k] = int(round(float(d[k]) * enemy_scale))
 	u["h"] = battle_display_height(id)
 	u["id"] = id
+	u["is_draft"] = draft_kits.has(id) or GameData.uses_new_rules(id)
+	u["entry_cp"] = entry_combat_power(id, u, player_stats)
 	u["uid"] = next_uid
 	next_uid += 1
 	u["team"] = team
@@ -957,7 +1059,7 @@ func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 	u["combat_stats"] = {"damage_dealt": 0, "healing": 0, "damage_taken": 0}
 	u["fx"] = []
 	u["stacks"] = {}
-	if id == "zoro":
+	if legacy(u, "zoro"):
 		u["stacks"]["ashura"] = 1
 	u["saved_once"] = false
 	u["whitebeard_saved"] = false
@@ -968,6 +1070,7 @@ func make_unit(id: String, team: int, slot: int, team_size: int) -> Dictionary:
 	u["guard_last_round"] = -1
 	u["chill_stacks"] = 0
 	u["chill_immune_turns"] = 0
+	u["acted_this_round"] = false
 	u["venom_core_triggers_round"] = 0
 	u["shield"] = 0
 	u["shield_layers"] = []
@@ -1222,7 +1325,10 @@ func fx_sum(u: Dictionary, stat: String) -> float:
 	var additive := 0.0
 	var best_buff := 0.0
 	for f in u["fx"]:
-		if f["t"] != "mod" or f["stat"] != stat:
+		if f["t"] == "restraint" and stat == "spd":
+			additive += float(f.get("spd_pct", -0.08))
+			continue
+		if f["t"] != "mod" or not (f["stat"] == stat or (f["stat"] == "atk_mag" and stat in ["atk", "mag"])):
 			continue
 		var pct := float(f["pct"])
 		# Concurrent positive buffs to the same stat do not stack. Keep the
@@ -1251,7 +1357,7 @@ func strongest_buff(u: Dictionary, stat: String) -> float:
 
 func is_negative(f: Dictionary) -> bool:
 	var k = f["t"]
-	if k in ["bleed", "burn", "magma_scorch", "poison", "shock", "stun", "taunt", "silence", "confusion", "chill", "petrify", "exhaustion", "oden_scar"]:
+	if k in ["bleed", "burn", "magma_scorch", "poison", "shock", "stun", "taunt", "silence", "confusion", "chill", "petrify", "exhaustion", "oden_scar", "oden_scar_draft", "restraint"]:
 		return true
 	if k == "mod":
 		var p = float(f["pct"])
@@ -1261,37 +1367,79 @@ func is_negative(f: Dictionary) -> bool:
 	return false
 
 
+func is_dot_effect(f: Dictionary) -> bool:
+	return String(f.get("t", "")) in ["bleed", "burn", "magma_scorch", "poison", "shock"]
+
+
+func is_dispellable_buff(f: Dictionary) -> bool:
+	if is_negative(f):
+		return false
+	if bool(f.get("hidden", false)) or bool(f.get("undispellable", false)) or bool(f.get("permanent", false)):
+		return false
+	return int(f.get("turns", 0)) < 500
+
+
+func is_cleansable_debuff(f: Dictionary) -> bool:
+	if not is_negative(f):
+		return false
+	if bool(f.get("hidden", false)) or bool(f.get("undispellable", false)) or bool(f.get("permanent", false)):
+		return false
+	return true
+
+
+func is_stat_debuff_effect(f: Dictionary) -> bool:
+	if String(f.get("t", "")) != "mod" or not is_cleansable_debuff(f):
+		return false
+	return String(f.get("stat", "")) in ["atk", "mag", "atk_mag", "def", "spd", "crit", "crit_dmg", "accuracy", "evasion", "effect_res"]
+
+
+func is_pierce_locked(u: Dictionary, sk: Dictionary) -> bool:
+	return has_fx(u, "restraint") and bool(sk.get("pierce", false)) and String(sk.get("target", "")) in SINGLE_ENEMY_TARGETS
+
+
+# Sức tấn công: 80% chỉ số chính + 20% chỉ số còn lại. Dùng cho mọi lượng sinh ra từ ATK/MAG
+# (sát thương, DoT, hồi máu, Lá Chắn). So sánh, chọn mục tiêu và buff vẫn dùng get_stat().
+func attack_power(u: Dictionary, stat: String) -> float:
+	if stat != "atk" and stat != "mag":
+		return get_stat(u, stat)
+	var other: String = "mag" if stat == "atk" else "atk"
+	return get_stat(u, stat) * (1.0 - attack_off_share) + get_stat(u, other) * attack_off_share
+
+
 # Chỉ số thực tế = chỉ số gốc + hiệu ứng + nội tại
 func get_stat(u: Dictionary, stat: String) -> float:
 	if stat == "poison_out":
 		return 1.0 + 0.08 * stack(u, "venom_core")
 	var pct = fx_sum(u, stat)
 	if stat == "def":
-		pct += minf(fx_sum(u, "oden_s2_def_down"), -0.20 if has_fx(u, "oden_scar") else 0.0)
-	if u["id"] == "zoro" and stat == "atk":
+		pct += minf(fx_sum(u, "oden_s2_def_down"), -0.20 if (has_fx(u, "oden_scar") or has_fx(u, "oden_scar_draft")) else 0.0)
+	if legacy(u, "zoro") and stat == "atk":
 		pct += 0.05 * stack(u, "ashura")
-	elif u["id"] == "zoro" and stat == "def":
+	elif legacy(u, "zoro") and stat == "def":
 		pct += 0.03 * stack(u, "ashura")
-	elif u["id"] == "ace" and stat == "mag":
+	elif legacy(u, "ace") and stat == "mag":
 		pct += 0.05 * stack(u, "flame_ember")
-	elif u["id"] == "ace" and stat == "crit":
+	elif legacy(u, "ace") and stat == "crit":
 		pct += 0.04 * stack(u, "flame_ember")
-	elif u["id"] == "doflamingo" and stat in ["mag", "crit_dmg"]:
+	elif legacy(u, "doflamingo") and stat in ["mag", "crit_dmg"]:
 		pct += 0.04 * stack(u, "awakening_thread")
-	elif u["id"] == "rayleigh" and stat == "atk":
+	elif legacy(u, "rayleigh") and stat == "atk":
 		pct += 0.05 * stack(u, "haki_mastery")
-	elif u["id"] == "rayleigh" and stat == "crit":
+	elif legacy(u, "rayleigh") and stat == "crit":
 		pct += 0.04 * stack(u, "haki_mastery")
-	elif u["id"] == "magellan" and stat == "poison_out":
+	elif legacy(u, "magellan") and stat == "poison_out":
 		pct += 0.08 * stack(u, "venom_core")
-	elif u["id"] == "reiju" and stat == "mag":
+	elif legacy(u, "reiju") and stat == "mag":
 		pct += 0.03 * stack(u, "poison_absorption")
-	elif u["id"] == "boa_hancock" and stat == "mag":
+	elif legacy(u, "boa_hancock") and stat == "mag":
 		pct += 0.03 * stack(u, "petrification_mastery")
 	# Hormone của Ivankov: cộng cho bất kỳ đồng đội nào đang có tầng (mỗi tầng ATK+4%).
 	if stat == "atk":
 		pct += 0.04 * stack(u, "hormone")
 	pct += kit(u).stat_bonus(self, u, stat)
+	for ally_owner in units:
+		if ally_owner["alive"] and int(ally_owner["team"]) == int(u["team"]) and int(ally_owner["uid"]) != int(u["uid"]):
+			pct += kit(ally_owner).ally_stat_bonus(self, ally_owner, u, stat)
 	if stat in ["crit", "crit_dmg", "accuracy", "evasion", "effect_res"]:
 		return maxf(0.0, float(u[stat]) + pct)
 	return float(u[stat]) * maxf(0.1, 1.0 + pct)
@@ -1357,8 +1505,20 @@ func has_frontline(team: int) -> bool:
 #  - Chặn đòn: khối "block", gắn hiệu ứng "block" lên người chặn; đỡ trọn đòn nhắm vào đồng đội.
 #  - Tích sát thương: store_pct/store_cap_pct trên nhân vật (kit đặt), khối "release_store" để xả.
 # ======================================================================
+func is_draft(u: Dictionary) -> bool:
+	return bool(u.get("is_draft", false))
+
+
+func legacy(u: Dictionary, id: String) -> bool:
+	return String(u.get("id", "")) == id and not bool(u.get("is_draft", false))
+
+
+func legacy_in(u: Dictionary, ids: Array) -> bool:
+	return String(u.get("id", "")) in ids and not bool(u.get("is_draft", false))
+
+
 func kit(u: Dictionary) -> CharacterKit:
-	return CharacterKit.for_character(String(u["id"]))
+	return CharacterKit.for_character(String(u["id"]), bool(u.get("is_draft", false)))
 
 
 func find_unit(uid: int) -> Dictionary:
@@ -1401,26 +1561,22 @@ func protector_factor(a: Dictionary, t: Dictionary, p: Dictionary, opts: Diction
 
 
 ## Chuyển một đòn của a nhắm vào t sang người bảo vệ (Chặn đòn trước, rồi Hộ vệ). Trả về phần t còn phải nhận.
-func redirect_damage(a: Dictionary, t: Dictionary, dmg: int, opts: Dictionary) -> int:
-	if bool(opts.get("extra", false)) or dmg <= 0:
-		return dmg
+## Chọn người Chặn đòn hợp lệ cho `t` (chỉ đọc, không đổi trạng thái). Dùng chung cho redirect_damage và kit (vd. Katakuri).
+func find_block_interceptor(t: Dictionary, opts: Dictionary) -> Dictionary:
+	if bool(opts.get("extra", false)):
+		return {}
 	var team: int = int(t["team"])
 	var single: bool = bool(opts.get("single_target_action", false))
-	if int(action_blocks.get("action", -1)) != action_id:
-		action_blocks = {"action": action_id}
-	# Hành động này đã bị chặn trên t mà người chặn gục giữa chuỗi hit: các hit còn lại không về lại t.
-	if action_blocks.has(str(t["uid"])):
-		var blocker: Dictionary = find_unit(int(action_blocks[str(t["uid"])]))
-		if blocker.is_empty() or not blocker["alive"]:
-			return 0
-	# Chặn đòn: đỡ trọn cả đòn.
+	if int(action_blocks.get("action", -1)) == action_id and action_blocks.has(str(t["uid"])):
+		var locked_blocker: Dictionary = find_unit(int(action_blocks[str(t["uid"])]))
+		if locked_blocker.is_empty() or not locked_blocker["alive"]:
+			return {"blocked_dead": true}
 	for p in units:
 		if not p["alive"] or int(p["team"]) != team or int(p["uid"]) == int(t["uid"]):
 			continue
 		for f in p["fx"]:
 			if f["t"] != "block":
 				continue
-			# once_per_action: đã chặn hành động này trên t thì đỡ luôn các hit còn lại, không tốn thêm lượt.
 			var continuing: bool = bool(f.get("once_per_action", false)) and int(f.get("action", -1)) == action_id and int(f.get("blocked_uid", -1)) == int(t["uid"])
 			if not continuing:
 				if int(f.get("charges", 0)) <= 0:
@@ -1435,19 +1591,46 @@ func redirect_damage(a: Dictionary, t: Dictionary, dmg: int, opts: Dictionary) -
 				var limit: int = int(f.get("per_round", 0))
 				if limit > 0 and int(p["redirect_counts"].get(pool, 0)) >= limit:
 					continue
-				if limit > 0:
-					p["redirect_counts"][pool] = int(p["redirect_counts"].get(pool, 0)) + 1
-				f["charges"] = int(f["charges"]) - 1
-				f["action"] = action_id
-				f["blocked_uid"] = int(t["uid"])
-			if bool(f.get("once_per_action", false)):
-				action_blocks[str(t["uid"])] = int(p["uid"])
-			var factor: float = 1.0 if bool(f.get("raw", false)) else protector_factor(a, t, p, opts)
-			float_text(popup_pos(t), "Chặn đòn", Color(0.6, 0.85, 1.0), 18)
-			var block_intercept_opts: Dictionary = opts.duplicate()
-			block_intercept_opts["action_block_intercept"] = true
-			take_redirected(a, p, int(round(float(dmg) * factor * (1.0 - float(f.get("reduce", 0.0))))), block_intercept_opts)
-			return 0
+			return {"protector": p, "fx": f, "continuing": continuing}
+	return {}
+
+
+func redirect_damage(a: Dictionary, t: Dictionary, dmg: int, opts: Dictionary) -> int:
+	if bool(opts.get("extra", false)) or dmg <= 0:
+		return dmg
+	var team: int = int(t["team"])
+	var single: bool = bool(opts.get("single_target_action", false))
+	if int(action_blocks.get("action", -1)) != action_id:
+		action_blocks = {"action": action_id}
+	var intercept: Dictionary = find_block_interceptor(t, opts)
+	if bool(intercept.get("blocked_dead", false)):
+		return 0
+	if intercept.has("protector"):
+		var p: Dictionary = intercept["protector"]
+		var f: Dictionary = intercept["fx"]
+		var continuing: bool = bool(intercept.get("continuing", false))
+		if not continuing:
+			var pool: String = String(f.get("label", "block")) + "@block"
+			var limit: int = int(f.get("per_round", 0))
+			if limit > 0:
+				p["redirect_counts"][pool] = int(p["redirect_counts"].get(pool, 0)) + 1
+			f["charges"] = int(f["charges"]) - 1
+			f["action"] = action_id
+			f["blocked_uid"] = int(t["uid"])
+		if bool(f.get("once_per_action", false)):
+			action_blocks[str(t["uid"])] = int(p["uid"])
+		var factor: float = 1.0 if bool(f.get("raw", false)) else protector_factor(a, t, p, opts)
+		float_text(popup_pos(t), "Chặn đòn", Color(0.6, 0.85, 1.0), 18)
+		var block_intercept_opts: Dictionary = opts.duplicate()
+		block_intercept_opts["action_block_intercept"] = true
+		take_redirected(a, p, int(round(float(dmg) * factor * (1.0 - float(f.get("reduce", 0.0))))), block_intercept_opts)
+		return 0
+	# Đồng đội bản nháp (vd. Jinbei nháp) hóa giải sát thương trước khi Hộ vệ (Sengoku) gánh phần còn lại.
+	for ally in units:
+		if ally["alive"] and is_draft(ally) and int(ally["team"]) == team and int(ally["uid"]) != int(t["uid"]):
+			dmg = kit(ally).modify_ally_incoming(self, ally, a, t, dmg, opts)
+	if dmg <= 0:
+		return 0
 	# Hộ vệ: nhận thay một phần, tổng không quá REDIRECT_CAP.
 	var moved_pct: float = 0.0
 	for f in t["fx"].duplicate():
@@ -1525,12 +1708,27 @@ func take_redirected(a: Dictionary, p: Dictionary, amount: int, opts: Dictionary
 	apply_damage(p, dmg, false, int(a["uid"]), redirected_opts)
 	var actual_redirected_hp_loss: int = maxi(0, hp_before_redirect - int(p["hp"]))
 	var is_action_block: bool = bool(opts.get("action_block_intercept", false))
+	if dmg > 0 and is_action_block and not bool(opts.get("extra", false)) and not bool(opts.get("zoro_followup", false)) and not action_summary.is_empty():
+		if int(action_summary.get("actor_uid", -1)) == int(a["uid"]) and int(p["team"]) != int(a["team"]):
+			action_summary["had_direct_hit"] = true
+	if actual_redirected_hp_loss > 0 and not bool(opts.get("extra", false)) and not bool(opts.get("zoro_followup", false)) and not action_summary.is_empty():
+		var rhl: Dictionary = action_summary.get("redirected_hp_lost_by_uid", {})
+		rhl[int(p["uid"])] = int(rhl.get(int(p["uid"]), 0)) + actual_redirected_hp_loss
+		action_summary["redirected_hp_lost_by_uid"] = rhl
+		if not is_action_block and int(action_summary.get("actor_uid", -1)) == int(a["uid"]):
+			action_summary["guard_redirect_hp_lost"] = int(action_summary.get("guard_redirect_hp_lost", 0)) + actual_redirected_hp_loss
 	if actual_redirected_hp_loss > 0 and is_action_block and not bool(opts.get("extra", false)):
 		var block_opts: Dictionary = opts.duplicate()
 		block_opts.erase("redirected")
 		kit(a).after_direct_hp_loss(self, a, p, actual_redirected_hp_loss, block_opts)
 	kit(p).after_hit_taken(self, a, p, dmg, old_shield, redirected_opts)
-	if a["id"] == "garp" and not bool(opts.get("extra", false)) and ((old_shield > 0 and int(p["shield"]) <= 0) or not p["alive"]):
+	if dmg > 0 and not bool(opts.get("extra", false)):
+		var k_a: CharacterKit = kit(a)
+		if k_a.has_method("on_hit_dealt"):
+			var rd_opts: Dictionary = redirected_opts.duplicate()
+			rd_opts["target_old_shield"] = old_shield
+			k_a.call("on_hit_dealt", self, a, p, dmg, rd_opts)
+	if legacy(a, "garp") and not bool(opts.get("extra", false)) and ((old_shield > 0 and int(p["shield"]) <= 0) or not p["alive"]):
 		a["garp_qualified_action_id"] = action_id
 	float_text(popup_pos(p), str(dmg), Color(0.55, 0.8, 1.0), 20)
 	refresh_unit(p)
@@ -1928,11 +2126,35 @@ func add_fx(t: Dictionary, fx: Dictionary) -> void:
 		if f["key"] == key:
 			f["turns"] = maxi(int(f["turns"]), turns)
 			if fx.has("dmg"):
+				if int(fx["dmg"]) > int(f["dmg"]) and fx.has("source_uid"):
+					f["source_uid"] = fx["source_uid"]
 				f["dmg"] = maxi(int(f["dmg"]), int(fx["dmg"]))
 			if fx.has("pct"):
 				f["pct"] = fx["pct"]
 			return
 	t["fx"].append(fx)
+
+
+func has_acted_this_round(u: Dictionary) -> bool:
+	return bool(u.get("acted_this_round", false))
+
+
+## Hoán đổi ô đội hình giữa 2 nhân vật cùng đội (giữ nguyên HP, nộ, hiệu ứng, hồi chiêu, cờ đã hành động và lượt đã lên lịch).
+func swap_unit_slots(u1: Dictionary, u2: Dictionary) -> void:
+	if u1.is_empty() or u2.is_empty() or int(u1["uid"]) == int(u2["uid"]):
+		return
+	var tmp_slot: int = int(u1["slot"])
+	u1["slot"] = int(u2["slot"])
+	u2["slot"] = tmp_slot
+	var tmp_home: Vector2 = u1["home"]
+	u1["home"] = u2["home"]
+	u2["home"] = tmp_home
+	if u1.get("node") != null and is_instance_valid(u1["node"]):
+		u1["node"].position = u1["home"]
+	if u2.get("node") != null and is_instance_valid(u2["node"]):
+		u2["node"].position = u2["home"]
+	refresh_unit(u1)
+	refresh_unit(u2)
 
 
 func is_hard_cc_effect(fx: Dictionary) -> bool:
@@ -1942,16 +2164,20 @@ func is_hard_cc_effect(fx: Dictionary) -> bool:
 func apply_hard_cc(a: Dictionary, t: Dictionary, label: String, turns: int, guaranteed: bool = false) -> bool:
 	if not t["alive"] or int(t.get("cc_immunity_turns", 0)) > 0:
 		return false
+	if label == "Đóng Băng" and kit(t).is_immune_to(self, t, "freeze"):
+		return false
 	add_fx(t, {"t": "stun", "turns": turns, "label": label})
 	t["cc_chain_count"] = int(t.get("cc_chain_count", 0)) + 1
 	if guaranteed:
 		t["cc_immunity_turns"] = maxi(int(t.get("cc_immunity_turns", 0)), 1)
+	for listener in units:
+		kit(listener).on_hard_cc_applied(self, listener, a, t, label)
 	return true
 
 
 func tier_skill_multiplier(u: Dictionary) -> float:
 	# Hệ số sát thương kỹ năng theo bậc (khoảng cách bậc "dốc", xem docs/balance_review_v4.md).
-	var tier: String = String(GameData.CHARACTERS.get(String(u.get("id", "")), {}).get("tier", "SSR"))
+	var tier: String = String(u.get("tier", GameData.CHARACTERS.get(String(u.get("id", "")), {}).get("tier", "SSR")))
 	return 1.22 if tier == "UR" else 1.08 if tier == "SP" else 1.0
 
 
@@ -1987,28 +2213,55 @@ func grant_self_energy(unit: Dictionary, amount: int) -> void:
 
 
 func apply_poison(a: Dictionary, t: Dictionary, n: int, requested_cap: float = -1.0) -> void:
-	var cap_pct: float = requested_cap if requested_cap >= 0.0 else 0.75 if a["id"] == "reiju" else 0.60
-	var dmg: int = int(minf(float(t["max_hp"]) * 0.04, float(get_stat(a, "mag")) * cap_pct))
+	var cap_pct: float = requested_cap if requested_cap >= 0.0 else 0.75 if legacy(a, "reiju") else 0.60
+	var dmg: int = int(minf(float(t["max_hp"]) * 0.04, float(attack_power(a, "mag")) * cap_pct))
 	var extra = 1 if t["uid"] == current_uid else 0
 	for f in t["fx"]:
 		if f["t"] == "poison":
+			var srcs: Array = Array(f.get("sources", [])).duplicate()
+			if srcs.is_empty():
+				for _k in int(f.get("stacks", 1)):
+					srcs.append(int(f.get("source_uid", -1)))
+			for _k in n:
+				srcs.append(int(a["uid"]))
+			while srcs.size() > 3:
+				srcs.pop_front()
+			f["sources"] = srcs
 			f["stacks"] = mini(3, int(f["stacks"]) + n)
 			f["turns"] = 2 + extra
 			f["dmg"] = maxi(int(f["dmg"]), dmg)
 			f["source_uid"] = int(a["uid"])
 			float_text(popup_pos(t), "Độc x%d" % f["stacks"], Color(0.8, 0.4, 1.0), 18)
 			return
+	var init_srcs: Array = []
+	for _k in mini(3, n):
+		init_srcs.append(int(a["uid"]))
 	t["fx"].append({"t": "poison", "stacks": mini(3, n), "turns": 2 + extra, "dmg": dmg,
-		"source_uid": int(a["uid"]), "label": "Độc", "key": "poison"})
+		"source_uid": int(a["uid"]), "sources": init_srcs, "label": "Độc", "key": "poison"})
 	float_text(popup_pos(t), "Độc x%d" % mini(3, n), Color(0.8, 0.4, 1.0), 18)
 
 
-func status_chance_succeeds(a: Dictionary, t: Dictionary, base_chance: float, hard_cc: bool = false) -> bool:
+func drain_energy(source: Dictionary, target: Dictionary, amount: int) -> int:
+	if amount <= 0 or not target["alive"]:
+		return 0
+	var before: int = int(target["energy"])
+	var after: int = maxi(0, before - amount)
+	var drained: int = before - after
+	if drained > 0:
+		target["energy"] = after
+		float_text(popup_pos(target), "-%d nộ" % drained, Color(0.75, 0.6, 1.0), 18)
+		refresh_unit(target)
+		if not action_summary.is_empty() and int(action_summary.get("actor_uid", -1)) == int(source.get("uid", -1)):
+			action_summary["energy_drained_total"] = int(action_summary.get("energy_drained_total", 0)) + drained
+	return drained
+
+
+func status_chance_succeeds(a: Dictionary, t: Dictionary, base_chance: float, hard_cc: bool = false, acc_bonus: float = 0.0) -> bool:
 	var chain_factor: float = 1.0
 	if hard_cc:
 		var chain_count: int = int(t.get("cc_chain_count", 0))
 		chain_factor = 1.0 if chain_count == 0 else 0.5 if chain_count == 1 else 0.25
-	var hit_chance: float = clampf(base_chance * chain_factor + get_stat(a, "accuracy") - get_stat(t, "effect_res"), 0.05, 0.95)
+	var hit_chance: float = clampf(base_chance * chain_factor + get_stat(a, "accuracy") + acc_bonus - get_stat(t, "effect_res"), 0.05, 0.95)
 	return rng.randf() <= hit_chance
 
 
@@ -2038,26 +2291,26 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 		add_fx(t, {"t": "heal_over_time", "turns": st["turns"], "pct": float(st.get("pct", 0.0)), "scale": String(st.get("scale", "mag")), "source_uid": a["uid"], "label": st.get("label", "Hồi phục liên tục")})
 		return
 	if kind == "bleed" or kind == "burn" or kind == "magma_scorch" or kind == "shock":
-		if kind == "burn" and t["id"] in ["marco", "sabo", "ace", "akainu"]:
+		if kind == "burn" and (legacy_in(t, ["marco", "sabo", "ace", "akainu"]) or kit(t).is_immune_to(self, t, "burn")):
 			float_text(popup_pos(t), "Miễn nhiễm Burn", Color(1, 0.7, 0.3), 18)
 			return
 		var dmg: int
 		if kind == "bleed":
 			if st.has("source_pct"):
-				var source_power: float = float(st.get("source_atk_snapshot", get_stat(a, String(st.get("scale", "atk")))))
+				var source_power: float = float(st.get("source_atk_snapshot", attack_power(a, String(st.get("scale", "atk")))))
 				dmg = int(source_power * float(st["source_pct"]))
 			else:
 				var pct: float = float(st.get("dmg_pct", 0.05))
 				var cap: float = INF
 				if st.has("cap_pct"):
-					cap = float(get_stat(a, String(st.get("scale", "atk")))) * float(st["cap_pct"])
+					cap = float(attack_power(a, String(st.get("scale", "atk")))) * float(st["cap_pct"])
 				dmg = int(minf(float(t["max_hp"]) * pct, cap))
 		elif kind == "shock":
-			dmg = int(get_stat(a, "mag") * float(st.get("pct", 0.25)))
+			dmg = int(attack_power(a, "mag") * float(st.get("pct", 0.25)))
 		else:
 			var scale_stat: String = String(st.get("scale", "mag" if kind == "magma_scorch" else a["main"]))
 			var dot_pct: float = float(st.get("dmg_pct", st.get("pct", MAGMA_PCT if kind == "magma_scorch" else BURN_PCT)))
-			var dot_cap: float = get_stat(a, scale_stat) * float(st.get("cap_pct", MAGMA_CAP if kind == "magma_scorch" else BURN_CAP))
+			var dot_cap: float = attack_power(a, scale_stat) * float(st.get("cap_pct", MAGMA_CAP if kind == "magma_scorch" else BURN_CAP))
 			dmg = int(minf(float(t["max_hp"]) * dot_pct, dot_cap))
 		var label = "Chảy máu" if kind == "bleed" else "Dung nham thiêu đốt" if kind == "magma_scorch" else "Điện giật" if kind == "shock" else "Thiêu đốt"
 		add_fx(t, {"t": kind, "turns": st["turns"], "dmg": dmg, "source_uid": int(a["uid"]), "label": label})
@@ -2065,21 +2318,34 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 			add_fx(t, {"t": "mod", "stat": "def", "pct": -0.15, "turns": st["turns"], "label": "DEF-15% (Dung nham)"})
 		float_text(popup_pos(t), label, Color(1, 0.5, 0.3), 18)
 	elif kind == "poison":
-		if t["id"] in ["reiju", "magellan"] or has_fx(t, "poison_immune"):
+		if legacy_in(t, ["reiju", "magellan"]) or has_fx(t, "poison_immune") or kit(t).is_immune_to(self, t, "poison"):
 			float_text(popup_pos(t), "Miễn nhiễm Độc", Color(1, 0.7, 0.3), 18)
 			return
 		if st.has("dmg_pct"):
-			var amount: int = int(minf(float(t["max_hp"]) * float(st["dmg_pct"]), get_stat(a, String(st.get("scale", "mag"))) * float(st.get("cap_pct", 0.6))))
+			var amount: int = int(minf(float(t["max_hp"]) * float(st["dmg_pct"]), attack_power(a, String(st.get("scale", "mag"))) * float(st.get("cap_pct", 0.6))))
 			var existing_poison: Dictionary = {}
 			for old_fx in t["fx"]:
 				if old_fx["t"] == "poison":
 					existing_poison = old_fx
 					break
+			var add_n: int = int(st.get("stacks", 1))
 			if existing_poison.is_empty():
-				t["fx"].append({"t": "poison", "turns": int(st.get("turns", 2)), "stacks": mini(3, int(st.get("stacks", 1))), "dmg": amount, "source_uid": int(a["uid"]), "label": "Độc", "key": "poison"})
+				var init_s: Array = []
+				for _k in mini(3, add_n):
+					init_s.append(int(a["uid"]))
+				t["fx"].append({"t": "poison", "turns": int(st.get("turns", 2)), "stacks": mini(3, add_n), "dmg": amount, "source_uid": int(a["uid"]), "sources": init_s, "label": "Độc", "key": "poison"})
 			else:
+				var srcs: Array = Array(existing_poison.get("sources", [])).duplicate()
+				if srcs.is_empty():
+					for _k in int(existing_poison.get("stacks", 1)):
+						srcs.append(int(existing_poison.get("source_uid", -1)))
+				for _k in add_n:
+					srcs.append(int(a["uid"]))
+				while srcs.size() > 3:
+					srcs.pop_front()
+				existing_poison["sources"] = srcs
 				existing_poison["turns"] = maxi(int(existing_poison["turns"]), int(st.get("turns", 2)))
-				existing_poison["stacks"] = mini(3, int(existing_poison.get("stacks", 1)) + int(st.get("stacks", 1)))
+				existing_poison["stacks"] = mini(3, int(existing_poison.get("stacks", 1)) + add_n)
 				existing_poison["dmg"] = maxi(int(existing_poison["dmg"]), amount)
 				existing_poison["source_uid"] = int(a["uid"])
 		else:
@@ -2087,7 +2353,7 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 	elif kind == "petrify":
 		if int(t.get("petrify_immune_turns", 0)) > 0 or not apply_hard_cc(a, t, "Hóa đá", int(st.get("turns", 1)), bool(st.get("guaranteed", false))):
 			return
-		if a["id"] == "boa_hancock":
+		if legacy(a, "boa_hancock"):
 			a["stacks"]["petrification_mastery"] = mini(4, int(a["stacks"].get("petrification_mastery", 0)) + 1)
 			if int(a.get("boa_energy_round", -1)) != current_round:
 				a["boa_energy_round"] = current_round
@@ -2095,13 +2361,18 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 				refresh_unit(a)
 		float_text(popup_pos(t), "HÓA ĐÁ!", Color(0.85, 0.7, 1.0), 22)
 	elif kind == "chill":
-		if t["id"] == "dragon" or int(t.get("chill_immune_turns", 0)) > 0:
+		if legacy(t, "dragon") or int(t.get("chill_immune_turns", 0)) > 0:
 			return
 		var chill_stacks: int = mini(3, int(t.get("chill_stacks", 0)) + 1)
 		t["chill_stacks"] = chill_stacks
-		add_fx(t, {"t": "chill", "turns": int(st.get("turns", 2)), "label": "Nhiễm lạnh x%d" % chill_stacks})
-		add_fx(t, {"t": "mod", "stat": "spd", "pct": -0.05, "turns": int(st.get("turns", 2)), "label": "Nhiễm lạnh SPD x%d" % chill_stacks})
-		add_fx(t, {"t": "mod", "stat": "atk", "pct": -0.03, "turns": int(st.get("turns", 2)), "label": "Nhiễm lạnh ATK x%d" % chill_stacks})
+		# Mỗi tầng là một hiệu ứng riêng (giảm chỉ số cộng dồn). Tầng cũ có thể hết hạn trước nên phải lấy
+		# số thứ tự còn trống; trùng nhãn thì add_fx chỉ làm mới tầng đang có.
+		var chill_index: int = 1
+		while t["fx"].any(func(f): return f["t"] == "chill" and f["label"] == "Nhiễm lạnh x%d" % chill_index):
+			chill_index += 1
+		add_fx(t, {"t": "chill", "turns": int(st.get("turns", 2)), "label": "Nhiễm lạnh x%d" % chill_index})
+		add_fx(t, {"t": "mod", "stat": "spd", "pct": -0.05, "turns": int(st.get("turns", 2)), "label": "Nhiễm lạnh SPD x%d" % chill_index})
+		add_fx(t, {"t": "mod", "stat": "atk", "pct": -0.03, "turns": int(st.get("turns", 2)), "label": "Nhiễm lạnh ATK x%d" % chill_index})
 		if chill_stacks >= 3:
 			t["chill_stacks"] = 0
 			for effect in t["fx"].duplicate():
@@ -2113,7 +2384,7 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 		add_fx(t, {"t": "confusion", "turns": st["turns"], "label": "Hỗn Loạn"})
 		float_text(popup_pos(t), "HỖN LOẠN!", Color(0.9, 0.55, 1.0), 22)
 	elif kind in ["stun", "freeze", "paralyze"]:
-		if kind == "freeze" and t["id"] == "aokiji":
+		if kind == "freeze" and (legacy(t, "aokiji") or kit(t).is_immune_to(self, t, "freeze")):
 			float_text(popup_pos(t), "Miễn nhiễm Đóng Băng", Color(0.7, 0.9, 1.0), 18)
 			return
 		var label: String = "Choáng" if kind == "stun" else "Đóng Băng" if kind == "freeze" else "Tê Liệt"
@@ -2131,41 +2402,45 @@ func apply_status(a: Dictionary, t: Dictionary, st: Dictionary) -> void:
 		add_fx(t, {"t": "mod", "stat": "dealt", "pct": -FEAR_PCT, "turns": st["turns"], "label": "Sợ hãi"})
 		float_text(popup_pos(t), "Sợ hãi!", Color(0.8, 0.6, 1.0), 22)
 	else:
-		if kind == "mod" and t["id"] == "dragon" and String(st.get("stat", "")) == "spd" and float(st.get("pct", 0.0)) < 0.0:
+		if kind == "mod" and (legacy(t, "dragon") or kit(t).is_immune_to(self, t, "spd_down")) and String(st.get("stat", "")) == "spd" and float(st.get("pct", 0.0)) < 0.0:
 			return
 		add_fx(t, st.duplicate())   # mod, reflect, counter...
 
 
 ## Xóa tối đa n hiệu ứng bất lợi theo thứ tự ưu tiên, kể cả khống chế cứng; trả về số hiệu ứng đã xóa.
 ## 1 Choáng/Đóng băng/Hóa đá/Tê liệt · 2 Câm lặng/Hỗn loạn/Khiêu khích · 3 Giảm hồi phục · 4 DoT · 5 còn lại.
-func cleanse_ordered(t: Dictionary, n: int) -> int:
+func cleanse_ordered_list(t: Dictionary, n: int) -> Array:
 	var ranked: Array = []
 	for f in t["fx"]:
-		if not is_negative(f) or bool(f.get("hidden", false)):
+		if not is_cleansable_debuff(f):
 			continue
 		var k: String = String(f["t"])
 		var rank: int = 5
-		if k in ["stun", "petrify"]:
+		if is_hard_cc_effect(f) or k == "petrify":
 			rank = 1
 		elif k in ["silence", "confusion", "taunt"]:
 			rank = 2
 		elif k == "mod" and String(f.get("stat", "")) == "heal_in":
 			rank = 3
-		elif k in ["bleed", "burn", "magma_scorch", "poison", "shock"]:
+		elif is_dot_effect(f):
 			rank = 4
 		ranked.append([rank, f])
 	ranked.sort_custom(func(x: Array, y: Array): return x[0] < y[0])
-	var removed: int = 0
+	var removed_list: Array = []
 	for entry in ranked:
-		if removed >= n:
+		if removed_list.size() >= n:
 			break
 		t["fx"].erase(entry[1])
-		removed += 1
-	if removed > 0:
+		removed_list.append(entry[1])
+	if not removed_list.is_empty():
 		float_text(popup_pos(t), "Giải hiệu ứng", Color(0.7, 1, 0.9), 18)
 		trigger_law_cleanse_passive(t)
-		trigger_reiju_cleanse_passive(int(t["team"]), removed)
-	return removed
+		trigger_reiju_cleanse_passive(int(t["team"]), removed_list.size())
+	return removed_list
+
+
+func cleanse_ordered(t: Dictionary, n: int) -> int:
+	return cleanse_ordered_list(t, n).size()
 
 
 func cleanse(t: Dictionary, n: int) -> void:
@@ -2196,6 +2471,41 @@ func cleanse_hard_cc(t: Dictionary, n: int) -> int:
 		float_text(popup_pos(t), "Giải khống chế", Color(0.7, 1, 0.9), 18)
 		trigger_law_cleanse_passive(t)
 	return removed
+
+
+func dispel_list(t: Dictionary, n: int, priority_defensive: bool = false) -> Array:
+	var ranked: Array = []
+	for f in t["fx"]:
+		if not is_dispellable_buff(f):
+			continue
+		var prio: int = 4
+		if priority_defensive:
+			var k: String = String(f.get("t", ""))
+			if k == "mod":
+				var st: String = String(f.get("stat", ""))
+				var pct: float = float(f.get("pct", 0.0))
+				if st in ["taken", "taken_phys", "taken_direct"] and pct < 0.0:
+					prio = 0
+				elif st == "def" and pct > 0.0:
+					prio = 1
+				elif st in ["effect_res", "evasion"] and pct > 0.0:
+					prio = 2
+			elif k in ["block", "guard"]:
+				prio = 1
+		ranked.append([prio, f])
+	if priority_defensive:
+		ranked.sort_custom(func(x: Array, y: Array): return x[0] < y[0])
+	var removed_list: Array = []
+	for entry in ranked:
+		if removed_list.size() >= n:
+			break
+		t["fx"].erase(entry[1])
+		removed_list.append(entry[1])
+	if not removed_list.is_empty():
+		float_text(popup_pos(t), "Xóa hiệu ứng có lợi", Color(1.0, 0.7, 0.35), 18)
+		if not action_summary.is_empty():
+			action_summary["dispelled_count"] = int(action_summary.get("dispelled_count", 0)) + removed_list.size()
+	return removed_list
 
 
 func dispel(t: Dictionary, n: int) -> void:
@@ -2241,7 +2551,7 @@ func dispel_garp_defensive(a: Dictionary, t: Dictionary) -> void:
 	float_text(popup_pos(t), "Phá %s" % String(removed.get("label", "hiệu ứng có lợi")), Color(1.0, 0.7, 0.35), 18)
 
 
-func detonate_dot(target: Dictionary, kind: String, label: String, color: Color) -> void:
+func detonate_dot(target: Dictionary, kind: String, label: String, color: Color) -> int:
 	for effect in target["fx"]:
 		if effect["t"] == kind:
 			var burst: int = int(effect.get("dmg", 0)) * int(effect.get("stacks", 1))
@@ -2251,7 +2561,8 @@ func detonate_dot(target: Dictionary, kind: String, label: String, color: Color)
 			effect["turns"] = int(effect.get("turns", 1)) - 1
 			if int(effect["turns"]) <= 0:
 				target["fx"].erase(effect)
-			return
+			return burst
+	return 0
 
 
 func unit_has_healing_skill(unit: Dictionary) -> bool:
@@ -2266,22 +2577,22 @@ func heal_unit(src: Dictionary, t: Dictionary, amount: float) -> int:
 		return 0
 	if amount <= 0.0:
 		return 0
-	var passive_heal_bonus: float = 0.15 if src["id"] == "marco" else 0.15 if src["id"] in ["chopper", "ivankov"] else 0.25 if src["id"] == "mansherry" else 0.2 if src["id"] == "shirahoshi" else 0.12 if src["id"] == "vivi" else 0.0
-	var vivi_trigger: bool = src["id"] == "vivi" and hp_frac(t) < 0.4 and int(src.get("vivi_shield_round", -1)) != current_round
-	var target_heal_in: float = fx_sum(t, "heal_in") - (0.25 if has_fx(t, "oden_scar") else 0.0)
+	var passive_heal_bonus: float = 0.15 if legacy(src, "marco") else 0.15 if (legacy(src, "chopper") or legacy(src, "ivankov")) else 0.25 if legacy(src, "mansherry") else 0.2 if legacy(src, "shirahoshi") else 0.12 if legacy(src, "vivi") else 0.0
+	var vivi_trigger: bool = legacy(src, "vivi") and hp_frac(t) < 0.4 and int(src.get("vivi_shield_round", -1)) != current_round
+	var target_heal_in: float = fx_sum(t, "heal_in") - (0.30 if has_fx(t, "oden_scar_draft") else 0.25 if has_fx(t, "oden_scar") else 0.0)
 	var amt = amount * (1.0 + passive_heal_bonus + fx_sum(src, "heal_out")) * maxf(0.0, 1.0 + target_heal_in) * BattleRules.heal_factor(self, int(t["team"]))
 	var gained = mini(int(amt), t["max_hp"] - t["hp"])
 	t["hp"] += gained
-	if gained > 0 and unit_has_healing_skill(src):
+	if gained > 0 and (is_draft(src) or unit_has_healing_skill(src)):
 		src["combat_stats"]["healing"] = int(src["combat_stats"].get("healing", 0)) + gained
-	if gained > 0 and src["id"] == "mansherry" and not bool(src.get("mansherry_hot_tick", false)):
+	if gained > 0 and legacy(src, "mansherry") and not bool(src.get("mansherry_hot_tick", false)):
 		add_fx(t, {"t": "heal_over_time", "pct": 0.1, "scale": "mag", "turns": 1, "source_uid": int(src["uid"]), "label": "Giọt lệ tiên"})
-	if gained > 0 and src["id"] == "ivankov":
+	if gained > 0 and legacy(src, "ivankov"):
 		var hormone_stacks: int = mini(3, int(t["stacks"].get("hormone", 0)) + 1)
 		t["stacks"]["hormone"] = hormone_stacks
 	if gained > 0 and vivi_trigger:
 		src["vivi_shield_round"] = current_round
-		add_shield(t, int(get_stat(src, "mag") * 0.3))
+		add_shield(t, int(attack_power(src, "mag") * 0.3))
 	refresh_unit(t)
 	float_text(popup_pos(t), "+%d" % gained, Color(0.4, 1.0, 0.5), 24)
 	return gained
@@ -2310,12 +2621,30 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 		var shield_impact: int = int(round(float(rem) * shield_damage_mult))
 		var absorbed = mini(t["shield"], shield_impact)
 		t["shield"] -= absorbed
+		if absorbed > 0 and not bool(opts.get("extra", false)) and source_uid >= 0 and not action_summary.is_empty() and int(action_summary.get("actor_uid", -1)) == source_uid:
+			var shield_src: Dictionary = find_unit(source_uid)
+			if not shield_src.is_empty() and int(shield_src["team"]) != int(t["team"]):
+				action_summary["shield_dmg_total"] = int(action_summary.get("shield_dmg_total", 0)) + absorbed
 		# Kabutowari's bonus improves shield impact; spillover remains bounded by base damage.
 		rem = maxi(0, int(rem) - int(round(float(absorbed) / shield_damage_mult)))
 		consume_shield_layers(t, absorbed, source_uid)
 	if not ignore_shield and source_uid >= 0:
 		for mirror in t["fx"]:
-			if mirror["t"] != "poison_mirror" or int(mirror.get("last_round", -1)) == current_round:
+			if mirror["t"] != "poison_mirror":
+				continue
+			if bool(mirror.get("draft_mirror", false)):
+				if bool(opts.get("extra", false)) or bool(opts.get("redirected", false)):
+					continue
+				var owner_u: Dictionary = find_unit(int(mirror.get("source_uid", -1)))
+				if owner_u.is_empty() or int(owner_u.get("mirror_trigger_round", -1)) == current_round:
+					continue
+				var attacker_u: Dictionary = find_unit(source_uid)
+				if not attacker_u.is_empty() and attacker_u["alive"] and int(attacker_u["team"]) != int(t["team"]):
+					owner_u["mirror_trigger_round"] = current_round
+					apply_status(owner_u, attacker_u, {"t": "poison", "turns": 2, "stacks": 1, "chance": float(mirror.get("chance", 0.85))})
+					break
+				continue
+			if int(mirror.get("last_round", -1)) == current_round:
 				continue
 			for attacker in units:
 				if int(attacker["uid"]) == source_uid and attacker["alive"]:
@@ -2323,13 +2652,14 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 					apply_status(t, attacker, {"t": "poison", "turns": 2, "stacks": 1})
 					break
 			break
-	if rem > 0 and t["id"] == "zoro":
+	if rem > 0 and legacy(t, "zoro"):
 		t["stacks"]["ashura"] = mini(3, stack(t, "ashura") + 1)
 		if t["stacks"]["ashura"] > 1:
 			float_text(popup_pos(t), "Ý chí x%d" % t["stacks"]["ashura"], Color(0.5, 1.0, 0.6), 16)
+	var was_lethal: bool = rem >= int(t["hp"]) and int(t["hp"]) > 0
 	if rem > 0:
 		rem = kit(t).before_hp_loss(self, t, rem, source_uid)
-	if rem > 0 and t["id"] == "marco" and int(t.get("phoenix_flames", 0)) > 0:
+	if rem > 0 and legacy(t, "marco") and int(t.get("phoenix_flames", 0)) > 0:
 		t["phoenix_flames"] -= 1
 		var phoenix_heal: int = int(round(float(rem) * 0.08))
 		rem = 0
@@ -2337,27 +2667,29 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 		var team_mates: Array = alive_units(int(t["team"]))
 		team_mates.erase(t)
 		if not team_mates.is_empty():
-			heal_unit(t, lowest_ratio(team_mates), get_stat(t, "mag") * 0.4)
+			heal_unit(t, lowest_ratio(team_mates), attack_power(t, "mag") * 0.4)
 		float_text(popup_pos(t), "Phoenix Flame", Color(0.4, 0.9, 1.0), 18)
-	if rem >= int(t["hp"]) and t["id"] == "zoro" and not t.get("saved_once", false):
+	if rem >= int(t["hp"]) and legacy(t, "zoro") and not t.get("saved_once", false):
 		t["saved_once"] = true
 		rem = maxi(0, int(t["hp"]) - 1)
 		t["energy"] = mini(100, int(t["energy"]) + 50)
 		cleanse(t, 99)
 		add_log("Zoro kích hoạt Unbreakable Will, giữ lại 1 HP!")
+	if was_lethal and rem < int(t["hp"]):
+		t["death_save_action_id"] = action_id
 	var hp_before_damage: int = int(t["hp"])
 	t["hp"] = maxi(0, t["hp"] - rem)
 	var hp_damage: int = maxi(0, hp_before_damage - int(t["hp"]))
 	if hp_damage > 0:
 		t["combat_stats"]["damage_taken"] = int(t["combat_stats"].get("damage_taken", 0)) + hp_damage
-		if t["id"] == "big_mom" and hp_frac(t) < 0.4 and not bool(t.get("big_mom_rage", false)):
+		if legacy(t, "big_mom") and hp_frac(t) < 0.4 and not bool(t.get("big_mom_rage", false)):
 			t["big_mom_rage"] = true
 			add_fx(t, {"t": "mod", "stat": "mag", "pct": 0.15, "turns": 999, "label": "Soul Rage · MAG+15%"})
 			add_fx(t, {"t": "mod", "stat": "def", "pct": 0.1, "turns": 999, "label": "Soul Rage · DEF+10%"})
 		for guardian in units:
-			if guardian["id"] == "chopper" and guardian["alive"] and int(guardian["team"]) == int(t["team"]) and int(guardian.get("guard_point_used", 0)) == 0 and hp_frac(t) < 0.4:
+			if legacy(guardian, "chopper") and guardian["alive"] and int(guardian["team"]) == int(t["team"]) and int(guardian.get("guard_point_used", 0)) == 0 and hp_frac(t) < 0.4:
 				guardian["guard_point_used"] = 1
-				add_shield(t, int(get_stat(guardian, "mag") * 1.1))
+				add_shield(t, int(attack_power(guardian, "mag") * 1.1))
 				add_fx(t, {"t": "mod", "stat": "def", "pct": 0.15, "turns": 2, "label": "Guard Point · DEF+15%"})
 				break
 		if source_uid >= 0:
@@ -2367,7 +2699,7 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 					break
 		if source_uid >= 0:
 			for source in units:
-				if int(source["uid"]) == source_uid and source["alive"] and source["id"] == "big_mom":
+				if int(source["uid"]) == source_uid and source["alive"] and legacy(source, "big_mom"):
 					heal_unit(source, source, float(hp_damage) * 0.05)
 					break
 	if hp_damage > 0 and was_alive:
@@ -2381,6 +2713,7 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 		return
 	if t["hp"] <= 0 and t["alive"]:
 		t["alive"] = false  # Quan trọng: loại khỏi đội sống và không chọn làm mục tiêu nữa.
+		t["killed_by_uid"] = source_uid
 		for visual_key in ["kaido_burn_fx", "kaido_guard_fx", "kaido_passive_fx"]:
 			var visual = t.get(visual_key, null)
 			if visual is Node2D and is_instance_valid(visual):
@@ -2393,7 +2726,7 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 		trigger_enemy_death_passives(t)
 		t["shield_layers"] = []
 		kit(t).on_death(self, t)
-		if t["id"] == "law":
+		if legacy(t, "law"):
 			var aura_prefix: String = "ROOM"
 			for ally in units:
 				if int(ally["team"]) != int(t["team"]):
@@ -2401,7 +2734,7 @@ func apply_damage(t: Dictionary, amount: int, ignore_shield: bool, source_uid: i
 				for effect in ally["fx"].duplicate():
 					if String(effect.get("label", "")).begins_with(aura_prefix):
 						ally["fx"].erase(effect)
-		if t["id"] == "marco":
+		if legacy(t, "marco"):
 			var share_damage: int = int(round(float(amount) * 0.3 / maxi(1, alive_units(1 - int(t["team"])).size())))
 			for enemy in alive_units(1 - int(t["team"])):
 				apply_damage(enemy, share_damage, true, int(t["uid"]))
@@ -2466,7 +2799,7 @@ func revive_ally(src: Dictionary, hp_pct: float, once: bool = true) -> bool:
 		death_tween.kill()
 	target["alive"] = true
 	target["hp"] = maxi(1, int(round(float(target["max_hp"]) * maxf(0.0, hp_pct))))
-	if unit_has_healing_skill(src):
+	if is_draft(src) or unit_has_healing_skill(src):
 		src["combat_stats"]["healing"] = int(src["combat_stats"].get("healing", 0)) + int(target["hp"])
 	target["shield"] = 0
 	for effect in target["fx"].duplicate():
@@ -2489,9 +2822,46 @@ func revive_ally(src: Dictionary, hp_pct: float, once: bool = true) -> bool:
 	return true
 
 
+## Hồi sinh đúng một đồng đội đã gục với lượng HP xác định (không khôi phục quyền chống chí tử/nội tại 1 lần/trận).
+func revive_specific_ally(src: Dictionary, target: Dictionary, hp_amount: float, once: bool = true) -> bool:
+	if once and bool(src.get("revive_used", false)):
+		return false
+	if target.is_empty() or bool(target["alive"]) or int(target["team"]) != int(src["team"]):
+		return false
+	var death_tween = target.get("death_tween")
+	if death_tween is Tween and death_tween.is_running():
+		death_tween.kill()
+	target["alive"] = true
+	var revived_hp: int = clampi(int(round(hp_amount * BattleRules.heal_factor(self, int(target["team"])))), 1, int(target["max_hp"]))
+	target["hp"] = revived_hp
+	target["energy"] = 0
+	if is_draft(src) or unit_has_healing_skill(src):
+		src["combat_stats"]["healing"] = int(src["combat_stats"].get("healing", 0)) + revived_hp
+	target["shield"] = 0
+	target["shield_layers"] = []
+	for effect in target["fx"].duplicate():
+		if is_negative(effect):
+			target["fx"].erase(effect)
+	target["node"].visible = true
+	target["node"].position = target["home"]
+	target["node"].rotation = 0.0
+	target["node"].scale = Vector2.ONE
+	target["node"].modulate.a = 1.0
+	if once:
+		src["revive_used"] = true
+	refresh_unit(target)
+	if src["id"] == "marco":
+		spawn_marco_ally_pulse(target)
+	else:
+		spawn_skill_vfx(unit_center(target), "heal", Color(0.4, 0.9, 1.0, 0.95), 110.0, 0.65)
+	float_text(popup_pos(target), "HỒI SINH!", Color(0.5, 1.0, 0.9), 26)
+	add_log("%s hồi sinh %s với %d HP!" % [src["name"], target["name"], revived_hp])
+	return true
+
+
 func trigger_doflamingo_thread(team: int) -> void:
 	for unit in units:
-		if unit["id"] == "doflamingo" and unit["alive"] and int(unit["team"]) == team:
+		if legacy(unit, "doflamingo") and unit["alive"] and int(unit["team"]) == team:
 			unit["stacks"]["awakening_thread"] = mini(4, int(unit["stacks"].get("awakening_thread", 0)) + 1)
 			return
 
@@ -2500,19 +2870,19 @@ func trigger_enemy_death_passives(victim: Dictionary) -> void:
 	for unit in units:
 		if not unit["alive"] or int(unit["team"]) == int(victim["team"]):
 			continue
-		if unit["id"] == "teach":
+		if legacy(unit, "teach"):
 			var core: int = int(unit["stacks"].get("darkness_core", 0))
 			if core < 3:
 				unit["stacks"]["darkness_core"] = core + 1
 				unit["mag"] += int(round(float(get_stat(victim, "mag")) * 0.15))
 				float_text(popup_pos(unit), "Darkness Core x%d" % (core + 1), Color(0.55, 0.4, 0.9), 18)
-		elif unit["id"] == "shanks":
+		elif legacy(unit, "shanks"):
 			grant_self_energy(unit, 25)
 
 
 func trigger_reiju_cleanse_passive(team: int, removed: int) -> void:
 	for reiju in units:
-		if reiju["id"] != "reiju" or not reiju["alive"] or int(reiju["team"]) != team:
+		if not legacy(reiju, "reiju") or not reiju["alive"] or int(reiju["team"]) != team:
 			continue
 		var used: int = int(reiju.get("reiju_cleanse_energy", 0))
 		var gain: int = mini(removed * 4, 12 - used)
@@ -2525,7 +2895,7 @@ func trigger_reiju_cleanse_passive(team: int, removed: int) -> void:
 
 func trigger_shirahoshi_oath(team: int) -> void:
 	for princess in units:
-		if princess["id"] != "shirahoshi" or not princess["alive"] or int(princess["team"]) != team:
+		if not legacy(princess, "shirahoshi") or not princess["alive"] or int(princess["team"]) != team:
 			continue
 		var oath: int = int(princess["stacks"].get("sea_king_oath", 0))
 		if oath < 3:
@@ -2534,24 +2904,24 @@ func trigger_shirahoshi_oath(team: int) -> void:
 			princess["stacks"]["sea_king_oath"] = 0
 			princess["sea_oath_last_round"] = current_round
 			for ally in alive_units(team):
-				heal_unit(princess, ally, get_stat(princess, "mag") * 0.7)
+				heal_unit(princess, ally, attack_power(princess, "mag") * 0.7)
 			princess["energy"] = mini(100, int(princess["energy"]) + 15)
 			add_log("Lời Thề Hải Vương hồi phục toàn đội!")
 
 
 func trigger_law_cleanse_passive(target: Dictionary) -> void:
 	for law in units:
-		if law["id"] != "law" or not law["alive"] or int(law["team"]) != int(target["team"]):
+		if not legacy(law, "law") or not law["alive"] or int(law["team"]) != int(target["team"]):
 			continue
 		if int(target.get("last_law_shield_round", -1)) == current_round:
 			return
 		target["last_law_shield_round"] = current_round
-		add_shield(target, int(get_stat(law, "mag") * 0.45))
+		add_shield(target, int(attack_power(law, "mag") * 0.45))
 		return
 
 
 func on_crit(a: Dictionary) -> void:
-	if a["id"] == "shanks":
+	if legacy(a, "shanks"):
 		a["stacks"]["haki"] = mini(4, stack(a, "haki") + 1)
 		float_text(popup_pos(a), "Haki x%d" % stack(a, "haki"), Color(1, 0.4, 0.4), 16)
 
@@ -2568,29 +2938,43 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 
 	# Né tránh
 	if not is_extra:
-		var ev: float = clampf(get_stat(t, "evasion") - get_stat(a, "accuracy") + (0.22 if t["id"] == "buggy" else 0.0), 0.0, 0.8)
+		var ev: float = clampf(get_stat(t, "evasion") - get_stat(a, "accuracy") + (0.22 if legacy(t, "buggy") else 0.0), 0.0, 0.8)
 		if ev > 0.0 and rng.randf() < ev:
 			float_text(popup_pos(t), "NÉ!", Color(0.6, 0.9, 1.0), 26)
-			if t["id"] == "buggy":
+			if legacy(t, "buggy"):
 				if int(t.get("buggy_energy_round", -1)) != current_round:
 					t["buggy_energy_round"] = current_round
 					t["energy"] = mini(100, int(t["energy"]) + 10)
 				try_buggy_dodge_counter(t, a)
 				refresh_unit(t)
+			kit(t).on_dodge(self, a, t, opts)
+			if not bool(opts.get("zoro_followup", false)) and not action_summary.is_empty() and int(action_summary.get("actor_uid", -1)) == int(a["uid"]):
+				action_summary["dodged_actor"] = true
 			try_dodge_counter(t, a)
 			return 0
 
-	var power = float(opts.get("power_snapshot", get_stat(a, stat_key))) * mult
-	var def_eff = get_stat(t, "def") * (1.0 - clampf(ign, 0.0, 0.9))
+	var out_mod: Dictionary = kit(a).modify_outgoing(self, a, t, opts)
+	if float(out_mod.get("shield_damage_mult", 1.0)) > float(opts.get("shield_damage_mult", 1.0)):
+		opts = opts.duplicate()
+		opts["shield_damage_mult"] = float(out_mod["shield_damage_mult"])
+	var eff_ign: float = ign + float(out_mod.get("ignore_def", 0.0))
+	var base_power: float = float(out_mod["power_snapshot"]) if out_mod.has("power_snapshot") else float(opts.get("power_snapshot", attack_power(a, stat_key)))
+	var power = base_power * mult * float(out_mod.get("mult_scale", 1.0))
+	var def_eff = get_stat(t, "def") * (1.0 - clampf(eff_ign, 0.0, 0.9))
 	var dmg = power * (1.0 - def_eff / (def_eff + 4000.0))
-	var dealt = 1.0 + fx_sum(a, "dealt") + 0.05 * stack(a, "haki")
+	var dealt = 1.0 + fx_sum(a, "dealt") + (fx_sum(a, "dealt_direct") if not is_extra else 0.0) + 0.05 * stack(a, "haki") + float(out_mod.get("dealt", 0.0))
+	if not is_extra:
+		for ally_owner in units:
+			if int(ally_owner["team"]) == int(a["team"]) and int(ally_owner["uid"]) != int(a["uid"]):
+				var ally_mod: Dictionary = kit(ally_owner).modify_ally_outgoing(self, ally_owner, a, t, opts)
+				dealt += float(ally_mod.get("dealt", 0.0))
 	var taken = 1.0 + fx_sum(t, "taken")
 	# Che chắn: hàng sau nhận ít sát thương hơn khi hàng trước của đội còn người (trừ đòn xuyên hàng).
 	if not is_front_slot(int(t.get("slot", 0))) and not bool(opts.get("pierce", false)) and has_frontline(int(t["team"])):
 		taken -= BACKROW_COVER
 	if not is_extra and not bool(opts.get("redirected", false)):
 		taken += fx_sum(t, "taken_direct")
-	if t["id"] == "buggy" and bool(opts.get("single_target_action", false)):
+	if legacy(t, "buggy") and bool(opts.get("single_target_action", false)):
 		taken -= 0.15
 	taken += kit(t).taken_bonus(self, a, t, opts)
 	if stat_key == "atk":
@@ -2598,10 +2982,24 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 	dmg *= maxf(dealt, 0.1) * maxf(taken, 0.1) * BattleRules.damage_factor(self, opts, t, a)
 
 	var crit = false
-	var crit_chance: float = clampf(float(opts.get("crit_snapshot", get_stat(a, "crit"))) + float(opts.get("crit_chance_bonus", 0.0)), 0.0, 1.0)
-	if bool(opts.get("force_crit", false)) or rng.randf() < crit_chance:
+	var crit_aura_rate := 0.0
+	var crit_aura_dmg := 0.0
+	if not is_extra:
+		var crit_target: Dictionary = t
+		var blk_check: Dictionary = find_block_interceptor(t, opts)
+		if blk_check.has("protector"):
+			crit_target = blk_check["protector"]
+		for aura_u in units:
+			if aura_u["alive"] and int(aura_u["team"]) == int(crit_target["team"]):
+				var cm: Dictionary = kit(aura_u).modify_ally_incoming_crit(self, aura_u, a, crit_target, opts)
+				crit_aura_rate += float(cm.get("crit", 0.0))
+				crit_aura_dmg += float(cm.get("crit_dmg", 0.0))
+	var base_crit: float = float(out_mod["crit_snapshot"]) if out_mod.has("crit_snapshot") else float(opts.get("crit_snapshot", get_stat(a, "crit")))
+	var crit_chance: float = clampf(base_crit + float(opts.get("crit_chance_bonus", 0.0)) + float(out_mod.get("crit", 0.0)) + crit_aura_rate, 0.0, 1.0)
+	if bool(opts.get("force_crit", false)) or bool(out_mod.get("force_crit", false)) or rng.randf() < crit_chance:
 		crit = true
-		dmg *= maxf(1.0, float(opts.get("crit_dmg_snapshot", get_stat(a, "crit_dmg"))) + float(opts.get("crit_dmg_bonus", 0.0)))
+		var base_cdmg: float = float(out_mod["crit_dmg_snapshot"]) if out_mod.has("crit_dmg_snapshot") else float(opts.get("crit_dmg_snapshot", get_stat(a, "crit_dmg")))
+		dmg *= maxf(1.0, base_cdmg + float(opts.get("crit_dmg_bonus", 0.0)) + float(out_mod.get("crit_dmg", 0.0)) + crit_aura_dmg)
 		on_crit(a)
 	# flat_bonus: sát thương cộng thêm cố định (không nhân chí mạng), vẫn chịu DEF và các hệ số tăng/giảm sát thương.
 	if opts.has("flat_bonus"):
@@ -2642,9 +3040,14 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 	if final_dmg <= 0:
 		return 0
 	# Đồng đội của t có thể hóa giải bớt phần t phải nhận (trước Lá Chắn), ví dụ Hải Lưu Bảo Hộ của Jinbei.
+	# (Đồng đội bản nháp đã chạy trước Hộ vệ ở redirect_damage.)
 	for ally in units:
-		if ally["alive"] and int(ally["team"]) == int(t["team"]) and int(ally["uid"]) != int(t["uid"]):
+		if ally["alive"] and not is_draft(ally) and int(ally["team"]) == int(t["team"]) and int(ally["uid"]) != int(t["uid"]):
 			final_dmg = kit(ally).modify_ally_incoming(self, ally, a, t, final_dmg, opts)
+	if not is_extra and not bool(opts.get("redirected", false)):
+		for aura_u in units:
+			if aura_u["alive"] and int(aura_u["team"]) == int(t["team"]):
+				final_dmg = kit(aura_u).modify_ally_post_redirect(self, aura_u, a, t, final_dmg, opts)
 	final_dmg = kit(t).modify_incoming(self, a, t, final_dmg, opts)
 	var hp_before_direct: int = int(t["hp"])
 	apply_damage(t, final_dmg, false, int(a["uid"]), opts)
@@ -2653,8 +3056,20 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 		kit(t).after_direct_hp_loss(self, a, t, actual_hp_loss, opts)
 		kit(a).after_direct_hp_loss(self, a, t, actual_hp_loss, opts)
 		BattleRules.on_hit_landed(self, a, actual_hp_loss, opts)
+		if not bool(opts.get("zoro_followup", false)) and not action_summary.is_empty():
+			var hl: Dictionary = action_summary.get("hp_lost_by_uid", {})
+			hl[int(t["uid"])] = int(hl.get(int(t["uid"]), 0)) + actual_hp_loss
+			action_summary["hp_lost_by_uid"] = hl
 	kit(t).after_hit_taken(self, a, t, final_dmg, old_shield, opts)
-	if a["id"] == "garp" and not is_extra and ((old_shield > 0 and int(t["shield"]) <= 0) or not t["alive"]):
+	if final_dmg > 0 and not is_extra and not bool(opts.get("redirected", false)):
+		if not bool(opts.get("zoro_followup", false)) and not action_summary.is_empty() and int(action_summary.get("actor_uid", -1)) == int(a["uid"]) and int(t["team"]) != int(a["team"]):
+			action_summary["had_direct_hit"] = true
+		var k_a: CharacterKit = kit(a)
+		if k_a.has_method("on_hit_dealt"):
+			var dealt_opts: Dictionary = opts.duplicate()
+			dealt_opts["target_old_shield"] = old_shield
+			k_a.call("on_hit_dealt", self, a, t, final_dmg, dealt_opts)
+	if legacy(a, "garp") and not is_extra and ((old_shield > 0 and int(t["shield"]) <= 0) or not t["alive"]):
 		# Attribute qualifying events to this cast; the passive pays out only once after it resolves.
 		a["garp_qualified_action_id"] = action_id
 	if crit:
@@ -2676,7 +3091,8 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 		# Phản đòn hoặc đòn kết liễu: chỉ nhấp nháy
 		flash(t)
 
-	t["energy"] = mini(100, t["energy"] + 10)
+	if not bool(opts.get("no_hit_energy", false)) and not bool(out_mod.get("no_hit_energy", false)):
+		t["energy"] = mini(100, t["energy"] + 10)
 	refresh_unit(t)
 
 	if not is_extra:
@@ -2687,7 +3103,7 @@ func deal_damage(a: Dictionary, t: Dictionary, stat_key: String, mult: float, ig
 # Phản ứng sau khi t bị a đánh trúng
 func react_to_hit(a: Dictionary, t: Dictionary, dmg: int) -> void:
 	# Reiju: 25% gây độc khi đánh trúng
-	if a["id"] == "reiju" and t["alive"] and rng.randf() < 0.25:
+	if legacy(a, "reiju") and t["alive"] and rng.randf() < 0.25:
 		apply_poison(a, t, 1)
 	if not t["alive"]:
 		return
@@ -2737,15 +3153,15 @@ func skill_mult(u: Dictionary, t: Dictionary, sk: Dictionary, base: float) -> fl
 		if bonus.has("per_hit"):
 			var per_hit: Array = bonus["per_hit"]
 			bonus_pct = float(per_hit[clampi(cast_hit_index, 0, per_hit.size() - 1)])
-		var bonus_damage: float = get_stat(u, String(bonus["stat"])) * bonus_pct
+		var bonus_damage: float = attack_power(u, String(bonus["stat"])) * bonus_pct
 		if String(bonus["stat"]) == "max_hp":
 			var hp_bonus_cap: float = get_stat(u, "atk") * float(sk.get("max_hp_bonus_cap_atk", 0.7))
 			bonus_damage = minf(bonus_damage, hp_bonus_cap)
-		m += bonus_damage / maxf(1.0, get_stat(u, main_stat))
+		m += bonus_damage / maxf(1.0, attack_power(u, main_stat))
 	if sk.has("bonus_target_max_hp_pct"):
 		var target_hp_bonus: float = float(t["max_hp"]) * float(sk["bonus_target_max_hp_pct"])
 		target_hp_bonus = minf(target_hp_bonus, get_stat(u, "atk") * float(sk.get("max_hp_bonus_cap_atk", 0.7)))
-		m += target_hp_bonus / maxf(1.0, get_stat(u, String(u["main"])))
+		m += target_hp_bonus / maxf(1.0, attack_power(u, String(u["main"])))
 	if sk.has("bonus_if") and has_fx(t, sk["bonus_if"]["if"]):
 		m *= 1.0 + float(sk["bonus_if"]["pct"])
 	if sk.get("bonus_if_shielded", 0.0) > 0.0 and int(t.get("shield", 0)) > 0:
@@ -2758,20 +3174,20 @@ func skill_mult(u: Dictionary, t: Dictionary, sk: Dictionary, base: float) -> fl
 		m *= 1.0 + float(sk["flame_bonus"]) * stack(u, "flame")
 	if sk.has("missing_hp_bonus"):
 		m *= 1.0 + float(sk["missing_hp_bonus"]) * (1.0 - hp_frac(u)) * 100.0
-	if u["id"] == "boa_hancock" and has_fx(t, "stun"):
+	if legacy(u, "boa_hancock") and has_fx(t, "stun"):
 		m *= 1.15
-	if u["id"] == "whitebeard" and String(sk.get("_key", "")) == "ult":
+	if legacy(u, "whitebeard") and String(sk.get("_key", "")) == "ult":
 		var hp_pct_at_cast: float = float(u.get("whitebeard_ult_hp_pct", hp_frac(u))) * 100.0
 		var lost_hp_steps: int = maxi(0, floori((100.0 - hp_pct_at_cast) / 3.0 + 0.00001))
 		return 1.5 * (1.0 + 0.1 * float(lost_hp_steps)) * float(u.get("repeat_ult_scale", 1.0))
 	var tiered: float = m * tier_skill_multiplier(u) * float(sk.get("_runtime_damage_scale", 1.0))
 	if String(sk.get("target", "")).begins_with("enemy_") and String(sk.get("target", "")) == "enemy_all":
-		var target_count: int = int(u.get("garp_enemy_count_at_cast_start", 0)) if u["id"] == "garp" else alive_units(1 - int(u["team"])).size()
+		var target_count: int = int(u.get("garp_enemy_count_at_cast_start", 0)) if legacy(u, "garp") else (int(action_summary.get("enemy_count_at_start", alive_units(1 - int(u["team"])).size())) if is_draft(u) else alive_units(1 - int(u["team"])).size())
 		if target_count >= 5:
-			var has_dot_or_utility: bool = not sk.get("on_hit", []).is_empty() or sk.has("enemy_fx")
+			var has_dot_or_utility: bool = not sk.get("on_hit", []).is_empty() or sk.has("enemy_fx") or bool(sk.get("has_utility", false))
 			tiered *= 0.48 if has_dot_or_utility else 0.62
 	var cap: float = 1.5 if String(sk.get("_key", "")) == "s1" else 2.1 if String(sk.get("_key", "")) == "s2" else 4.2
-	return tiered if u["id"] in ["garp", "oden"] or (u["id"] == "whitebeard" and String(sk.get("_key", "")) == "ult") else minf(tiered, cap)
+	return tiered if u["id"] in ["garp", "oden"] or (legacy(u, "whitebeard") and String(sk.get("_key", "")) == "ult") else minf(tiered, cap)
 
 
 # ======================================================================
@@ -2780,51 +3196,51 @@ func skill_mult(u: Dictionary, t: Dictionary, sk: Dictionary, base: float) -> fl
 func apply_start_passives() -> void:
 	for u in units:
 		kit(u).on_battle_start(self, u)
-		if u["id"] == "shanks":
+		if legacy(u, "shanks"):
 			add_fx(u, {"t": "mod", "stat": "accuracy", "pct": 0.15, "turns": 999, "hidden": true, "label": "Chính xác+15%"})
 			add_log("Haki Bá Vương của Shanks làm đối thủ run sợ!")
 			for e in units:
 				if e["team"] != u["team"]:
 					add_fx(e, {"t": "mod", "stat": "atk", "pct": -0.1, "turns": 2, "label": "ATK-10%"})
 					add_fx(e, {"t": "mod", "stat": "mag", "pct": -0.1, "turns": 2, "label": "MAG-10%"})
-		elif u["id"] == "marco":
+		elif legacy(u, "marco"):
 			u["phoenix_flames"] = 3
-		elif u["id"] == "reiju":
+		elif legacy(u, "reiju"):
 			add_fx(u, {"t": "poison_immune", "turns": 999, "hidden": true, "label": "Miễn nhiễm độc"})
 			for ally in units:
 				if int(ally["team"]) == int(u["team"]):
 					add_fx(ally, {"t": "mod", "stat": "effect_res", "pct": 0.1, "turns": 999, "hidden": true, "label": "Kháng hiệu ứng+10% · Reiju"})
-		elif u["id"] == "shirahoshi":
+		elif legacy(u, "shirahoshi"):
 			u["stacks"]["sea_king_oath"] = 1
-		elif u["id"] == "mihawk":
+		elif legacy(u, "mihawk"):
 			add_fx(u, {"t": "mod", "stat": "crit", "pct": 0.15, "turns": 999, "hidden": true, "label": "Chí mạng+15%"})
-		elif u["id"] == "dragon":
+		elif legacy(u, "dragon"):
 			for ally in units:
 				if int(ally["team"]) == int(u["team"]):
 					add_fx(ally, {"t": "mod", "stat": "atk", "pct": 0.08, "turns": 999, "hidden": true, "label": "Cách mạng · ATK+8%"})
 					add_fx(ally, {"t": "mod", "stat": "spd", "pct": 0.08, "turns": 999, "hidden": true, "label": "Cách mạng · SPD+8%"})
-		elif u["id"] == "big_mom":
+		elif legacy(u, "big_mom"):
 			u["max_hp"] = int(round(float(u["max_hp"]) * 1.08))
 			u["hp"] = u["max_hp"]
-		elif u["id"] == "law":
+		elif legacy(u, "law"):
 			for ally in units:
 				if ally["team"] == u["team"]:
 					add_fx(ally, {"t": "mod", "stat": "effect_res", "pct": 0.1, "turns": 999, "hidden": true, "label": "ROOM · Kháng+10%"})
 					add_fx(ally, {"t": "mod", "stat": "heal_in", "pct": 0.1, "turns": 999, "hidden": true, "label": "ROOM · Hồi phục+10%"})
-		elif u["id"] == "rayleigh":
+		elif legacy(u, "rayleigh"):
 			add_fx(u, {"t": "mod", "stat": "crit", "pct": 0.12, "turns": 999, "hidden": true, "label": "Crit Rate+12%"})
 			add_fx(u, {"t": "mod", "stat": "accuracy", "pct": 0.15, "turns": 999, "hidden": true, "label": "Chính xác+15%"})
-		elif u["id"] == "kizaru":
+		elif legacy(u, "kizaru"):
 			add_fx(u, {"t": "mod", "stat": "spd", "pct": 0.12, "turns": 999, "hidden": true, "label": "SPD+12%"})
-		elif u["id"] == "enel":
+		elif legacy(u, "enel"):
 			add_fx(u, {"t": "mod", "stat": "spd", "pct": 0.15, "turns": 999, "hidden": true, "label": "Mantra · SPD+15%"})
 			add_fx(u, {"t": "mod", "stat": "evasion", "pct": 0.1, "turns": 999, "hidden": true, "label": "Mantra · Né+10%"})
-		elif u["id"] == "magellan":
+		elif legacy(u, "magellan"):
 			add_fx(u, {"t": "mod", "stat": "mag", "pct": 0.12, "turns": 999, "hidden": true, "label": "MAG+12%"})
-		elif u["id"] == "teach":
+		elif legacy(u, "teach"):
 			add_fx(u, {"t": "mod", "stat": "mag", "pct": 0.12, "turns": 999, "hidden": true, "label": "MAG+12%"})
 			add_fx(u, {"t": "mod", "stat": "effect_res", "pct": 0.1, "turns": 999, "hidden": true, "label": "Kháng hiệu ứng+10%"})
-		elif u["id"] == "aokiji":
+		elif legacy(u, "aokiji"):
 			u["freeze_immune"] = true
 
 
@@ -2833,9 +3249,10 @@ func run_battle() -> void:
 	while round_num <= MAX_ROUNDS or _is_training():
 		current_round = round_num
 		for unit in units:
+			unit["acted_this_round"] = false
 			unit["reiju_energy_this_round"] = 0
 			unit["venom_core_triggers_round"] = 0
-			if unit["id"] == "marco" and round_num > 1 and unit["alive"]:
+			if legacy(unit, "marco") and round_num > 1 and unit["alive"]:
 				unit["phoenix_flames"] = mini(3, int(unit.get("phoenix_flames", 0)) + 1)
 			unit["reiju_cleanse_energy"] = 0
 			unit["external_energy_round"] = 0
@@ -2843,7 +3260,7 @@ func run_battle() -> void:
 			unit["redirect_counts"] = {}
 			kit(unit).on_round_start(self, unit, round_num)
 		for dragon in units:
-			if dragon["id"] == "dragon" and dragon["alive"]:
+			if legacy(dragon, "dragon") and dragon["alive"]:
 				var dragon_allies: Array = alive_units(int(dragon["team"]))
 				if not dragon_allies.is_empty():
 					var priority_ally: Dictionary = dragon_allies[0]
@@ -2854,19 +3271,7 @@ func run_battle() -> void:
 		add_log("--- Lượt %d ---" % round_num)
 		rounds_played = round_num
 		BattleRules.on_round_start(self, round_num)
-		var order = units.filter(func(x): return x["alive"])
-		# Nhanh hơn đi trước (SPD thực tế, đã tính buff/debuff ở đầu hiệp); cùng tốc độ thì theo uid.
-		var turn_speed := {}
-		for x in order:
-			turn_speed[int(x["uid"])] = get_stat(x, "spd")
-		order.sort_custom(func(a, b):
-			var spd_a: float = turn_speed[int(a["uid"])]
-			var spd_b: float = turn_speed[int(b["uid"])]
-			if not is_equal_approx(spd_a, spd_b):
-				return spd_a > spd_b
-			return int(a["uid"]) < int(b["uid"])
-		)
-		for u in order:
+		for u in turn_order(round_num):
 			if not u["alive"]:
 				continue
 			if team_alive(0) == 0 or team_alive(1) == 0:
@@ -2889,6 +3294,36 @@ func run_battle() -> void:
 		show_battle_rewards("draw")
 
 
+## Thứ tự lượt của một hiệp:
+##  1. SPD thực tế cao hơn (đã tính buff/debuff ở đầu hiệp).
+##  2. Hòa SPD: lực chiến lúc vào trận cao hơn (gồm cấp, sao, trang bị, hệ số địch).
+##  3. Vẫn hòa (thường là cùng nhân vật ở hai đội): ai vào đội sớm hơn; cùng thứ tự thì hai đội
+##     thay nhau đi trước mỗi hiệp, đội mở đầu suy từ seed. Không dùng rng để giữ nguyên chuỗi ngẫu nhiên.
+func turn_order(round_num: int) -> Array:
+	var first_team: int = posmod(hash(battle_seed) + round_num, 2)
+	var keys := {}
+	var joined := [0, 0]
+	for x in units:
+		var team: int = int(x["team"])
+		keys[int(x["uid"])] = {
+			"spd": get_stat(x, "spd"),
+			"cp": int(x["entry_cp"]),
+			"entry": int(joined[team]) * 2 + (0 if team == first_team else 1),
+		}
+		joined[team] += 1
+	var order: Array = units.filter(func(x): return x["alive"])
+	order.sort_custom(func(a, b):
+		var key_a: Dictionary = keys[int(a["uid"])]
+		var key_b: Dictionary = keys[int(b["uid"])]
+		if not is_equal_approx(key_a["spd"], key_b["spd"]):
+			return key_a["spd"] > key_b["spd"]
+		if key_a["cp"] != key_b["cp"]:
+			return key_a["cp"] > key_b["cp"]
+		return key_a["entry"] < key_b["entry"]
+	)
+	return order
+
+
 func take_turn(u: Dictionary) -> void:
 	if _is_training() and int(u["team"]) == 1:
 		await _pause(0.2)
@@ -2896,6 +3331,7 @@ func take_turn(u: Dictionary) -> void:
 	current_uid = u["uid"]
 	if team_alive(1 - u["team"]) == 0:
 		return
+	u["acted_this_round"] = true
 	u["energy"] = mini(100, u["energy"] + 25 + BattleRules.turn_energy(self))
 	for k in ["s1", "s2"]:
 		if u["cd"][k] > 0:
@@ -2910,6 +3346,8 @@ func take_turn(u: Dictionary) -> void:
 		float_text(popup_pos(u), "Choáng!", Color(1, 1, 0.3), 28)
 		add_log("%s bị choáng, mất lượt!" % u["name"])
 		trigger_doflamingo_thread(1 - int(u["team"]))
+		for listener in units:
+			kit(listener).on_hard_cc_turn_lost(self, listener, u)
 		await _pause(0.6)
 		end_turn(u)
 		return
@@ -2958,6 +3396,9 @@ func end_turn(u: Dictionary) -> void:
 		u["petrify_immune_turns"] -= 1
 	if int(u.get("cc_immunity_turns", 0)) > 0:
 		u["cc_immunity_turns"] -= 1
+	# Chỉ bản nháp: bản thật (Râu Trắng) vẫn kiểm tra ở cuối hành động như cũ.
+	if u["alive"] and is_draft(u):
+		kit(u).on_passive_check(self, u)
 	if has_fx(u, "burn"):
 		attach_kaido_aura(u, "kaido_burn", 4)
 	elif u.get("kaido_burn_fx") is Node2D and is_instance_valid(u["kaido_burn_fx"]):
@@ -2976,10 +3417,11 @@ func tick_dots(u: Dictionary) -> void:
 					source = candidate
 					break
 			if u["alive"]:
-				if source["id"] == "mansherry" and String(f.get("label", "")) == "Giọt lệ tiên":
+				if legacy(source, "mansherry") and String(f.get("label", "")) == "Giọt lệ tiên":
 					source["mansherry_hot_tick"] = true
-				heal_unit(source, u, get_stat(source, String(f.get("scale", "mag"))) * float(f.get("pct", 0.0)))
-				if source["id"] == "mansherry" and String(f.get("label", "")) == "Giọt lệ tiên":
+				var hot_amount: float = float(f["fixed_amount"]) if f.has("fixed_amount") else attack_power(source, String(f.get("scale", "mag"))) * float(f.get("pct", 0.0))
+				heal_unit(source, u, hot_amount)
+				if legacy(source, "mansherry") and String(f.get("label", "")) == "Giọt lệ tiên":
 					source["mansherry_hot_tick"] = false
 		if f["t"] == "bleed" or f["t"] == "burn" or f["t"] == "magma_scorch" or f["t"] == "poison" or f["t"] == "shock":
 			var source: Dictionary = u
@@ -2988,16 +3430,47 @@ func tick_dots(u: Dictionary) -> void:
 					source = candidate
 					break
 			var dmg: int = int(f["dmg"]) * int(f.get("stacks", 1))
-			if f["t"] == "poison":
-				if source["id"] == "magellan":
+			var dot_kind: String = String(f["t"])
+			if dot_kind == "poison":
+				if legacy(source, "magellan"):
 					var triggers: int = int(source.get("venom_core_triggers_round", 0))
 					if triggers < 2:
 						source["venom_core_triggers_round"] = triggers + 1
 						source["stacks"]["venom_core"] = mini(4, int(source["stacks"].get("venom_core", 0)) + 1)
 					dmg = int(round(float(dmg) * get_stat(source, "poison_out")))
-			if f["t"] in ["bleed", "poison"]:
+				# Hỗ trợ kit nháp nhân sát thương riêng cho các tầng độc của mình.
+				var p_srcs: Array = Array(f.get("sources", []))
+				if not p_srcs.is_empty():
+					var base_per_stack: int = int(f["dmg"])
+					var total_scaled: int = 0
+					for s_uid in p_srcs:
+						var su: Dictionary = find_unit(int(s_uid))
+						if not su.is_empty():
+							total_scaled += kit(su).modify_dot_damage(self, su, u, dot_kind, base_per_stack)
+						else:
+							total_scaled += base_per_stack
+					if not legacy(source, "magellan"):
+						dmg = total_scaled
+			else:
+				dmg = kit(source).modify_dot_damage(self, source, u, dot_kind, dmg)
+			if dot_kind in ["bleed", "poison"]:
 				trigger_doflamingo_thread(int(source["team"]))
 			apply_damage(u, dmg, true, int(source.get("uid", -1)))
+			# Thông báo on_dot_tick cho từng chủ nguồn (với Poison: mọi chủ nguồn còn tầng trong f["sources"]).
+			if dot_kind == "poison" and not Array(f.get("sources", [])).is_empty():
+				var notified := {}
+				for s_uid in Array(f.get("sources", [])):
+					var suid: int = int(s_uid)
+					if notified.has(suid):
+						continue
+					notified[suid] = true
+					var su: Dictionary = find_unit(suid)
+					if not su.is_empty():
+						kit(su).on_dot_tick(self, su, u, dot_kind, dmg)
+			else:
+				kit(source).on_dot_tick(self, source, u, dot_kind, dmg)
+			for listener in units:
+				kit(listener).on_unit_dot_tick(self, listener, u, dot_kind, dmg)
 			var col = Color(1, 0.4, 0.4)
 			if f["t"] == "burn" or f["t"] == "magma_scorch":
 				col = Color(1, 0.6, 0.2)
@@ -3033,11 +3506,14 @@ func choose_action(u: Dictionary) -> String:
 	var sk = u["skills"]
 	if has_fx(u, "silence"):
 		return "basic"
-	if u["energy"] >= 100 and skill_ok(u, sk["ult"]):
+	for f in u["fx"]:
+		if f["t"] == "confusion" and bool(f.get("basic_only", false)):
+			return "basic"
+	if u["energy"] >= 100 and skill_ok(u, sk["ult"]) and kit(u).can_cast(self, u, "ult", sk["ult"]):
 		return "ult"
-	if u["cd"]["s2"] == 0 and skill_ok(u, sk["s2"]):
+	if u["cd"]["s2"] == 0 and skill_ok(u, sk["s2"]) and kit(u).can_cast(self, u, "s2", sk["s2"]):
 		return "s2"
-	if u["cd"]["s1"] == 0 and skill_ok(u, sk["s1"]):
+	if u["cd"]["s1"] == 0 and skill_ok(u, sk["s1"]) and kit(u).can_cast(self, u, "s1", sk["s1"]):
 		return "s1"
 	return "basic"
 
@@ -3045,9 +3521,9 @@ func choose_action(u: Dictionary) -> String:
 func perform(u: Dictionary, key: String) -> void:
 	var sk = u["skills"][key]
 	sk["_key"] = key
-	if u["id"] == "whitebeard" and key == "ult":
+	if legacy(u, "whitebeard") and key == "ult":
 		u["whitebeard_ult_hp_pct"] = hp_frac(u)
-		u["whitebeard_ult_atk"] = get_stat(u, "atk")
+		u["whitebeard_ult_atk"] = attack_power(u, "atk")
 	var base_skill_damage: float = 0.0
 	for hit_value in sk.get("hits", []):
 		base_skill_damage += float(hit_value)
@@ -3059,7 +3535,7 @@ func perform(u: Dictionary, key: String) -> void:
 	var area_factor: float = 1.0
 	if String(sk.get("target", "")) == "enemy_all" and alive_units(1 - int(u["team"])).size() >= 5:
 		area_factor = 0.48 if not sk.get("on_hit", []).is_empty() or sk.has("enemy_fx") else 0.62
-	if u["id"] == "whitebeard" and key == "ult":
+	if legacy(u, "whitebeard") and key == "ult":
 		area_factor = 1.0
 		sk["_runtime_damage_scale"] = 1.0
 	else:
@@ -3073,12 +3549,34 @@ func perform(u: Dictionary, key: String) -> void:
 	if is_repeat_ult:
 		u["repeat_ult"] = false
 	action_id += 1
-	if u["id"] == "oden":
-		u["oden_action_atk"] = get_stat(u, "atk")
+	var hp_before_map := {}
+	for snap_u in units:
+		if snap_u["alive"]:
+			hp_before_map[int(snap_u["uid"])] = int(snap_u["hp"])
+	action_summary = {
+		"action_id": action_id,
+		"actor_uid": int(u["uid"]),
+		"actor_team": int(u["team"]),
+		"skill_key": key,
+		"had_direct_hit": false,
+		"hp_lost_by_uid": {},
+		"redirected_hp_lost_by_uid": {},
+		"guard_redirect_hp_lost": 0,
+		"hp_before_by_uid": hp_before_map,
+		"dodged_actor": false,
+		"energy_drained_total": 0,
+		"shield_dmg_total": 0,
+		"dispelled_count": 0,
+		"ally_count_at_start": alive_units(int(u["team"])).size(),
+		"enemy_count_at_start": alive_units(1 - int(u["team"])).size(),
+	}
+	kit(u).on_action_start(self, u, key)
+	if legacy(u, "oden"):
+		u["oden_action_atk"] = attack_power(u, "atk")
 		u["oden_action_crit"] = get_stat(u, "crit")
 		u["oden_action_crit_dmg"] = get_stat(u, "crit_dmg")
 		u["oden_action_hp_loss"] = 0
-	if u["id"] == "garp":
+	if legacy(u, "garp"):
 		u["garp_haki_at_cast_start"] = int(u["stacks"].get("heroic_haki", 0))
 		u["garp_qualified_action_id"] = -1
 		u["garp_enemy_count_at_cast_start"] = alive_units(1 - int(u["team"])).size()
@@ -3095,6 +3593,9 @@ func perform(u: Dictionary, key: String) -> void:
 	var finished_action_id: int = action_id
 	for action_unit in units:
 		kit(action_unit).on_action_end(self, action_unit, finished_action_id)
+	var resolved_summary: Dictionary = action_summary
+	for action_unit in units:
+		kit(action_unit).on_action_resolved(self, action_unit, u, resolved_summary)
 	passive_checks()
 	refresh_all()
 
@@ -3108,17 +3609,21 @@ func cast(u: Dictionary, key: String) -> void:
 	# Hàng trước che chắn: kỹ năng đơn mục tiêu chỉ với tới hàng trước khi hàng trước còn người,
 	# trừ kỹ năng có "pierce" (xuyên hàng: Sát thủ, đòn tầm xa).
 	var reachable: Array = enemies if bool(sk.get("pierce", false)) else frontline(enemies)
+	var custom_targets: Array = kit(u).pick_targets(self, u, key, sk)
 
-	if tgt == "enemy":
+	if not custom_targets.is_empty():
+		targets = custom_targets.duplicate()
+		main = targets[0]
+	elif tgt == "enemy":
 		if enemies.is_empty():
 			return
 		main = pick_enemy(reachable, key == "basic")
 		targets = [main]
 	elif tgt == "enemy_all":
 		targets = enemies.duplicate()
-		if u["id"] == "garp" and key == "ult":
+		if legacy(u, "garp") and key == "ult":
 			main = pick_garp_priority(reachable)
-		elif u["id"] == "oden" and key == "ult":
+		elif legacy(u, "oden") and key == "ult":
 			main = lowest_ratio(reachable)
 			if not main.is_empty():
 				targets.erase(main)
@@ -3269,6 +3774,13 @@ func cast(u: Dictionary, key: String) -> void:
 		targets = allies.duplicate()
 	else:
 		targets = [u]
+	# Restraint: khóa Xuyên hàng của đòn đơn Xuyên hàng khi hàng trước địch còn người -> chọn lại mục tiêu hàng trước hợp lệ.
+	if is_pierce_locked(u, sk) and has_frontline(1 - int(u["team"])) and not targets.is_empty():
+		if not is_front_slot(int(targets[0].get("slot", 0))):
+			var front_pool: Array = frontline(alive_units(1 - int(u["team"])))
+			if not front_pool.is_empty():
+				main = pick_enemy(front_pool, false)
+				targets = [main]
 	# Khiêu khích: mọi đòn đơn mục tiêu (kể cả xuyên hàng, chọn theo HP/ATK) phải đánh vào người khiêu khích.
 	if tgt in SINGLE_ENEMY_TARGETS or tgt == "enemy_low_two":
 		var taunter: Dictionary = taunt_source(u)
@@ -3291,7 +3803,7 @@ func cast(u: Dictionary, key: String) -> void:
 
 	if targets.is_empty():
 		return
-	if u["id"] == "oden" and key == "s1":
+	if legacy(u, "oden") and key == "s1":
 		var requested_cost: int = int(round(float(u["max_hp"]) * 0.04))
 		var paid_cost: int = mini(requested_cost, maxi(0, int(u["hp"]) - 1))
 		if paid_cost > 0:
@@ -3369,11 +3881,11 @@ func cast(u: Dictionary, key: String) -> void:
 			u["store"] = 0
 		var stat_key = u["main"]
 		var ign = float(sk.get("ignore_def", 0.0))
-		if u["id"] == "whitebeard" and key == "ult" and float(u.get("whitebeard_ult_hp_pct", hp_frac(u))) < 0.35:
+		if legacy(u, "whitebeard") and key == "ult" and float(u.get("whitebeard_ult_hp_pct", hp_frac(u))) < 0.35:
 			ign += 0.2
-		if u["id"] == "rayleigh":
+		if legacy(u, "rayleigh"):
 			ign += 0.15
-		elif u["id"] == "shanks":
+		elif legacy(u, "shanks"):
 			ign += 0.2
 		var extra = float(u["next_bonus"])
 		u["next_bonus"] = 0.0
@@ -3381,7 +3893,7 @@ func cast(u: Dictionary, key: String) -> void:
 		for i in hits.size():
 			if not u["alive"]:
 				break
-			if u["id"] == "zoro" and key == "ult" and not main.is_empty() and not main["alive"]:
+			if legacy(u, "zoro") and key == "ult" and not main.is_empty() and not main["alive"]:
 				var retargets: Array = alive_units(1 - int(u["team"]))
 				if retargets.is_empty():
 					break
@@ -3409,11 +3921,11 @@ func cast(u: Dictionary, key: String) -> void:
 				await play_skill_impact(u, t, key, sk, i)
 				if not u["alive"] or not t["alive"]:
 					continue
-				var akainu_execute_ready: bool = u["id"] == "akainu" and hp_frac(t) < 0.12
+				var akainu_execute_ready: bool = legacy(u, "akainu") and hp_frac(t) < 0.12
 				var hit_opts: Dictionary = {}
 				var hit_ign: float = ign
 				var target_base_mult: float = base_mult
-				if u["id"] == "oden" and key in ["s2", "ult"]:
+				if legacy(u, "oden") and key in ["s2", "ult"]:
 					var is_primary: bool = int(t["uid"]) == int(main.get("uid", -1))
 					if key == "s2":
 						target_base_mult = 1.35 if is_primary else 0.80
@@ -3423,7 +3935,7 @@ func cast(u: Dictionary, key: String) -> void:
 						target_base_mult = 2.50 if is_primary else 1.10
 						if is_primary and has_fx(t, "bleed"):
 							hit_ign = 0.25
-				if u["id"] == "garp" and key == "ult":
+				if legacy(u, "garp") and key == "ult":
 					var full_power: bool = int(u.get("garp_haki_at_cast_start", 0)) >= 3
 					target_base_mult = (2.6 if int(t["uid"]) == int(main.get("uid", -1)) else 1.0) * (1.25 if full_power else 1.0)
 					hit_ign = 0.4 if int(t["uid"]) == int(main.get("uid", -1)) else 0.2
@@ -3431,26 +3943,30 @@ func cast(u: Dictionary, key: String) -> void:
 						hit_opts["force_crit"] = true
 				hit_opts["is_ultimate"] = key == "ult"
 				hit_opts["skill_key"] = key
+				hit_opts["hit_index"] = i
+				hit_opts["hit_count"] = hits.size()
 				hit_opts["area"] = cast_is_area(sk, targets)
-				hit_opts["pierce"] = bool(sk.get("pierce", false))
+				hit_opts["is_multi_target_skill"] = tgt in ["enemy_row", "enemy_front", "enemy_column", "enemy_all", "enemy_low_two", "enemy_oden_column"] or float(sk.get("splash", 0.0)) > 0.0
+				hit_opts["splash_if_kill"] = bool(sk.get("splash_if_kill", false))
+				hit_opts["pierce"] = bool(sk.get("pierce", false)) and not is_pierce_locked(u, sk)
 				if sk.has("shield_damage_mult"):
 					hit_opts["shield_damage_mult"] = float(sk["shield_damage_mult"])
-				if u["id"] == "garp":
+				if legacy(u, "garp"):
 					hit_opts["shield_damage_mult"] = 1.30
-				if u["id"] == "whitebeard" and key == "ult":
-					hit_opts["power_snapshot"] = float(u.get("whitebeard_ult_atk", get_stat(u, "atk")))
-				if u["id"] == "oden":
-					hit_opts["power_snapshot"] = float(u.get("oden_action_atk", get_stat(u, "atk")))
+				if legacy(u, "whitebeard") and key == "ult":
+					hit_opts["power_snapshot"] = float(u.get("whitebeard_ult_atk", attack_power(u, "atk")))
+				if legacy(u, "oden"):
+					hit_opts["power_snapshot"] = float(u.get("oden_action_atk", attack_power(u, "atk")))
 					hit_opts["crit_snapshot"] = float(u.get("oden_action_crit", get_stat(u, "crit")))
 					hit_opts["crit_dmg_snapshot"] = float(u.get("oden_action_crit_dmg", get_stat(u, "crit_dmg")))
 				# store_bonus: kho tích trữ (Pain Bubble) chia đều cho số kẻ địch còn sống lúc bắt đầu, cộng vào hit đầu.
 				if i == 0 and store_share > 0.0:
 					hit_opts["flat_bonus"] = store_share
 				hit_opts["single_target_action"] = targets.size() == 1 and tgt in SINGLE_ENEMY_TARGETS
-				if u["id"] == "sabo" and has_fx(t, "burn"):
+				if legacy(u, "sabo") and has_fx(t, "burn"):
 					hit_opts["crit_chance_bonus"] = maxf(0.0, 0.12 - strongest_buff(u, "crit"))
 					hit_ign += 0.15
-				if u["id"] == "kizaru":
+				if legacy(u, "kizaru"):
 					var speed_edges: int = clampi(floori((get_stat(u, "spd") - get_stat(t, "spd")) / 10.0), 0, 5)
 					hit_opts["crit_chance_bonus"] = maxf(0.0, 0.04 * speed_edges - strongest_buff(u, "crit"))
 					hit_opts["crit_dmg_bonus"] = maxf(0.0, 0.08 * speed_edges - strongest_buff(u, "crit_dmg"))
@@ -3481,21 +3997,21 @@ func cast(u: Dictionary, key: String) -> void:
 					hit_opts["force_crit"] = true
 					hit_opts["crit_dmg_bonus"] = float(sk.get("last_crit_dmg_bonus", 0.0))
 				var dealt_hit: int = deal_damage(u, t, stat_key, skill_mult(u, t, sk, target_base_mult), hit_ign, hit_opts)
-				if u["id"] == "oden" and key == "s1" and i == 1:
+				if legacy(u, "oden") and key == "s1" and i == 1:
 					var bleed_target: Dictionary = t
 					if dealt_hit <= 0 and int(action_blocks.get("action", -1)) == action_id and action_blocks.has(str(t["uid"])):
 						var oden_blocker: Dictionary = find_unit(int(action_blocks[str(t["uid"])]))
 						if not oden_blocker.is_empty():
 							bleed_target = oden_blocker
 					if (dealt_hit > 0 or bleed_target != t) and bleed_target["alive"]:
-						apply_status(u, bleed_target, {"t": "bleed", "turns": 2, "source_pct": 0.30, "source_atk_snapshot": float(u.get("oden_action_atk", get_stat(u, "atk"))), "scale": "atk", "chance": 0.60, "label": "Chảy máu · Enma"})
-				if u["id"] == "oden" and key == "ult" and int(t["uid"]) == int(main.get("uid", -1)) and dealt_hit > 0 and t["alive"]:
+						apply_status(u, bleed_target, {"t": "bleed", "turns": 2, "source_pct": 0.30, "source_atk_snapshot": float(u.get("oden_action_atk", attack_power(u, "atk"))), "scale": "atk", "chance": 0.60, "label": "Chảy máu · Enma"})
+				if legacy(u, "oden") and key == "ult" and int(t["uid"]) == int(main.get("uid", -1)) and dealt_hit > 0 and t["alive"]:
 					kit(u).apply_scar(self, u, t)
-				if akainu_execute_ready and t["alive"]:
-					var execution_damage: int = mini(int(round(float(t["max_hp"]) * 0.12)), int(round(get_stat(u, "mag") * 3.0)))
+				if akainu_execute_ready and dealt_hit > 0 and t["alive"]:
+					var execution_damage: int = mini(int(round(float(t["max_hp"]) * 0.12)), int(round(attack_power(u, "mag") * 3.0)))
 					apply_damage(t, execution_damage, true, int(u["uid"]))
 					float_text(popup_pos(t), "Kết liễu %d" % execution_damage, Color(1.0, 0.2, 0.1), 20)
-				if u["id"] == "enel" and has_fx(t, "shock") and int(u.get("enel_last_action_id", -1)) != action_id:
+				if legacy(u, "enel") and has_fx(t, "shock") and int(u.get("enel_last_action_id", -1)) != action_id:
 					u["energy"] = mini(100, int(u["energy"]) + 10)
 					u["enel_last_action_id"] = action_id
 					refresh_unit(u)
@@ -3528,10 +4044,14 @@ func cast(u: Dictionary, key: String) -> void:
 						var next_column: bool = absi((int(o.get("slot", 0)) % 3) - (int(main.get("slot", 0)) % 3)) == 1
 						if not same_row or not next_column:
 							continue
+					elif sk.get("splash_same_row", false):
+						var same_row: bool = is_front_slot(int(o.get("slot", 0))) == is_front_slot(int(main.get("slot", 0)))
+						if not same_row:
+							continue
 					await play_skill_impact(u, o, key, sk, 0)
 					if not u["alive"] or not o["alive"]:
 						continue
-					var splash_damage: int = deal_damage(u, o, stat_key, skill_mult(u, o, sk, float(sk["splash"])), ign, {"is_ultimate": key == "ult", "skill_key": key, "area": true, "pierce": bool(sk.get("pierce", false))})
+					var splash_damage: int = deal_damage(u, o, stat_key, skill_mult(u, o, sk, float(sk["splash"])), float(sk.get("splash_ignore_def", ign)), {"is_ultimate": key == "ult", "skill_key": key, "area": true, "pierce": bool(sk.get("splash_pierce", sk.get("pierce", false)))})
 					total += splash_damage
 					if splash_damage > 0 and not damaged_ids.has(o["uid"]):
 						damaged_ids[o["uid"]] = true
@@ -3616,7 +4136,7 @@ func cast(u: Dictionary, key: String) -> void:
 					for st in sk["on_hit_if"].get("effects", []):
 						apply_status(u, t, st)
 				for st in sk.get("on_hit", []):
-					if u["id"] == "oden" and key == "s1":
+					if legacy(u, "oden") and key == "s1":
 						continue
 					if sk.has("special_target_lowest_hard_cc") and String(st.get("t", "")) == "petrify" and not lowest_hard_cc_target.is_empty() and int(t["uid"]) == int(lowest_hard_cc_target["uid"]):
 						continue
@@ -3643,11 +4163,11 @@ func cast(u: Dictionary, key: String) -> void:
 					dispel_garp_defensive(u, t)
 				elif int(sk.get("dispel", 0)) > 0:
 					dispel(t, int(sk["dispel"]))
-		if u["id"] == "oden" and u["alive"] and key == "basic":
+		if legacy(u, "oden") and u["alive"] and key == "basic":
 			var basic_heal: float = minf(float(u.get("oden_action_hp_loss", 0)) * 0.20, float(u["max_hp"]) * 0.03)
 			if basic_heal > 0.0:
 				heal_unit(u, u, basic_heal)
-		if u["id"] == "oden" and u["alive"] and key == "ult":
+		if legacy(u, "oden") and u["alive"] and key == "ult":
 			var ultimate_heal: float = minf(float(u.get("oden_action_hp_loss", 0)) * 0.15, float(u["max_hp"]) * 0.12)
 			if ultimate_heal > 0.0:
 				heal_unit(u, u, ultimate_heal)
@@ -3657,9 +4177,9 @@ func cast(u: Dictionary, key: String) -> void:
 			var self_damage: int = mini(int(u["hp"]) - 1, mini(int(round(float(u["max_hp"]) * float(sk["self_damage_pct"]))), int(round(get_stat(u, "atk") * 1.1))))
 			if self_damage > 0:
 				apply_damage(u, self_damage, true, int(u["uid"]))
-		if total > 0 and u["id"] == "ace":
+		if total > 0 and legacy(u, "ace"):
 			u["stacks"]["flame_ember"] = mini(3, int(u["stacks"].get("flame_ember", 0)) + 1)
-		if total > 0 and u["id"] == "rayleigh" and key in ["s1", "s2"]:
+		if total > 0 and legacy(u, "rayleigh") and key in ["s1", "s2"]:
 			u["stacks"]["haki_mastery"] = mini(3, int(u["stacks"].get("haki_mastery", 0)) + 1)
 		if sk.get("extra_turn_on_kill", false) and tgt in ["enemy", "enemy_low"] and not main["alive"] and not u.get("ult_repeated", false):
 			u["extra_turn"] = true
@@ -3709,7 +4229,7 @@ func cast(u: Dictionary, key: String) -> void:
 				spawn_skill_vfx(unit_center(t), "heal", fx_color, 75.0, 0.42)
 			var heal_basis: float = float(t["max_hp"])
 			if hl.has("scale"):
-				heal_basis = float(get_stat(u, String(hl["scale"])))
+				heal_basis = float(attack_power(u, String(hl["scale"])))
 			var healing: int = heal_unit(u, t, heal_basis * float(hl["pct"]))
 			if sk.has("store_from_heal"):
 				add_store(u, int(round(float(healing) * float(sk["store_from_heal"]))))
@@ -3753,7 +4273,7 @@ func cast(u: Dictionary, key: String) -> void:
 		var sh = sk["shield"]
 		var shield_basis: float = float(u["max_hp"])
 		if sh.has("scale"):
-			shield_basis = float(get_stat(u, String(sh["scale"])))
+			shield_basis = float(attack_power(u, String(sh["scale"])))
 		var amt = int(shield_basis * float(sh["pct"]))
 		var recips = allies if sh.get("to", "self") == "allies" else targets if sh.get("to", "self") == "targets" else [u]
 		for t in recips:
@@ -3778,12 +4298,12 @@ func cast(u: Dictionary, key: String) -> void:
 		u["kaido_max_hp_s2_used"] = true
 	if sk.has("team_heal"):
 		var team_heal: Dictionary = sk["team_heal"]
-		var team_heal_basis: float = get_stat(u, String(team_heal.get("scale", "mag")))
+		var team_heal_basis: float = attack_power(u, String(team_heal.get("scale", "mag")))
 		for ally in alive_units(u["team"]):
 			heal_unit(u, ally, team_heal_basis * float(team_heal.get("pct", 0.0)))
 	if sk.has("team_shield"):
 		var team_shield: Dictionary = sk["team_shield"]
-		var team_shield_basis: float = get_stat(u, String(team_shield.get("scale", "mag")))
+		var team_shield_basis: float = attack_power(u, String(team_shield.get("scale", "mag")))
 		for ally in alive_units(u["team"]):
 			add_shield(ally, int(team_shield_basis * float(team_shield.get("pct", 0.0))))
 	if sk.has("energy_to_all"):
@@ -3836,7 +4356,7 @@ func cast(u: Dictionary, key: String) -> void:
 			if u["id"] == "marco" and key == "s1":
 				spawn_marco_guard_spark(t)
 	if sk.has("energy_on_kill") and not main.is_empty() and not main["alive"]:
-		if u["id"] == "zoro":
+		if legacy(u, "zoro"):
 			grant_self_energy(u, int(sk["energy_on_kill"]))
 		else:
 			u["energy"] = mini(100, int(u["energy"]) + int(sk["energy_on_kill"]))
@@ -4454,6 +4974,9 @@ func wait_for_hit_frame(u: Dictionary, key: String, hit_index: int, hit_count: i
 	elif u["id"] == "kaido" and key == "ult":
 		begin = 10
 		finish = 11
+	elif u["id"] in ["garp", "mihawk", "whitebeard"] and key == "ult":
+		begin = 8 # Cú va chạm nằm ở khung thứ 9.
+		finish = 9
 
 	var scheduled_frame: int = begin
 	if hit_count > 1:

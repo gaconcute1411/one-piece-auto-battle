@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_8tbkr"]
+
+[resource]
+script = ExtResource("1_8tbkr")
+id = "ace"
+display_name = "Ace"
+tier = "SP"
+role = "Pháp sư / Thiêu đốt"
+cp_role = "DPS"
+battle_role = "mage"
+hp = 10400
+atk = 260
+mag = 1550
+def = 450
+spd = 106
+crit = 0.16
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.06
+effect_res = 0.1
+battle_color = Color(1, 0.5, 0.1, 1)
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Higan",
+"on_hit": [{
+"chance": 0.6,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"color": Color(1, 0.5, 0.1, 0.6),
+"hits": [1.2],
+"name": "Hotarubi: Hidaruma",
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"hits": [1.05],
+"name": "Cross Fire",
+"on_hit": [{
+"chance": 0.85,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy_row"
+},
+"ult": {
+"hits": [2.1],
+"name": "Great Flame Commandment: Flame Emperor",
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một kẻ địch, 60% tỷ lệ gây Burn trong 2 lượt.",
+"title": "Higan – Hỏa Thương"
+},
+"passive": {
+"description": "Miễn nhiễm Burn, bắt đầu trận với 1 Flame Ember (tối đa 2 tầng). Sau hành động đánh trúng địch đã chịu Burn từ trước, nhận thêm 1 tầng (1 tầng/hành động).",
+"title": "Logia Flame Body – Cơ Thể Lửa Nguyên Tố"
+},
+"s1": {
+"description": "Ưu tiên địch hợp lệ đang chịu Burn (không Xuyên hàng), gây 120% MAG. Tiêu hao 1 Flame Ember để kích nổ ngay 1 lượt Burn còn lại trên mục tiêu.",
+"title": "Hotarubi: Hidaruma – Huỳnh Hỏa: Hỏa Đạt Ma"
+},
+"s2": {
+"description": "Gây 105% MAG lên hàng địch có ít mục tiêu chịu Burn nhất, 85% tỷ lệ gây Burn trong 2 lượt.",
+"title": "Cross Fire – Thập Tự Hỏa"
+},
+"ult": {
+"description": "Gây 210% MAG lên toàn địch. Sau khi đánh, tiêu hao 1 Flame Ember cho mỗi mục tiêu đang Burn để kích nổ ngay 1 lượt Burn còn lại (tối đa 2 mục tiêu, ưu tiên tỷ lệ HP thấp nhất).",
+"title": "Great Flame Commandment: Flame Emperor – Đại Viêm Đế"
+}
+}

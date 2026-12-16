@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_teach"]
+
+[resource]
+script = ExtResource("1_teach")
+id = "teach"
+display_name = "Blackbeard"
+tier = "UR"
+role = "Pháp sư / Phá khiên"
+cp_role = "DPS"
+battle_role = "mage"
+hp = 12000
+atk = 260
+mag = 1750
+def = 560
+spd = 97
+crit = 0.14
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.04
+effect_res = 0.12
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Black Vortex",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [0.9],
+"name": "Kurouzu",
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"has_utility": true,
+"hits": [0.975],
+"name": "Black Hole",
+"target": "enemy_all"
+},
+"ult": {
+"hits": [2.1],
+"name": "Gura Gura no Mi: Shima Yurashi",
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 90% MAG lên một địch hợp lệ, ưu tiên mục tiêu có Lá Chắn lớn nhất.",
+"title": "Black Vortex"
+},
+"passive": {
+"description": "Bắt đầu với 1 Darkness Core (tối đa 2 tầng). Mỗi hành động (trừ Tuyệt kỹ) gây sát thương lên Lá Chắn hoặc thực sự xóa buff địch nhận 1 tầng (tối đa 1 tầng/hành động).",
+"title": "Yami Yami no Mi"
+},
+"s1": {
+"description": "Gây 90% MAG lên địch hợp lệ có nhiều buff có thể xóa nhất, 85% tỷ lệ xóa 1 buff (ưu tiên buff phòng thủ). Không Xuyên hàng.",
+"title": "Kurouzu"
+},
+"s2": {
+"description": "Gây 97.5% MAG lên toàn địch, 85% tỷ lệ giảm 25% hiệu quả Lá Chắn nhận vào trong 2 lượt.",
+"title": "Black Hole"
+},
+"ult": {
+"description": "Gây 210% MAG lên toàn địch. Tiêu hao toàn bộ Darkness Core để tăng sát thương riêng lên Lá Chắn (+35% với 1 tầng, +50% với 2 tầng; không tràn sang HP). Tuyệt kỹ không tự tái tạo Darkness Core.",
+"title": "Gura Gura no Mi: Shima Yurashi"
+}
+}

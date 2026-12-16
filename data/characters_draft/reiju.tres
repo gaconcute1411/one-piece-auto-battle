@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_284ev"]
+
+[resource]
+script = ExtResource("1_284ev")
+id = "reiju"
+display_name = "Reiju"
+tier = "SSR"
+role = "Hỗ trợ / Kháng độc"
+cp_role = "Healer"
+battle_role = "support"
+hp = 9200
+atk = 200
+mag = 1220
+def = 400
+spd = 100
+crit = 0.12
+crit_dmg = 1.4
+accuracy = 0.12
+evasion = 0.05
+effect_res = 0.1
+battle_color = Color(0.9, 0.4, 0.7, 1)
+faces_right = true
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Pink Hornet",
+"on_hit": [{
+"cap_pct": 0.6,
+"chance": 0.6,
+"stacks": 1,
+"t": "poison",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"name": "Venom Breath",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"name": "Toxic Sting",
+"target": "self"
+},
+"ult": {
+"name": "Vinsmoke Venom Storm",
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một kẻ địch, 60% tỷ lệ gây 1 tầng Poison trong 2 lượt.",
+"title": "Pink Hornet – Ong Độc Hồng"
+},
+"passive": {
+"description": "Miễn nhiễm Poison. Đầu mỗi hiệp, hấp thụ và xóa 1 DoT trên đồng đội khác (ưu tiên Poison, rồi tỷ lệ HP thấp nhất); hấp thụ thành công nhận 1 tầng Poison Absorption (1 lần/hiệp, tối đa 2 tầng).",
+"title": "Poison Absorption – Hấp Thụ Kịch Độc"
+},
+"s1": {
+"description": "Chọn tối đa 2 đồng đội (ưu tiên nhiều DoT nhất, rồi tỷ lệ HP thấp nhất), xóa 1 DoT và hồi 50% MAG cho mỗi người. Nếu không ai có DoT hoặc thiếu HP, AI bỏ qua không vào hồi chiêu.",
+"title": "Venom Breath – Hơi Thở Kịch Độc"
+},
+"s2": {
+"description": "Tạo Lá Chắn 100% MAG và Gương Độc trong 2 lượt cho đồng đội Công chính cao nhất và đồng đội yếu nhất (không trùng). Kẻ trực tiếp tấn công người có Gương Độc có 85% tỷ lệ nhận 1 Poison (tối đa 1 lần/hiệp cho toàn bộ Gương Độc của Reiju).",
+"title": "Toxic Sting – Mũi Chích Tử Thần"
+},
+"ult": {
+"description": "Không gây sát thương trực tiếp. 85% tỷ lệ gây 1 tầng Poison trong 2 lượt lên toàn địch. Tiêu hao tối đa 2 tầng Poison Absorption, mỗi tầng xóa 1 DoT trên 1 đồng đội khác nhau (ưu tiên Poison rồi tỷ lệ HP thấp nhất).",
+"title": "Vinsmoke Venom Storm – Bão Độc Vinsmoke"
+}
+}

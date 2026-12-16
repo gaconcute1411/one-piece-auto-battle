@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_ct1yy"]
+
+[resource]
+script = ExtResource("1_ct1yy")
+id = "marco"
+display_name = "Marco"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Hồi phục / Hồi sinh"
+cp_role = "Healer"
+battle_role = "healer"
+hp = 13500
+atk = 260
+mag = 1720
+def = 600
+spd = 106
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.1
+evasion = 0.05
+effect_res = 0.18
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.0
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Phoenix Brand",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"name": "Blue Bird",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"name": "Blue Flame Regeneration",
+"target": "self"
+},
+"ult": {
+"name": "Phoenix Rebirth",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một địch hợp lệ và hồi 50% MAG cho đồng đội yếu nhất.",
+"title": "Phoenix Brand – Hỏa Điểu Trảo"
+},
+"passive": {
+"description": "Miễn nhiễm Burn. Bắt đầu trận với 1 Phoenix Flame (tối đa 1 tầng), tiêu hao để giảm 30% sát thương của một hành động trực tiếp nhận vào (1 lần/hiệp). Không tự hồi HP từ sát thương đã chặn.",
+"title": "Phoenix Regeneration – Phượng Hoàng Tái Sinh"
+},
+"s1": {
+"description": "Hồi 80% MAG cho toàn đội. Không tăng DEF, Kháng hoặc thanh tẩy.",
+"title": "Blue Bird – Thanh Hỏa Điểu"
+},
+"s2": {
+"description": "Hồi 200% MAG cho đồng đội yếu nhất và khôi phục 1 Phoenix Flame cho Marco.",
+"title": "Blue Flame Regeneration – Thanh Hỏa Tái Sinh"
+},
+"ult": {
+"description": "Nếu còn quyền hồi sinh (1 lần/trận) và có đồng đội đã gục, hồi sinh 1 người có Công chính cao nhất với HP bằng 200% MAG (0 nộ, giữ hồi chiêu, không hành động lại nếu đã hành động trong hiệp). Ngược lại, hồi 200% MAG cho toàn đội (hai nhánh loại trừ nhau).",
+"title": "Phoenix Rebirth – Phượng Hoàng Tái Sinh"
+}
+}

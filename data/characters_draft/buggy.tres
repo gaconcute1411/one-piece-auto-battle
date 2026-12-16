@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_h0v13"]
+
+[resource]
+script = ExtResource("1_h0v13")
+id = "buggy"
+display_name = "Buggy"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Sát thủ / Né tránh / Phản kích"
+cp_role = "DPS"
+battle_role = "assassin"
+hp = 12000
+atk = 1650
+mag = 300
+def = 520
+spd = 112
+crit = 0.17
+crit_dmg = 1.5
+accuracy = 0.11
+evasion = 0.12
+effect_res = 0.08
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.125
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Bara Bara Hands",
+"pierce": true,
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.1],
+"name": "Bara Bara Festival",
+"on_hit": [{
+"chance": 0.6,
+"label": "Chính xác-12%",
+"pct": -0.12,
+"stat": "accuracy",
+"t": "mod",
+"turns": 1
+}],
+"pierce": true,
+"target": "enemy_low_two"
+},
+"s2": {
+"cd": 3,
+"hits": [1.7],
+"name": "Bara Bara Cannon",
+"splash": 0.7,
+"splash_adjacent": true,
+"target": "enemy"
+},
+"ult": {
+"hits": [2.1],
+"name": "Muggy Ball: Great Chaos",
+"on_hit": [{
+"chance": 0.6,
+"label": "Chính xác-12%",
+"pct": -0.12,
+"stat": "accuracy",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "(Xuyên hàng) Tấn công kẻ địch HP hiện tại thấp nhất gây 90% ATK.",
+"title": "Bara Bara Hands – Tay Phân Mảnh"
+},
+"passive": {
+"description": "Tăng 20 điểm % Né tránh. Tách Rời: giảm 20% sát thương của hành động đơn mục tiêu dùng ATK đầu tiên trúng Buggy mỗi hiệp (1 lần/hiệp). Né được một đòn trực tiếp thì phản công 80% ATK (xuyên hàng, 1 lần/hiệp).",
+"title": "Bara Bara Body – Cơ Thể Phân Mảnh"
+},
+"s1": {
+"description": "(Xuyên hàng) Tấn công 2 kẻ địch HP hiện tại thấp nhất gây 110% ATK mỗi người, 60% tỉ lệ giảm 12 điểm % Chính xác trong 1 lượt.",
+"title": "Bara Bara Festival – Lễ Hội Phân Mảnh"
+},
+"s2": {
+"description": "Bắn pháo vào kẻ địch HP hiện tại thấp nhất trong tầm (không xuyên hàng) gây 170% ATK, lan sang hai người liền kề cùng hàng gây 70% ATK mỗi người.",
+"title": "Bara Bara Cannon – Đại Pháo Phân Mảnh"
+},
+"ult": {
+"description": "Bắn đạn vào toàn bộ kẻ địch (không xuyên hàng) gây 210% ATK, 60% tỉ lệ giảm 12 điểm % Chính xác trong 1 lượt.",
+"title": "Muggy Ball: Great Chaos – Đạn Buggy: Đại Hỗn Loạn"
+}
+}

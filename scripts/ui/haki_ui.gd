@@ -544,11 +544,14 @@ static func congrats(host: Control, entries: Array, on_close: Callable = Callabl
 		grid.add_child(cell)
 	var receive := button("NHẬN", "orange", Vector2(170, 50), 19)
 	receive.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	receive.pressed.connect(func():
+	var close := func() -> void:
+		if overlay.is_queued_for_deletion():
+			return
 		overlay.queue_free()
 		if on_close.is_valid():
 			on_close.call()
-	)
+	receive.pressed.connect(close)
+	overlay.set_meta("on_back", close)
 	column.add_child(receive)
 	var ribbon := picture(DIR + "ribbon.png", Vector2(470, 110))
 	ribbon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -640,3 +643,104 @@ static func reward_row(reward: Dictionary, size: float) -> Control:
 	for item_id in reward.get("items", {}):
 		row.add_child(game_item(String(item_id), size, "x%d" % int(reward["items"][item_id])))
 	return row
+
+
+## Hàng chân dung chọn tướng SP dùng chung (Điểm danh, Túi đồ, Hoạt động, Sự kiện).
+static func sp_picker(selected_id: String, on_select: Callable, size: float = 50.0) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+	var btn_size := maxf(size + 2.0, 44.0)
+	for raw_id in GameData.SP_CHOICE_CHEST_IDS:
+		var sid := String(raw_id)
+		var pick := Button.new()
+		pick.custom_minimum_size = Vector2(btn_size, btn_size)
+		pick.focus_mode = Control.FOCUS_NONE
+		pick.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		pick.tooltip_text = GameData.char_name(sid)
+		pick.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		pick.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+		pick.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+		var wrap := CenterContainer.new()
+		wrap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wrap.add_child(face(sid, size, false))
+		pick.add_child(wrap)
+		if sid == selected_id:
+			select_glow(pick)
+		pick.pressed.connect(func():
+			if on_select.is_valid():
+				on_select.call(sid)
+		)
+		row.add_child(pick)
+	return row
+
+
+## Lớp phủ hộp thoại tự đóng khi bấm nền tối hoặc nhấn Esc (ui_cancel).
+class _ModalOverlay extends ColorRect:
+	func _ready() -> void:
+		add_to_group("haki_modal")
+
+	func _input(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			queue_free()
+
+
+## Hộp xác nhận gỗ + giấy da dùng chung. Bấm ra ngoài hoặc Esc là hủy; destructive = true thì không chọn sẵn nút xóa.
+static func confirm(parent: Node, title: String, message: String, on_confirm: Callable, ok_text: String = "XÁC NHẬN", cancel_text: String = "HỦY", destructive: bool = false) -> Control:
+	var overlay := _ModalOverlay.new()
+	overlay.color = Color(0, 0, 0, 0.68)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 90
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	parent.add_child(overlay)
+	overlay.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			overlay.queue_free()
+	)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+
+	var frame := panel("wood_panel")
+	frame.custom_minimum_size = Vector2(460, 0)
+	frame.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(frame)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	frame.add_child(col)
+
+	col.add_child(text(title, 20, GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+
+	var paper := panel("parchment")
+	paper.mouse_filter = Control.MOUSE_FILTER_STOP
+	paper.add_child(wrapped(message, 15, INK, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(paper)
+
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 14)
+	col.add_child(buttons)
+
+	var cancel_btn := button(cancel_text, "grey", Vector2(150, 46), 15)
+	cancel_btn.pressed.connect(func(): overlay.queue_free())
+	buttons.add_child(cancel_btn)
+
+	var ok_btn := button(ok_text, "red" if destructive else "orange", Vector2(160, 46), 15)
+	ok_btn.pressed.connect(func():
+		overlay.queue_free()
+		if on_confirm.is_valid():
+			on_confirm.call()
+	)
+	buttons.add_child(ok_btn)
+
+	if destructive:
+		cancel_btn.focus_mode = Control.FOCUS_ALL
+		ok_btn.focus_mode = Control.FOCUS_NONE
+		cancel_btn.call_deferred("grab_focus")
+
+	return overlay

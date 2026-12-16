@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_70nnm"]
+
+[resource]
+script = ExtResource("1_70nnm")
+id = "oden"
+display_name = "Oden"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Đấu sĩ / Kiếm sĩ cuồng chiến"
+cp_role = "DPS"
+battle_role = "warrior"
+hp = 13400
+atk = 1700
+mag = 320
+def = 660
+spd = 100
+crit = 0.13
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.04
+effect_res = 0.12
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.4
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Ame no Habakiri",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [0.9, 0.9],
+"name": "Enma Slash",
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"hits": [1.5],
+"name": "Nitoryu: Heaven and Hell",
+"on_hit": [{
+"chance": 1.0,
+"label": "Oden · DEF-8%",
+"pct": -0.08,
+"stat": "oden_s2_def_down",
+"t": "mod",
+"turns": 2
+}],
+"target": "enemy_oden_column"
+},
+"ult": {
+"hits": [2.55],
+"name": "Togen Totsuka",
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 90% ATK lên một kẻ địch, hút máu 20% lượng HP thực tế đã bào mòn (tối đa 3% HP tối đa bản thân).",
+"title": "Ame no Habakiri – Thiên Vũ Kiếm"
+},
+"passive": {
+"description": "Tăng 8% ATK đầu trận. Mỗi hành động trực tiếp của địch gây mất HP mà Oden sống sót hoặc mỗi lần thực sự trả HP cho Enma cấp 1 Kiên Cường (tối đa 5 tầng vĩnh viễn, 1 tầng/hành động): mỗi tầng +3% ATK và +2 điểm % ST chí mạng.",
+"title": "Boiled Resolve – Ý Chí Sôi Sục"
+},
+"s1": {
+"description": "Trả 4% HP tối đa (luôn giữ ít nhất 1 HP), chém một mục tiêu 2 lần × 90% ATK; hit cuối có 60% tỷ lệ gây Chảy máu trong 2 lượt (30% ATK/lượt).",
+"title": "Enma Slash – Diêm Ma Trảm"
+},
+"s2": {
+"description": "Chém một địch hàng trước gây 150% ATK, lan 80% ATK sang đúng địch đứng sau cùng cột (vẫn chịu giảm sát thương hàng sau). Mục tiêu đang Bleed nhận thêm 20% sát thương; mục tiêu trúng giảm 8% DEF trong 2 lượt.",
+"title": "Nitoryu: Heaven and Hell – Nhị Đao Lưu: Thiên Đường và Địa Ngục"
+},
+"ult": {
+"description": "Chọn địch hợp lệ có tỷ lệ HP thấp nhất gây 255% ATK, các địch còn lại nhận 110% ATK. Nhát chính bỏ qua 25% DEF nếu địch đang Bleed và gây Vết Sẹo 3 lượt (-20% DEF, -30% hồi phục nhận vào). Sau khi hoàn thành, hút máu 15% tổng HP thực tế đã bào mòn (tối đa 12% HP tối đa bản thân).",
+"title": "Togen Totsuka – Thiên Kiếm Bá Vương"
+}
+}

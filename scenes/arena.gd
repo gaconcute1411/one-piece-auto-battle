@@ -122,7 +122,7 @@ func _build_opponents_column() -> Control:
 		right.alignment = BoxContainer.ALIGNMENT_CENTER
 		right.add_theme_constant_override("separation", 6)
 		right.add_child(HakiUI.reward_row(opp["reward"], 42.0))
-		var fight_btn := HakiUI.button("KHIÊU CHIẾN", "red" if GameState.arena_attempts_left() > 0 else "grey", Vector2(148, 42), 14)
+		var fight_btn := HakiUI.button("KHIÊU CHIẾN", "red" if GameState.arena_attempts_left() > 0 else "grey", Vector2(148, 44), 14)
 		fight_btn.disabled = GameState.arena_attempts_left() <= 0
 		fight_btn.pressed.connect(_on_challenge.bind(opp))
 		right.add_child(fight_btn)
@@ -163,7 +163,7 @@ func _build_milestones_column() -> Control:
 		info.add_child(HakiUI.reward_row(m["reward"], 38.0))
 		row.add_child(info)
 
-		var btn := HakiUI.button("ĐÃ NHẬN" if claimed else ("NHẬN" if ready else "#%d" % target_rank), "orange" if ready else "grey", Vector2(92, 40), 13)
+		var btn := HakiUI.button("ĐÃ NHẬN" if claimed else ("NHẬN" if ready else "#%d" % target_rank), "orange" if ready else "grey", Vector2(92, 44), 13)
 		btn.disabled = not ready
 		btn.pressed.connect(_on_claim_milestone.bind(target_rank))
 		row.add_child(btn)

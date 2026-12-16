@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_nami"]
+
+[resource]
+script = ExtResource("1_nami")
+id = "nami"
+display_name = "Nami"
+tier = "SSR"
+role = "Pháp sư / Dự báo thời tiết"
+cp_role = "DPS"
+battle_role = "mage"
+new_rules = true
+hp = 8800
+atk = 260
+mag = 1310
+def = 410
+spd = 102
+crit = 0.14
+crit_dmg = 1.5
+accuracy = 0.1
+evasion = 0.05
+effect_res = 0.12
+battle_color = Color(1.0, 0.62, 0.25, 1)
+faces_right = true
+pixel = true
+art_scale = 1.15
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Clima-Tact Strike",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.1],
+"name": "Thunderbolt Tempo",
+"target": "enemy_row"
+},
+"s2": {
+"cd": 3,
+"hits": [1.05],
+"name": "Cloudy Tempo",
+"target": "enemy_row"
+},
+"ult": {
+"hits": [2.4],
+"ignore_def": 0.15,
+"name": "Zeus: Thunder Lance Tempo",
+"target": "enemy_row"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 90% MAG lên một địch hợp lệ. Không Xuyên hàng.",
+"title": "Clima-Tact Strike"
+},
+"passive": {
+"description": "S1 và Tuyệt kỹ tăng 20% sát thương trực tiếp (ngoài trần hệ số kỹ năng) lên mục tiêu thuộc hàng đang có Weather Forecast (chốt đầu hành động). S1 không tiêu hao dự báo; chỉ Tuyệt kỹ tiêu hao sau hành động nếu thực sự gây sát thương lên HP hoặc Lá Chắn của ít nhất 1 địch thuộc hàng dự báo.",
+"title": "Weather Forecast"
+},
+"s1": {
+"description": "Gây 110% MAG lên hàng được dự báo (không có dự báo hợp lệ thì chọn hàng đông nhất, tổng tỷ lệ HP thấp hơn, hàng trước). Không tiêu hao Weather Forecast.",
+"title": "Thunderbolt Tempo"
+},
+"s2": {
+"description": "Gây 105% MAG lên hàng địch đông nhất (tổng tỷ lệ HP thấp hơn, hàng trước) rồi chắc chắn đặt Weather Forecast lên hàng đó trong 2 lượt tiếp theo của Nami (hiệu ứng sân, bỏ qua Kháng, không thể thanh tẩy).",
+"title": "Cloudy Tempo"
+},
+"ult": {
+"description": "Gây 240% MAG lên hàng được dự báo (hoặc hàng đông nhất nếu không hợp lệ), bỏ qua 15% DEF và tiêu hao Weather Forecast nếu gây được sát thương lên hàng dự báo.",
+"title": "Zeus: Thunder Lance Tempo"
+}
+}

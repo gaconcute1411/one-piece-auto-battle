@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_5i8es"]
+
+[resource]
+script = ExtResource("1_5i8es")
+id = "mihawk"
+display_name = "Mihawk"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Sát thủ / Xuyên giáp / Phá khiên"
+cp_role = "DPS"
+battle_role = "assassin"
+hp = 12000
+atk = 1950
+mag = 320
+def = 590
+spd = 104
+crit = 0.2
+crit_dmg = 1.6
+accuracy = 0.14
+evasion = 0.05
+effect_res = 0.12
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Kokuto Yoru",
+"pierce": true,
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.2],
+"name": "Yoru Slash",
+"pierce": true,
+"shield_damage_mult": 1.5,
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"hits": [1.7],
+"ignore_def": 0.4,
+"name": "Duelist's Focus",
+"pierce": true,
+"target": "enemy"
+},
+"ult": {
+"force_crit": true,
+"hits": [3.4],
+"ignore_def": 0.4,
+"name": "Hawk Eye's Judgement",
+"pierce": true,
+"target": "enemy"
+}
+}
+profile = {
+"basic": {
+"description": "(Xuyên hàng) Chém Đối Thủ gây 90% ATK.",
+"title": "Kokuto Yoru – Hắc Đao Dạ"
+},
+"passive": {
+"description": "Đầu trận chọn địch có Công cao nhất làm Đối Thủ. Mỗi hành động đánh trúng Đối Thủ nhận 1 tầng Quyết Đấu (tối đa 3 tầng); mỗi tầng tăng 8% sát thương gây ra lên riêng Đối Thủ. Tự tay hạ Đối Thủ thì giữ lại 1 tầng và nhận 20 nộ (1 lần/hiệp); đồng đội hạ thì chọn Đối Thủ mới và mất hết tầng.",
+"title": "Greatest Swordsman – Đệ Nhất Kiếm Sĩ"
+},
+"s1": {
+"description": "(Xuyên hàng) Chém Đối Thủ gây 120% ATK, tăng 50% sát thương lên Lá Chắn.",
+"title": "Yoru Slash – Dạ Trảm"
+},
+"s2": {
+"description": "(Xuyên hàng) Chém Đối Thủ gây 170% ATK, bỏ qua 40% DEF.",
+"title": "Duelist's Focus – Tập Trung Quyết Đấu"
+},
+"ult": {
+"description": "(Xuyên hàng) Chém Đối Thủ gây 340% ATK, bỏ qua 40% DEF, chắc chắn chí mạng nếu trúng.",
+"title": "Hawk Eye's Judgement – Phán Quyết Ưng Nhãn"
+}
+}

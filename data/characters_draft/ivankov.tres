@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_ivankov"]
+
+[resource]
+script = ExtResource("1_ivankov")
+id = "ivankov"
+display_name = "Ivankov"
+tier = "SP"
+role = "Hỗ trợ / Giải khống chế / Tăng sức mạnh"
+cp_role = "Healer"
+battle_role = "support"
+hp = 11800
+atk = 280
+mag = 1430
+def = 490
+spd = 105
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.1
+evasion = 0.05
+effect_res = 0.14
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Hell Wink",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"name": "Tension Hormone",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"name": "Emporio Recovery",
+"target": "self"
+},
+"ult": {
+"name": "Tension Hormone Max",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một địch hợp lệ và cấp 1 tầng Hormone cho đồng đội khác có Công chính cao nhất.",
+"title": "Hell Wink"
+},
+"passive": {
+"description": "Mỗi tầng Hormone (tối đa 2 tầng/người, 2 lượt, tái cấp làm mới thời hạn) tăng 5% Công chính của người nhận dưới dạng buff tạm thời (không cộng chồng với buff Công khác, bị xóa buff sẽ mất toàn bộ tầng).",
+"title": "Hormone Master"
+},
+"s1": {
+"description": "Cấp 1 tầng Hormone và tăng 12 điểm % Chí mạng trong 2 lượt cho tối đa 2 đồng đội khác có Công chính cao nhất.",
+"title": "Tension Hormone"
+},
+"s2": {
+"description": "Ưu tiên đồng đội chịu khống chế cứng có Công chính cao nhất (nếu không có thì đồng đội yếu nhất đang mang debuff hoặc thiếu HP): thanh tẩy 1 debuff (ưu tiên khống chế cứng) rồi hồi 110% MAG. Nếu không ai đủ điều kiện, AI bỏ qua.",
+"title": "Emporio Recovery"
+},
+"ult": {
+"description": "Tăng 20% Công chính và 20 điểm % Sát thương chí mạng cho toàn đội trong 2 lượt (tính chung nhóm buff tạm thời với Hormone).",
+"title": "Tension Hormone Max"
+}
+}

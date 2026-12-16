@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_sanji"]
+
+[resource]
+script = ExtResource("1_sanji")
+id = "sanji"
+display_name = "Sanji"
+tier = "UR"
+tier_variant = "Tier 1"
+role = "Hồi phục / Hồi máu chủ động"
+cp_role = "Healer"
+battle_role = "healer"
+new_rules = true
+hp = 13000
+atk = 260
+mag = 1560
+def = 560
+spd = 102
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.08
+evasion = 0.05
+effect_res = 0.17
+battle_color = Color(0.95, 0.78, 0.28, 1)
+faces_right = true
+pixel = true
+art_scale = 1.15
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Collier Strike",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"name": "Energy Supplement",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"hits": [1.275],
+"name": "Ifrit Jambe: Bœuf Burst",
+"target": "enemy"
+},
+"ult": {
+"name": "Attack Cuisine: Full Course",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một địch hợp lệ.",
+"title": "Collier Strike"
+},
+"passive": {
+"description": "Attack Cuisine (2 lượt, tối đa 1/người, chốt 110% MAG lúc cấp): đồng minh tiêu hao trạng thái để hồi 110% MAG sau hành động trực tiếp gây sát thương lên HP hoặc Lá Chắn địch nếu còn sống và thiếu HP (vẫn hoạt động khi Sanji đã gục; không kích từ DoT, phản công, truy kích hay đánh đồng đội khi Hỗn Loạn).",
+"title": "Attack Cuisine"
+},
+"s1": {
+"description": "Cấp Attack Cuisine trong 2 lượt cho tối đa 2 đồng minh yếu nhất chưa có trạng thái và có ít nhất một kỹ năng gây sát thương trực tiếp. Nếu không còn người đủ điều kiện, AI bỏ qua không vào hồi chiêu.",
+"title": "Energy Supplement"
+},
+"s2": {
+"description": "Gây 127.5% MAG lên một địch hợp lệ và hồi 50% MAG cho đồng minh yếu nhất đang thiếu HP.",
+"title": "Ifrit Jambe: Bœuf Burst"
+},
+"ult": {
+"description": "Hồi 35% MAG cho toàn đội và cấp Attack Cuisine trong 2 lượt cho tối đa 3 đồng minh yếu nhất có kỹ năng gây sát thương trực tiếp (ưu tiên người chưa có trạng thái). Nếu toàn đội đầy HP và không còn người nhận hữu ích, AI bỏ qua.",
+"title": "Attack Cuisine: Full Course"
+}
+}

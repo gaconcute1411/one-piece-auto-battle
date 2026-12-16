@@ -54,8 +54,11 @@ func _side_note() -> Control:
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 8)
-	for entry in [["ĐỘI HÌNH", "green", GameData.SCENE_FORMATION], ["TÀU", "orange", GameData.SCENE_SHIP], ["CHIÊU MỘ", "red", GameData.SCENE_GACHA]]:
+	for entry in [["ĐỘI HÌNH", "green", GameData.SCENE_FORMATION], ["TÀU", "orange", GameData.SCENE_SHIP], ["PET", "blue", GameData.SCENE_PETS], ["CHIÊU MỘ", "red", GameData.SCENE_GACHA]]:
 		var button := HakiUI.button(entry[0], entry[1], Vector2(0, 52), 14)
+		if entry[2] == GameData.SCENE_PETS and not GameState.is_feature_unlocked("pets"):
+			button.text = "PET · CẤP %d" % GameState.feature_unlock_level("pets")
+			button.disabled = true
 		button.pressed.connect(func(): SceneManager.change_scene(entry[2]))
 		column.add_child(button)
 	return column
@@ -103,9 +106,10 @@ func _shard_card(id: String) -> Control:
 	row.add_child(info)
 	var need := int(GameData.CHARACTER_SHARD_COST[GameData.char_tier(id)])
 	var have := GameState.shards_of(id)
-	info.add_child(HakiUI.text(GameData.char_name(id), 15, HakiUI.INK))
+	# Tên dài tự xuống dòng; để một dòng thì nó đẩy cả lưới ra ngoài màn hình.
+	info.add_child(HakiUI.wrapped(GameData.char_name(id), 15, HakiUI.INK))
 	info.add_child(HakiUI.text("%d / %d mảnh" % [have, need], 14, Color("2f6d16") if have >= need else HakiUI.INK_SOFT))
-	var exchange := HakiUI.button("ĐỔI", "green", Vector2(72, 42), 14)
+	var exchange := HakiUI.button("ĐỔI", "green", Vector2(72, 44), 14)
 	exchange.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	exchange.disabled = have < need
 	exchange.pressed.connect(_exchange_shards.bind(id))
@@ -113,17 +117,37 @@ func _shard_card(id: String) -> Control:
 	return card
 
 
-func _wanted_poster(id: String, size: Vector2) -> TextureRect:
-	var poster := TextureRect.new()
-	poster.custom_minimum_size = size
-	poster.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	poster.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-	poster.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+func _wanted_poster(id: String, size: Vector2) -> Control:
 	var path := "res://assets/wanted_posters/%s.jpg" % id
 	if ResourceLoader.exists(path):
+		var poster := TextureRect.new()
+		poster.custom_minimum_size = size
+		poster.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		poster.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		poster.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		poster.texture = load(path) as Texture2D
-	poster.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return poster
+		poster.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return poster
+	# Dự phòng khi thiếu ảnh tờ truy nã: vẽ nền giấy cổ + WANTED + miniface + tên.
+	var fallback := Control.new()
+	fallback.custom_minimum_size = size
+	fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var paper := HakiUI.panel("parchment")
+	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fallback.add_child(paper)
+	var heading := HakiUI.text("WANTED", 20, HakiUI.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	HakiUI.anchor(fallback, heading, 0.08, 0.05, 0.92, 0.21)
+	var face := HakiUI.face(id, size.x * 0.64, false)
+	var face_wrap := CenterContainer.new()
+	face_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face_wrap.add_child(face)
+	HakiUI.anchor(fallback, face_wrap, 0.12, 0.22, 0.88, 0.68)
+	var name_lbl := HakiUI.text(GameData.char_name(id), 14, HakiUI.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	name_lbl.clip_text = true
+	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	HakiUI.anchor(fallback, name_lbl, 0.08, 0.69, 0.92, 0.80)
+	return fallback
 
 
 func _open_character(id: String) -> void:
@@ -151,7 +175,7 @@ func _build_codex_body(column: VBoxContainer) -> void:
 	var summary := HakiUI.text("ĐỒ GIÁM: %d / %d nhân vật đã kích hoạt (Sở hữu %d)" % [GameState.codex_claimed_count(), GameData.CHARACTERS.size(), GameState.owned.size()], 15, HakiUI.GOLD)
 	summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hrow.add_child(summary)
-	var all_btn := HakiUI.button("NHẬN TẤT CẢ (%d)" % claimable if claimable > 0 else "ĐÃ NHẬN HẾT", "orange" if claimable > 0 else "grey", Vector2(168, 38), 13)
+	var all_btn := HakiUI.button("NHẬN TẤT CẢ (%d)" % claimable if claimable > 0 else "ĐÃ NHẬN HẾT", "orange" if claimable > 0 else "grey", Vector2(168, 44), 13)
 	all_btn.disabled = claimable <= 0
 	all_btn.pressed.connect(_claim_all_codex)
 	hrow.add_child(all_btn)
@@ -166,7 +190,7 @@ func _build_codex_body(column: VBoxContainer) -> void:
 		var cnt := int(m["count"])
 		var claimed := bool(GameState.codex_milestones_claimed.get(str(cnt), false))
 		var ready := GameState.can_claim_codex_milestone(cnt)
-		var btn := HakiUI.button(("✓ " if claimed else "") + String(m["label"]), "green" if claimed else ("orange" if ready else "blue"), Vector2(0, 36), 13)
+		var btn := HakiUI.button(("✓ " if claimed else "") + String(m["label"]), "green" if claimed else ("orange" if ready else "blue"), Vector2(0, 44), 13)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.disabled = claimed
 		btn.pressed.connect(_claim_codex_milestone.bind(m))
@@ -216,7 +240,7 @@ func _codex_card(id: String) -> Control:
 	row.add_child(info)
 
 	if can_claim:
-		var btn := HakiUI.button("KÍCH HOẠT", "orange", Vector2(96, 38), 12)
+		var btn := HakiUI.button("KÍCH HOẠT", "orange", Vector2(96, 44), 12)
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		btn.pressed.connect(_claim_codex_single.bind(id))
 		row.add_child(btn)

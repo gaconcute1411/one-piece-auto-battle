@@ -7,6 +7,9 @@ extends Node
 
 const BATTLE_SCENE := preload("res://battle.tscn")
 const CASES := [
+	# Nhân vật mới (luật mới) trộn với nhân vật cũ; Kid đổi ô hai địch giữa trận.
+	{"a": ["kid", "luffy_gear5", "yamato", "nami", "sanji", "beckman"], "b": ["kaido", "shiki", "marco", "zoro", "perona", "bullet"], "seed": 1612},
+	{"a": ["roger", "xebec", "uta", "robin", "katakuri", "gaban"], "b": ["garp", "jozu", "shirahoshi", "kid", "akainu", "oden"], "seed": 1613},
 	{"a": ["zoro", "chopper", "ace"], "b": ["kaido", "law", "enel"], "seed": 1234},
 	{"a": ["marco", "shanks", "reiju"], "b": ["akainu", "doflamingo", "jinbei"], "seed": 77},
 	{"a": ["sabo", "aokiji", "kuma"], "b": ["whitebeard", "magellan", "shirahoshi"], "seed": 5},

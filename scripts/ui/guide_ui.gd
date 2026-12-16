@@ -23,7 +23,7 @@ const TUTORIAL_STEPS := [
 	},
 	{
 		"title": "4/5 · Mặc trang bị",
-		"body": "Mở Trang bị để lắp vũ khí, giáp, ngọc, trái ác quỷ và pet đồng hành giúp tăng mạnh lực chiến cho đội.",
+		"body": "Mở Trang bị để lắp vũ khí, giáp, ngọc, trái ác quỷ và pet cho từng nhân vật. Mỗi người mang được một pet và chỉ người đó nhận chỉ số.",
 		"target": Vector2(226, 578),
 		"arrow_deg": 90.0,
 	},
@@ -121,6 +121,7 @@ class _TutorialOverlay extends ColorRect:
 		color = Color(0.02, 0.01, 0.01, 0.56)
 		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		z_index = 65
+		set_meta("on_back", _finish)
 
 		_ring = Panel.new()
 		_ring.size = Vector2(96, 96)

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_g3oeo"]
+
+[resource]
+script = ExtResource("1_g3oeo")
+id = "shanks"
+display_name = "Shanks"
+tier = "UR"
+role = "Sát thủ / Haki Bá Vương"
+cp_role = "DPS"
+battle_role = "assassin"
+hp = 11500
+atk = 1700
+mag = 320
+def = 560
+spd = 110
+crit = 0.16
+crit_dmg = 1.5
+accuracy = 0.12
+evasion = 0.06
+effect_res = 0.14
+battle_color = Color(0.8, 0.2, 0.2, 1)
+faces_right = true
+pixel = true
+art_scale = 1.125
+skills = {
+"basic": {
+"hits": [0.9],
+"name": "Gryphon Slash",
+"self_fx": [{
+"label": "Crit Rate+12%",
+"pct": 0.12,
+"stat": "crit",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.2],
+"name": "Conqueror's Pressure",
+"on_hit": [{
+"chance": 0.85,
+"label": "Uy Áp",
+"pct": -0.08,
+"stat": "atk_mag",
+"t": "mod",
+"turns": 2
+}],
+"pierce": true,
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"hits": [1.5],
+"name": "Haki Flash",
+"pierce": true,
+"target": "enemy_column"
+},
+"ult": {
+"hits": [3.4],
+"ignore_def": 0.25,
+"name": "Divine Departure",
+"pierce": true,
+"splash": 1.0,
+"splash_if_kill": true,
+"splash_ignore_def": 0.0,
+"splash_pierce": false,
+"target": "enemy"
+}
+}
+profile = {
+"basic": {
+"description": "Chém kẻ địch HP hiện tại thấp nhất trong tầm (không xuyên hàng) gây 90% ATK và tăng 12 điểm % Tỉ lệ chí mạng bản thân trong 1 lượt.",
+"title": "Gryphon Slash – Trảm Kích Gryphon"
+},
+"passive": {
+"description": "Đầu trận có 85% tỉ lệ đặt Uy Áp lên mỗi địch trong 2 lượt (giảm 8% ATK và MAG). Shanks gây thêm 10% sát thương lên kẻ đang chịu Uy Áp.",
+"title": "Conqueror's Dominance – Bá Vương Uy Áp"
+},
+"s1": {
+"description": "(Xuyên hàng) Đánh kẻ địch có Công cao nhất gây 120% ATK, 85% tỉ lệ đặt Uy Áp trong 2 lượt.",
+"title": "Conqueror's Pressure – Áp Chế Bá Vương"
+},
+"s2": {
+"description": "(Xuyên hàng) Chém cả cột có nhiều kẻ chịu Uy Áp nhất gây 150% ATK lên mỗi mục tiêu.",
+"title": "Haki Flash – Hào Quang Haki"
+},
+"ult": {
+"description": "(Xuyên hàng) Chém kẻ địch HP hiện tại thấp nhất gây 340% ATK, bỏ qua 25% DEF. Nếu hạ gục, sóng xung kích (không xuyên hàng) gây 100% ATK lên mọi địch còn lại.",
+"title": "Divine Departure – Thần Tị"
+}
+}

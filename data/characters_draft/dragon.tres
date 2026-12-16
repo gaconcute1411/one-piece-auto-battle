@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_dragon"]
+
+[resource]
+script = ExtResource("1_dragon")
+id = "dragon"
+display_name = "Dragon"
+tier = "UR"
+tier_variant = "Tier 2"
+role = "Hỗ trợ / Nạp nộ và tăng tốc"
+cp_role = "Healer"
+battle_role = "support"
+hp = 12800
+atk = 300
+mag = 1500
+def = 620
+spd = 110
+crit = 0.05
+crit_dmg = 1.3
+accuracy = 0.12
+evasion = 0.05
+effect_res = 0.18
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Wind Blade",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"name": "Gale Command",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"hits": [1.05],
+"name": "Storm Wall",
+"target": "enemy_row"
+},
+"ult": {
+"name": "Storm of the Revolution",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một địch hợp lệ và truyền 10 nộ cho đồng đội khác có Công chính cao nhất.",
+"title": "Wind Blade"
+},
+"passive": {
+"description": "Khi Dragon còn sống, đồng đội khác nhận aura +8% SPD (mất khi Dragon gục, cộng với buff SPD tạm thời). Đầu mỗi hiệp, kể cả khi bị khống chế cứng, truyền 20 nộ cho 1 đồng đội khác có Công chính cao nhất nhưng chưa đầy nộ (1 lần/hiệp).",
+"title": "Revolutionary Army"
+},
+"s1": {
+"description": "Tăng 20% SPD cho toàn đội trong 2 lượt. Không truyền thêm nộ.",
+"title": "Gale Command"
+},
+"s2": {
+"description": "Gây 105% MAG lên hàng địch có SPD trung bình cao nhất, 85% tỷ lệ giảm 15% SPD trong 2 lượt.",
+"title": "Storm Wall"
+},
+"ult": {
+"description": "Tăng 15% Công chính cho toàn đội trong 2 lượt và truyền 20 nộ cho tối đa 2 đồng đội khác có Công chính cao nhất nhưng chưa đầy nộ.",
+"title": "Storm of the Revolution"
+}
+}

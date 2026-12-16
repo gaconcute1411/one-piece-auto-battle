@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_yamato"]
+
+[resource]
+script = ExtResource("1_yamato")
+id = "yamato"
+display_name = "Yamato"
+tier = "SP"
+role = "Tiên phong / Kháng chí mạng"
+cp_role = "Tank"
+battle_role = "vanguard"
+new_rules = true
+hp = 13800
+atk = 1120
+mag = 260
+def = 700
+spd = 92
+crit = 0.07
+crit_dmg = 1.3
+accuracy = 0.08
+evasion = 0.02
+effect_res = 0.16
+battle_color = Color(0.55, 0.9, 0.95, 1)
+faces_right = true
+pixel = true
+art_scale = 1.2
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Vajra Arrow",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"name": "Kagamiyama",
+"target": "self"
+},
+"s2": {
+"cd": 3,
+"hits": [1.275],
+"name": "Thunder Bagua",
+"target": "enemy"
+},
+"ult": {
+"hits": [1.8],
+"name": "Namuji Glacier Fang",
+"target": "enemy_row"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% ATK lên một địch hợp lệ. Không Xuyên hàng.",
+"title": "Vajra Arrow"
+},
+"passive": {
+"description": "Khi Yamato còn sống ở hàng trước, mọi đòn trực tiếp nhắm vào đồng minh hàng trước (kể cả Yamato) bị giảm 12 điểm % Chí mạng (sàn 0%) và giảm 20 điểm % Sát thương chí mạng (sàn 100%). Không vô hiệu hóa đòn chắc chắn Crit; mất ngay khi gục hoặc rời hàng trước.",
+"title": "Guardian Deity of Wano"
+},
+"s1": {
+"description": "Tạo Lá Chắn 12% HP tối đa Yamato và tăng 8% DEF bản thân trong 2 lượt.",
+"title": "Kagamiyama"
+},
+"s2": {
+"description": "Gây 127.5% ATK lên địch hợp lệ có Tỉ lệ chí mạng cao nhất, 85% tỷ lệ giảm 12 điểm % Chí mạng trong 2 lượt. Không Xuyên hàng.",
+"title": "Thunder Bagua"
+},
+"ult": {
+"description": "Gây 180% ATK lên hàng trước địch (trống thì đánh hàng sau) và tạo Lá Chắn 12% HP tối đa Yamato cho toàn bộ đồng minh hàng trước trong 2 lượt.",
+"title": "Namuji Glacier Fang"
+}
+}

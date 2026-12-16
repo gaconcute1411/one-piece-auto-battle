@@ -40,26 +40,36 @@ static func formation(ids: Array) -> Array:
 
 ## Sửa dữ liệu đọc từ save: JSON đổi mọi số thành số thực và nhân vật có thể đã bị gỡ khỏi game.
 static func restore(saved: Dictionary) -> Dictionary:
-	if saved.is_empty() or not saved.has("seed") or not saved.has("hp"):
+	if saved.is_empty() or not saved.has("seed") or not saved.get("hp") is Dictionary:
 		return {}
 	var run := saved.duplicate(true)
+	# Mục sai kiểu (save bị hỏng hoặc sửa tay) thì bỏ, để phần dưới dùng giá trị mặc định.
+	for key in ["tier", "seed", "step", "option", "coins", "wins", "fights", "retry"]:
+		if run.has(key) and not (run[key] is int or run[key] is float):
+			run.erase(key)
+	for key in ["path", "relics", "offer", "team"]:
+		if run.has(key) and not run[key] is Array:
+			run.erase(key)
 	for key in ["tier", "seed", "step", "option", "coins", "wins", "fights", "retry"]:
 		run[key] = int(run.get(key, 0))
-	run["path"] = run.get("path", []).map(func(x): return int(x))
+	run["path"] = run.get("path", []).map(func(x): return int(x) if x is int or x is float else 0)
 	run["step"] = clampi(run["step"], 0, LogPoseData.STEPS.size() - 1)
 	run["option"] = mini(run["option"], LogPoseData.STEPS[run["step"]]["options"].size() - 1)
 	for id in run["hp"].keys():
-		if not GameData.CHARACTERS.has(id):
+		if not GameData.CHARACTERS.has(id) or not (run["hp"][id] is int or run["hp"][id] is float):
 			run["hp"].erase(id)
 	run["relics"] = run.get("relics", []).filter(func(id): return LogPoseData.RELICS.has(id))
 	run["offer"] = run.get("offer", []).filter(func(id): return LogPoseData.RELICS.has(id))
 	for key in ["fight", "checkpoint"]:
 		if not run.get(key) is Dictionary:
 			run[key] = {}
+	for key in ["seed", "option"]:
+		if not (run["fight"].get(key) is int or run["fight"].get(key) is float):
+			run["fight"] = {}
 	if not run["fight"].is_empty():
 		run["fight"]["seed"] = int(run["fight"]["seed"])
 		run["fight"]["option"] = int(run["fight"]["option"])
-	set_team(run, run.get("team", []))
+	set_team(run, run.get("team", []).map(func(id): return id if id is String else ""))
 	return run
 
 

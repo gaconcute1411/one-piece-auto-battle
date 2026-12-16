@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_p037g"]
+
+[resource]
+script = ExtResource("1_p037g")
+id = "kaido"
+display_name = "Kaido"
+tier = "UR"
+role = "Tiên phong / Chống chịu tăng dần / Khiêu khích"
+cp_role = "Tank"
+battle_role = "vanguard"
+hp = 17500
+atk = 1350
+mag = 260
+def = 760
+spd = 96
+crit = 0.1
+crit_dmg = 1.4
+accuracy = 0.08
+evasion = 0.02
+effect_res = 0.18
+battle_color = Color(0.5, 0.3, 0.7, 1)
+faces_right = true
+pixel = true
+art_scale = 1.4
+skills = {
+"basic": {
+"bonus_stat": {
+"pct": 0.02,
+"stat": "max_hp"
+},
+"hits": [0.9],
+"name": "Kanabo Smash",
+"on_hit": [{
+"label": "ATK-8%",
+"pct": -0.08,
+"stat": "atk",
+"t": "mod",
+"turns": 1
+}, {
+"label": "MAG-8%",
+"pct": -0.08,
+"stat": "mag",
+"t": "mod",
+"turns": 1
+}],
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [1.4],
+"name": "Bolo Breath",
+"on_hit": [{
+"chance": 1.0,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy"
+},
+"s2": {
+"cd": 3,
+"name": "Dragon Scales",
+"target": "self"
+},
+"ult": {
+"bonus_stat": {
+"pct": 0.02,
+"stat": "max_hp"
+},
+"hits": [1.25],
+"name": "Flame Dragon Torch",
+"on_hit": [{
+"chance": 0.6,
+"t": "burn",
+"turns": 2
+}],
+"target": "enemy_all"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 90% ATK cộng 2% HP tối đa bản thân lên một kẻ địch, giảm 8% ATK và 8% MAG mục tiêu trong 1 lượt. Không Xuyên hàng.",
+"title": "Kanabo Smash – Chùy Sắt Haki"
+},
+"passive": {
+"description": "Giảm 10% sát thương nhận vào, tăng 30 điểm % Kháng hiệu ứng. Mỗi hành động trực tiếp đánh trúng Kaido cấp 1 tầng Túy Long (tối đa 4 tầng vĩnh viễn, 1 tầng/hành động; mỗi tầng +3% ATK, +3% DEF, giảm 3% sát thương nhận). Lần đầu xuống dưới 30% HP và còn sống: hồi 22% HP tối đa, xóa mọi debuff và nhận 35 nộ (1 lần/trận).",
+"title": "Indestructible Dragon Scales – Long Lân Bất Hoại"
+},
+"s1": {
+"description": "Gây 140% ATK lên một kẻ địch, tỷ lệ cơ bản 100% gây Burn trong 2 lượt. Không Xuyên hàng.",
+"title": "Bolo Breath – Nhiệt Tức"
+},
+"s2": {
+"description": "Tạo Lá Chắn bằng 15% HP tối đa trong 2 lượt (ưu tiên hấp thụ trước), Khiêu khích toàn địch (tỷ lệ cơ bản 100%) theo thời gian khiên. Nếu khiên bị đòn đánh phá vỡ, phản công người phá bằng Kanabo Smash (tối đa 1 lần/thi triển).",
+"title": "Dragon Scales – Vảy Rồng Bất Diệt"
+},
+"ult": {
+"description": "Gây 125% ATK cộng 2% HP tối đa bản thân lên toàn địch, 60% tỷ lệ gây Burn trong 2 lượt. Tạo Lá Chắn 15% HP tối đa trong 2 lượt (không Khiêu khích, không phản công).",
+"title": "Flame Dragon Torch – Hỏa Long Đại Cự"
+}
+}

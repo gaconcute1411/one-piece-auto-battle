@@ -12,6 +12,8 @@ func _run() -> void:
 	_test_reference_characters()
 	_test_caps()
 	_test_monotonic_stats()
+	_test_attack_share()
+	_test_late_game_priority()
 	_test_team_sum_and_empty_slots()
 	_print_character_table()
 	await _smoke_test_cp_screens()
@@ -24,7 +26,7 @@ func _run() -> void:
 
 
 func _test_reference_characters() -> void:
-	var targets := {"shanks": 4566, "marco": 4501, "zoro": 3903, "jozu": 2820}
+	var targets := {"shanks": 4553, "marco": 4467, "zoro": 3890, "jozu": 2816}
 	for id in targets:
 		var actual: int = GameState.calcCharacterCP(_base_character(id))
 		_check(abs(actual - int(targets[id])) <= 1, "%s requested target %d ±1, literal formula gives %d" % [id, targets[id], actual])
@@ -107,3 +109,75 @@ func _check(condition: bool, message: String) -> void:
 		return
 	_failures += 1
 	push_error(message)
+
+
+# 80% chỉ số chính + 20% chỉ số phụ, và phần cộng thêm chỉ bắt đầu sau mốc DEF/HP.
+func _test_attack_share() -> void:
+	var c: Dictionary = _sample_character()
+	var before: int = GameState.calcCharacterCP(c)
+	c["mag"] = float(c["mag"]) + 100.0
+	_check(GameState.calcCharacterCP(c) > before, "Off stat must raise CP")
+	var config: Dictionary = GameData.CHARACTER_CP_CONFIG
+	var low: Dictionary = _sample_character()
+	low["def"] = float(config["late_def_start"])
+	low["hp"] = float(config["late_hp_start"])
+	var main: float = (1200.0 * GameData.ATTACK_MAIN_SHARE + 900.0 * GameData.ATTACK_OFF_SHARE) * 1.1
+	var plain: float = float(config["coefficient"]) * sqrt(main * float(low["hp"]) * (1.0 + float(low["def"]) / float(config["defense_scale"])) / 0.9)
+	_check(absf(GameState.calcCharacterCP(low) - plain) <= 1.0, "No late bonus at the thresholds (%d vs %d)" % [GameState.calcCharacterCP(low), int(plain)])
+
+
+# Cuối game: một cấp ngọc % và một cấp trang bị đều cho DEF > HP > chỉ số chính > chỉ số phụ.
+func _test_late_game_priority() -> void:
+	var saved := [GameState.owned, GameState.character_levels, GameState.equipment, GameState.equipment_levels, GameState.equipment_gem_sockets, GameState.team, GameState.gems_equipped]
+	GameState.team = []
+	GameState.gems_equipped = {}
+	var gear := {}
+	var stat_of := {"Vũ khí": "atk", "Mũ": "hp", "Giáp": "def", "Giày": "mag"}
+	for slot in stat_of:
+		var best := 0.0
+		for item_id in GameData.EQUIPMENT:
+			var item: Dictionary = GameData.EQUIPMENT[item_id]
+			var value := float(Dictionary(item["stats"]).get(stat_of[slot], 0.0))
+			if String(item["slot"]) == slot and String(item["rarity"]) != "legacy" and value > best:
+				best = value
+				gear[slot] = String(item_id)
+	_check(gear.size() == 4, "Late profile needs four pieces of gear")
+	if gear.size() != 4:
+		return
+	for id in GameData.CHARACTER_IDS:
+		GameState.owned = {id: GameData.MAX_STARS}
+		GameState.character_levels = {id: GameData.MAX_CHARACTER_LEVEL}
+		GameState.equipment = {id: gear.duplicate()}
+		GameState.equipment_levels = {}
+		for item_id in gear.values():
+			GameState.equipment_levels[item_id] = 9
+		var sockets := {}
+		for pair in [["Vũ khí", "atk_hex"], ["Mũ", "hp_hex"], ["Giáp", "def_hex"], ["Giày", "mag_hex"]]:
+			var gems: Array = []
+			for k in 6:
+				gems.append({"type": pair[1], "level": 9})
+			sockets[pair[0]] = {"unlocked": 6, "gems": gems}
+		GameState.equipment_gem_sockets = {id: sockets}
+		var base: int = GameState.calcCharacterCP(id)
+		var main: String = GameData.character(id).main_stat()
+		var off: String = "mag" if main == "atk" else "atk"
+		var slot_of := {"atk": "Vũ khí", "hp": "Mũ", "def": "Giáp", "mag": "Giày"}
+		for kind in ["gem", "gear"]:
+			var gain := {}
+			for stat in ["def", "hp", main, off]:
+				if kind == "gem":
+					sockets[slot_of[stat]]["gems"][0]["level"] = 10
+					gain[stat] = GameState.calcCharacterCP(id) - base
+					sockets[slot_of[stat]]["gems"][0]["level"] = 9
+				else:
+					GameState.equipment_levels[gear[slot_of[stat]]] = 10
+					gain[stat] = GameState.calcCharacterCP(id) - base
+					GameState.equipment_levels[gear[slot_of[stat]]] = 9
+			_check(gain["def"] > gain["hp"] and gain["hp"] > gain[main] and gain[main] > gain[off], "%s %s: DEF > HP > main > off, got %s" % [id, kind, gain])
+	GameState.owned = saved[0]
+	GameState.character_levels = saved[1]
+	GameState.equipment = saved[2]
+	GameState.equipment_levels = saved[3]
+	GameState.equipment_gem_sockets = saved[4]
+	GameState.team = saved[5]
+	GameState.gems_equipped = saved[6]

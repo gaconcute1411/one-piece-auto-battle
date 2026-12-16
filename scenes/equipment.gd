@@ -110,7 +110,7 @@ func _hero_side() -> Control:
 	var fruit := String(GameState.devil_fruits_equipped.get(_selected_id, ""))
 	var fruit_art: Control = HakiUI.item_icon(String(GameData.DEVIL_FRUITS[fruit]["icon"]), "purple", 92) if GameData.DEVIL_FRUITS.has(fruit) else null
 	_place_slot(side, _slot_button(fruit_art, "Trái\nác quỷ", Color("d27bff"), func(): _open_tab(2, fruit)), 0.175, 440)
-	var pet := String(GameState.active_pet)
+	var pet := GameState.pet_of(_selected_id)
 	var pet_art: Control = HakiUI.item_icon("res://assets/pets/%s.png" % pet, "", 92, "Lv%d" % int(GameState.pet_levels.get(pet, 1)), false) if GameData.PETS.has(pet) else null
 	_place_slot(side, _slot_button(pet_art, "Pet", HakiUI.GOLD, func(): _open_tab(1, pet)), 0.825, 440)
 	if _team_by_power().size() > 1:
@@ -225,7 +225,7 @@ func _step_hero(step: int) -> void:
 	# Đang xem một món thì chuyển sang món cùng ô của người mới.
 	if _gear_id != "":
 		_gear_id = String(_worn().get(String(GameData.EQUIPMENT[_gear_id].get("slot", "")), ""))
-	elif _tab == 2:
+	else:
 		_entry_id = ""
 	_build()
 
@@ -315,7 +315,7 @@ func _gear_bag(column: VBoxContainer) -> void:
 	filters.add_theme_constant_override("separation", 6)
 	column.add_child(filters)
 	for slot in [""] + Array(GameData.EQUIPMENT_SLOTS):
-		var button := HakiUI.button("Tất cả" if slot == "" else String(slot), "orange" if String(slot) == _slot_filter else "red", Vector2(0, 36), 12)
+		var button := HakiUI.button("Tất cả" if slot == "" else String(slot), "orange" if String(slot) == _slot_filter else "red", Vector2(0, 44), 12)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(func():
 			_slot_filter = String(slot)
@@ -344,7 +344,7 @@ func _gear_bag(column: VBoxContainer) -> void:
 				_build()
 			))
 			var used := GameState.equipment_item_use_count(String(id))
-			var state := _ink("Đang mặc %d" % used if used > 0 else "Rảnh", 11, HakiUI.INK_SOFT if used > 0 else Color("3d7a1e"))
+			var state := _ink("Đang mặc %d" % used if used > 0 else "Rảnh", 12, HakiUI.INK_SOFT if used > 0 else Color("3d7a1e"))
 			state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			cell.add_child(state)
 			grid.add_child(cell)
@@ -359,7 +359,7 @@ func _footer(column: VBoxContainer) -> void:
 	var space := Control.new()
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(space)
-	var shop := HakiUI.button("CỬA HÀNG", "green", Vector2(130, 40), 14)
+	var shop := HakiUI.button("CỬA HÀNG", "green", Vector2(130, 44), 14)
 	shop.disabled = not GameState.is_feature_unlocked("shop")
 	shop.pressed.connect(func(): SceneManager.change_scene(GameData.SCENE_SHOP))
 	foot.add_child(shop)
@@ -384,6 +384,10 @@ func _gear_detail(column: VBoxContainer) -> void:
 	info.add_child(_ink(String(item["name"]), 19))
 	info.add_child(_ink("%s · %s" % [String(GameData.EQUIPMENT_RARITY_NAMES.get(String(item["rarity"]), "Cũ")), slot], 13, HakiUI.INK_SOFT))
 	info.add_child(HakiUI.wrapped(_stat_text(GameState.equipment_effective_stats(_gear_id)), 15, Color("2f6d16")))
+	if worn:
+		var boosted := _with_percent(GameState.equipment_effective_stats(_gear_id))
+		if not boosted.is_empty():
+			info.add_child(HakiUI.wrapped("Tính cả %% của nhân vật: %s" % _stat_text(boosted), 13, HakiUI.INK_SOFT))
 	var owners := _owners(_gear_id)
 	info.add_child(HakiUI.wrapped("Đang mặc: " + owners if owners != "" else "Chưa ai mặc", 12, HakiUI.INK_SOFT))
 	var sockets := GridContainer.new()
@@ -444,7 +448,7 @@ func _gear_detail(column: VBoxContainer) -> void:
 
 
 func _add_action(parent: Control, content: String, tone: String, enabled: bool, action: Callable) -> void:
-	var button := HakiUI.button(content, tone, Vector2(0, 42), 14)
+	var button := HakiUI.button(content, tone, Vector2(0, 44), 14)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.disabled = not enabled
 	button.pressed.connect(action)
@@ -564,30 +568,40 @@ func _pet_page(column: VBoxContainer) -> void:
 		column.add_child(_ink("Pet mở ở Cấp Thuyền Trưởng %d." % GameState.feature_unlock_level("pets"), 16))
 		return
 	if not GameData.PETS.has(_entry_id):
-		_entry_id = String(GameState.active_pet) if GameData.PETS.has(GameState.active_pet) else String(GameData.PETS.keys()[0])
+		_entry_id = GameState.pet_of(_selected_id)
+		if _entry_id == "":
+			_entry_id = String(GameData.PETS.keys()[0])
 	var grid := _scroll_grid(column, 5)
 	for id in GameData.PETS:
 		var pet_level := int(GameState.pet_levels.get(id, 1))
 		var pick := func():
 			_entry_id = String(id)
 			_build()
-		grid.add_child(_icon_button(HakiUI.item_icon("res://assets/pets/%s.png" % id, "", 92, "Lv%d" % pet_level, false), 92, pick, String(id) == _entry_id))
+		var art := HakiUI.item_icon("res://assets/pets/%s.png" % id, "", 92, "Lv%d" % pet_level, false)
+		var wearer := GameState.pet_owner(String(id))
+		if wearer != "":
+			# Chân dung nhỏ ở góc: ai đang mang pet này.
+			var face := HakiUI.face(wearer, 34, false)
+			art.add_child(face)
+			face.position = Vector2(0, 0)
+		grid.add_child(_icon_button(art, 92, pick, String(id) == _entry_id))
 	var pet: Dictionary = GameData.PETS[_entry_id]
 	var level := int(GameState.pet_levels.get(_entry_id, 1))
 	var bonus := {}
 	for stat in pet.get("per_level", {}):
 		bonus[stat] = float(pet["per_level"][stat]) * level
-	var active: bool = String(GameState.active_pet) == _entry_id
+	var holder := GameState.pet_owner(_entry_id)
+	var active := holder == _selected_id
 	var cost := int(GameData.PET_UPGRADE_COST.get(level, 0))
 	var maxed := level >= GameData.PET_MAX_LEVEL
 	var choose := func():
-		GameState.equip_pet(_entry_id)
+		GameState.equip_pet(_selected_id, "" if active else _entry_id)
 		_build()
 	var raise := func():
 		GameState.upgrade_pet(_entry_id)
 		_build()
-	_entry_box(column, "%s · bậc %s · cấp %d" % [pet["name"], pet["tier"], level], "%s. %s" % [pet["role"], pet["description"]], "Cả đội: " + _stat_text(bonus), [
-		["ĐANG THEO" if active else "CHỌN PET", "green", not active, choose],
+	_entry_box(column, "%s · bậc %s · cấp %d" % [pet["name"], pet["tier"], level], "%s. %s" % [pet["role"], pet["description"]], "%s · %s" % ["Đang rảnh" if holder == "" else "%s đang mang" % GameData.char_name(holder), _stat_text(bonus)], [
+		["GỠ RA" if active else ("MANG THEO" if holder == "" else "CHUYỂN SANG"), "red" if active else "green", true, choose],
 		["ĐÃ TỐI ĐA" if maxed else "NÂNG · %s BERI" % HakiUI.number(cost), "orange", not maxed and GameState.beri >= cost, raise],
 	])
 	_footer(column)
@@ -664,18 +678,18 @@ func _equip_current() -> void:
 	if source == "":
 		UIKit.toast(self, "Món này đã được dùng hết số bản sở hữu.")
 		return
-	var dialog := ConfirmationDialog.new()
-	dialog.title = "Chuyển trang bị"
-	dialog.ok_button_text = "Chuyển"
-	dialog.cancel_button_text = "Không"
-	dialog.dialog_text = "Chuyển %s từ %s sang %s?" % [GameData.EQUIPMENT[item_id]["name"], GameData.char_name(source), GameData.char_name(_selected_id)]
-	dialog.confirmed.connect(func():
-		GameState.equip_item(source, slot, "")
-		GameState.equip_item(_selected_id, slot, item_id)
-		_build()
+	HakiUI.confirm(
+		self,
+		"CHUYỂN TRANG BỊ",
+		"Chuyển %s từ %s sang %s?" % [GameData.EQUIPMENT[item_id]["name"], GameData.char_name(source), GameData.char_name(_selected_id)],
+		func():
+			GameState.equip_item(source, slot, "")
+			GameState.equip_item(_selected_id, slot, item_id)
+			_build(),
+		"CHUYỂN",
+		"KHÔNG",
+		false
 	)
-	add_child(dialog)
-	dialog.popup_centered()
 
 
 func _upgrade(times: int) -> void:
@@ -736,6 +750,20 @@ func _comparison(item_id: String, slot: String) -> String:
 		if not is_zero_approx(delta):
 			parts.append("%s %s%d" % [STAT_LABELS[stat], "+" if delta > 0 else "", roundi(delta)])
 	return "So với %s: %s" % [GameData.EQUIPMENT[current]["name"], " · ".join(parts) if not parts.is_empty() else "bằng nhau"]
+
+
+## HP/ATK/MAG/DEF của món đồ sau khi nhân % của nhân vật (ngọc %, đột phá, thiên phú...); rỗng nếu không có % nào.
+func _with_percent(stats: Dictionary) -> Dictionary:
+	var percent: Dictionary = GameState.character_percent_bonus(_selected_id)
+	var result := {}
+	var changed := false
+	for stat in ["hp", "atk", "mag", "def"]:
+		var value := float(stats.get(stat, 0.0))
+		if value < 1.0:
+			continue
+		result[stat] = value * (1.0 + float(percent.get(stat, 0.0)))
+		changed = changed or float(percent.get(stat, 0.0)) > 0.0
+	return result if changed else {}
 
 
 func _stat_text(stats: Dictionary) -> String:

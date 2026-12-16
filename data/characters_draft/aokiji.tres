@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_aokiji"]
+
+[resource]
+script = ExtResource("1_aokiji")
+id = "aokiji"
+display_name = "Aokiji"
+tier = "SP"
+role = "Khống chế / Đóng băng"
+cp_role = "DPS"
+battle_role = "controller"
+hp = 10400
+atk = 260
+mag = 1420
+def = 500
+spd = 100
+crit = 0.1
+crit_dmg = 1.4
+accuracy = 0.14
+evasion = 0.05
+effect_res = 0.14
+battle_color = Color(0.45, 0.68, 0.88, 1)
+faces_right = true
+pixel = true
+art_scale = 1.25
+skills = {
+"basic": {
+"hits": [0.675],
+"name": "Ice Saber",
+"target": "enemy"
+},
+"s1": {
+"cd": 2,
+"hits": [0.825],
+"name": "Ice Block: Partisan",
+"target": "enemy_row"
+},
+"s2": {
+"cd": 3,
+"hits": [1.275],
+"name": "Ice Ball",
+"pierce": true,
+"target": "enemy"
+},
+"ult": {
+"name": "Ice Age",
+"target": "self"
+}
+}
+profile = {
+"basic": {
+"description": "Gây 67.5% MAG lên một địch hợp lệ, 85% tỷ lệ áp dụng 1 tầng Chill.",
+"title": "Ice Saber"
+},
+"passive": {
+"description": "Miễn nhiễm Đóng băng. Mỗi tầng Chill giảm 3% SPD trong 2 lượt (tối đa 3 tầng). Đạt đủ 3 tầng thì tiêu hao toàn bộ để Đóng băng 1 lượt (không kiểm tra Kháng lần hai). Giữ miễn nhiễm Chill tạm thời sau Đóng băng.",
+"title": "Absolute Zero"
+},
+"s1": {
+"description": "Gây 82.5% MAG lên hàng địch có tổng Chill cao nhất, 85% tỷ lệ áp dụng 1 tầng Chill (hoặc 2 tầng nếu mục tiêu đã có Chill từ trước).",
+"title": "Ice Block: Partisan"
+},
+"s2": {
+"description": "Xuyên hàng, chọn địch có nhiều Chill nhất, gây 127.5% MAG và 85% tỷ lệ áp dụng 2 tầng Chill.",
+"title": "Ice Ball"
+},
+"ult": {
+"description": "Không gây sát thương trực tiếp. Kiểm tra từng địch (ưu tiên nhiều Chill nhất rồi Công chính cao nhất) với 85% tỷ lệ áp dụng 2 tầng Chill. Tối đa 2 mục tiêu được Đóng băng trong một lần thi triển; các mục tiêu khác chỉ tích tối đa 2 tầng Chill. Không bỏ qua miễn nhiễm Chill và không kéo dài Đóng băng đang có.",
+"title": "Ice Age"
+}
+}

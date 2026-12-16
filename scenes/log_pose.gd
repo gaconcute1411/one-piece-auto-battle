@@ -119,7 +119,7 @@ func _recruits() -> Control:
 	var title := HakiUI.text("THỦY THỦ ĐOÀN  %d / %d" % [_crew.size(), LogPoseData.ROSTER_MAX], 18, HakiUI.GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	var quick := HakiUI.button("MẠNH NHẤT", "green", Vector2(124, 38), 13)
+	var quick := HakiUI.button("MẠNH NHẤT", "green", Vector2(124, 44), 13)
 	quick.pressed.connect(func():
 		_crew = _owned_by_power().slice(0, LogPoseData.ROSTER_MAX)
 		_build()
@@ -373,11 +373,11 @@ func _field() -> Control:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(gap)
 	var busy: bool = run["status"] != "map" or not run["fight"].is_empty()
-	var remove := HakiUI.button("BỎ Ô", "red", Vector2(72, 40), 13)
+	var remove := HakiUI.button("BỎ Ô", "red", Vector2(72, 44), 13)
 	remove.disabled = busy or String(run["team"][_slot]) == ""
 	remove.pressed.connect(_assign.bind(_slot, ""))
 	foot.add_child(remove)
-	var quick := HakiUI.button("XẾP NHANH", "green", Vector2(106, 40), 13)
+	var quick := HakiUI.button("XẾP NHANH", "green", Vector2(106, 44), 13)
 	quick.disabled = busy
 	quick.tooltip_text = "Chọn sáu người mạnh và còn nhiều máu nhất"
 	quick.pressed.connect(func():

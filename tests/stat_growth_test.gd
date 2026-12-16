@@ -19,7 +19,10 @@ func _run() -> void:
 	var old_bt := GameState.breakthrough_levels.duplicate(true)
 	var old_tal := GameState.talent_levels.duplicate(true)
 	var old_fr := GameState.devil_fruits_equipped.duplicate(true)
-	var old_pet := GameState.active_pet
+	var old_pets := GameState.pets_equipped.duplicate()
+	var old_pet_levels := GameState.pet_levels.duplicate()
+	var old_disk := GameState.disk_save_enabled
+	GameState.disk_save_enabled = false
 	var old_sup := GameState.support_team.duplicate()
 	var old_ship := GameState.ship_crew.duplicate()
 
@@ -29,6 +32,8 @@ func _run() -> void:
 	_test_monotonic_star_and_level_cp()
 	_test_double_primary_stats_doubles_cp()
 	_test_final_stats_matches_battle_make_unit()
+	_test_pet_belongs_to_one_character()
+	_test_old_shared_pet_save()
 
 	GameState.owned = old_owned
 	GameState.character_levels = old_levels
@@ -40,7 +45,9 @@ func _run() -> void:
 	GameState.breakthrough_levels = old_bt
 	GameState.talent_levels = old_tal
 	GameState.devil_fruits_equipped = old_fr
-	GameState.active_pet = old_pet
+	GameState.pets_equipped = old_pets
+	GameState.pet_levels = old_pet_levels
+	GameState.disk_save_enabled = old_disk
 	GameState.support_team = old_sup
 	GameState.ship_crew = old_ship
 
@@ -61,7 +68,7 @@ func _reset_clean() -> void:
 	GameState.breakthrough_levels = {}
 	GameState.talent_levels = {}
 	GameState.devil_fruits_equipped = {}
-	GameState.active_pet = ""
+	GameState.pets_equipped = {}
 	GameState.support_team = ["", "", "", "", "", ""]
 	GameState.ship_crew = []
 
@@ -142,7 +149,7 @@ func _test_final_stats_matches_battle_make_unit() -> void:
 	GameState.breakthrough_levels["zoro"] = 5
 	GameState.talent_levels["zoro"] = {"basic": 4, "special": 3}
 	GameState.devil_fruits_equipped["zoro"] = "mera_mera"
-	GameState.active_pet = "inuarashi"
+	GameState.pets_equipped = {"zoro": "inuarashi"}
 
 	var expected := GameState.final_stats("zoro")
 	var battle_script := load("res://battle.gd") as GDScript
@@ -161,6 +168,45 @@ func _test_final_stats_matches_battle_make_unit() -> void:
 	for sec in ["crit", "crit_dmg", "accuracy", "evasion", "effect_res"]:
 		_check(absf(float(u[sec]) - float(expected[sec])) <= 0.001, "battle %s (%.4f) != final_stats (%.4f)" % [sec, float(u[sec]), float(expected[sec])])
 	b.free()
+
+
+func _test_pet_belongs_to_one_character() -> void:
+	_reset_clean()
+	for id in ["zoro", "marco"]:
+		GameState.owned[id] = 1
+		GameState.character_levels[id] = 1
+	GameState.team = ["zoro", "marco"]
+	GameState.pet_levels["inuarashi"] = 3
+	var gain := int(GameData.PETS["inuarashi"]["per_level"]["atk"]) * 3
+	var zoro_before := int(GameState.character_flat_bonus("zoro")["atk"])
+	var marco_before := int(GameState.character_flat_bonus("marco")["atk"])
+	_check(GameState.equip_pet("zoro", "inuarashi"), "equip_pet must accept an owned character")
+	_check(int(GameState.character_flat_bonus("zoro")["atk"]) == zoro_before + gain, "wearer must get the pet ATK")
+	_check(int(GameState.character_flat_bonus("marco")["atk"]) == marco_before, "teammate must not get the pet ATK")
+	_check(is_zero_approx(float(GameState.character_secondary_flat_bonus("marco")["crit"])), "teammate must not get the pet crit")
+	# Chuyển pet: người cũ mất, người mới thay con đang mang.
+	GameState.equip_pet("marco", "bepo")
+	GameState.equip_pet("marco", "inuarashi")
+	_check(GameState.pet_of("zoro") == "" and GameState.pet_of("marco") == "inuarashi", "moving a pet must take it from the old wearer")
+	_check(GameState.pet_owner("bepo") == "", "replaced pet must become free")
+	_check(GameState.pets_equipped.size() == 1, "one character wears one pet")
+	GameState.equip_pet("marco", "")
+	_check(GameState.pet_owner("inuarashi") == "", "removing must free the pet")
+	_check(not GameState.equip_pet("zoro", "khong_co"), "unknown pet must be refused")
+
+
+func _test_old_shared_pet_save() -> void:
+	_reset_clean()
+	for id in ["zoro", "marco"]:
+		GameState.owned[id] = 1
+		GameState.character_levels[id] = 1
+	GameState.character_levels["marco"] = 60
+	GameState.team = ["zoro", "marco"]
+	GameState._restore_pets({"active_pet": "inuarashi"})
+	_check(GameState.pets_equipped == {"marco": "inuarashi"}, "old shared pet must go to the strongest member, got %s" % GameState.pets_equipped)
+	# Dữ liệu hỏng: trùng pet, nhân vật chưa có, pet lạ.
+	GameState._restore_pets({"pets_equipped": {"zoro": "bepo", "marco": "bepo", "khong_co": "karoo"}})
+	_check(GameState.pets_equipped == {"zoro": "bepo"}, "invalid pet entries must be dropped, got %s" % GameState.pets_equipped)
 
 
 func _check(condition: bool, message: String) -> void:

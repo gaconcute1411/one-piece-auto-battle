@@ -12,6 +12,21 @@ signal power_changed(character_id: String, personal_before: int, personal_after:
 
 const SAVE_PATH := "user://save.json"
 const SAVE_VERSION := 9
+## Khóa trong save không trùng tên với biến nào ở đây.
+const SAVE_EXTRA_TYPES := {"version": TYPE_INT, "active_pet": TYPE_STRING}
+## Kiểu giá trị nằm trong các bảng: [số lớp từ điển phải đi qua, kiểu]. Mục sai kiểu bị bỏ, phần còn lại giữ nguyên.
+const SAVE_TABLE_TYPES := {
+	"items": [1, TYPE_INT], "equipment_levels": [1, TYPE_INT], "weapon_awakening_levels": [1, TYPE_INT],
+	"breakthrough_levels": [1, TYPE_INT], "talent_levels": [2, TYPE_INT], "devil_fruit_inventory": [1, TYPE_INT],
+	"devil_fruits_equipped": [1, TYPE_STRING], "daily_progress": [1, TYPE_INT], "activity_attempts": [1, TYPE_INT],
+	"campaign_stage_stars": [1, TYPE_INT], "campaign_star_masks": [1, TYPE_INT], "weekly_progress": [1, TYPE_INT],
+	"exchange_bought": [1, TYPE_INT], "gacha_wishlist": [1, TYPE_STRING], "exam_medals": [1, TYPE_INT],
+	"exam_week_best": [1, TYPE_INT], "exam_teams": [1, TYPE_ARRAY], "log_best": [1, TYPE_INT], "owned": [1, TYPE_INT],
+	"character_levels": [1, TYPE_INT], "character_copies": [1, TYPE_INT], "character_shards": [1, TYPE_INT],
+	"equipment": [2, TYPE_STRING], "equipment_inventory": [1, TYPE_INT], "treasures": [2, TYPE_STRING],
+	"gems_equipped": [2, TYPE_INT], "equipment_gem_sockets": [2, TYPE_DICTIONARY], "pet_levels": [1, TYPE_INT],
+	"pets_equipped": [1, TYPE_STRING],
+}
 const JOURNEY_DATA := preload("res://scripts/data/journey_data.gd")
 const EVENT_DATA := preload("res://scripts/data/event_data.gd")
 const ARENA_DATA := preload("res://scripts/data/arena_data.gd")
@@ -104,7 +119,7 @@ var gems_equipped: Dictionary = {}    # character_id -> gem type -> level
 var equipment_gem_sockets: Dictionary = {} # character_id -> slot -> {unlocked: int, gems: [{type, level}]}
 var support_team: Array = []          # six non-combat supporters; each slot grants a stat bonus
 var pet_levels: Dictionary = {}
-var active_pet: String = "kung_fu_dugong"
+var pets_equipped: Dictionary = {}     # character_id -> pet_id; mỗi nhân vật mang 1 pet, mỗi pet theo 1 người
 var selected_character: String = ""
 var login_event_streak: int = 0
 var login_event_last_date: String = ""
@@ -127,6 +142,9 @@ var pending_event_tab: String = ""
 var login_popup_shown: bool = false     # tự mở màn điểm danh tối đa 1 lần / phiên
 
 
+var save_path: String = SAVE_PATH       # test trỏ sang file khác để không đụng save thật
+
+
 func _ready() -> void:
 	if not load_game():
 		new_game()
@@ -140,7 +158,7 @@ func _ready() -> void:
 #  LƯU / TẢI
 # ======================================================================
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return FileAccess.file_exists(save_path)
 
 
 func new_game() -> void:
@@ -241,7 +259,7 @@ func new_game() -> void:
 	pet_levels = {}
 	for pet_id in GameData.PETS:
 		pet_levels[pet_id] = 1
-	active_pet = "kung_fu_dugong"
+	pets_equipped = {String(GameData.STARTER_TEAM[0]): "kung_fu_dugong"}
 	selected_character = GameData.STARTER_TEAM[0]
 	login_event_streak = 0
 	login_event_last_date = ""
@@ -354,7 +372,7 @@ func save_game() -> void:
 		"equipment_gem_sockets": equipment_gem_sockets,
 		"support_team": support_team,
 		"pet_levels": pet_levels,
-		"active_pet": active_pet,
+		"pets_equipped": pets_equipped,
 		"login_event_streak": login_event_streak,
 		"login_event_last_date": login_event_last_date,
 		"login_makeup_pending": login_makeup_pending,
@@ -365,7 +383,7 @@ func save_game() -> void:
 		"spend_event_claimed": spend_event_claimed,
 		"spend_event_cycle_id": spend_event_cycle_id,
 	}
-	var full_path := ProjectSettings.globalize_path(SAVE_PATH)
+	var full_path := ProjectSettings.globalize_path(save_path)
 	var temp_path := full_path + ".tmp"
 	var backup_path := full_path + ".bak"
 	var f := FileAccess.open(temp_path, FileAccess.WRITE)
@@ -426,22 +444,77 @@ func _track_cp_changes() -> void:
 	power_changed.emit(changed_character, personal_before, personal_after, previous_team, current_team)
 
 
+## Nội dung một file save, {} nếu không có file hoặc file hỏng.
+func _read_save_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+		return {}
+	return json.data
+
+
+## Chép file save hỏng sang "<tên>.hong.json" trước khi bị lần lưu kế tiếp ghi đè.
+func _keep_damaged_save() -> void:
+	if not disk_save_enabled or not FileAccess.file_exists(save_path):
+		return
+	var full_path := ProjectSettings.globalize_path(save_path)
+	var copy_error := DirAccess.copy_absolute(full_path, full_path.get_basename() + ".hong.json")
+	if copy_error != OK:
+		push_warning("Không chép được bản save hỏng: %s" % error_string(copy_error))
+
+
+## Bỏ mọi giá trị sai kiểu so với biến cùng tên, để load_game() dùng giá trị mặc định cho riêng mục đó.
+func _clean_save_data(raw: Dictionary) -> Dictionary:
+	var d := raw.duplicate(true)
+	for key in d.keys():
+		var wanted: int = SAVE_EXTRA_TYPES[key] if SAVE_EXTRA_TYPES.has(key) else typeof(get(key))
+		if wanted != TYPE_NIL and not _matches_save_type(d[key], wanted):
+			d.erase(key)
+		elif SAVE_TABLE_TYPES.has(key):
+			_clean_save_table(d[key], int(SAVE_TABLE_TYPES[key][0]), int(SAVE_TABLE_TYPES[key][1]))
+	for key in ["team", "team_positions", "support_team", "ship_crew"]:
+		for i in range(d.get(key, []).size()):
+			if not d[key][i] is String:
+				d[key][i] = ""
+	return d
+
+
+func _clean_save_table(table: Dictionary, depth: int, wanted: int) -> void:
+	for key in table.keys():
+		if not _matches_save_type(table[key], TYPE_DICTIONARY if depth > 1 else wanted):
+			table.erase(key)
+		elif depth > 1:
+			_clean_save_table(table[key], depth - 1, wanted)
+
+
+func _matches_save_type(value: Variant, wanted: int) -> bool:
+	# JSON đọc mọi số thành float.
+	if wanted == TYPE_INT or wanted == TYPE_FLOAT:
+		return (value is int or value is float) and is_finite(float(value))
+	return typeof(value) == wanted
+
+
 func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	var raw := _read_save_file(save_path)
+	if raw.is_empty():
+		_keep_damaged_save()
+		# Máy tắt giữa lúc ghi: file chính có thể đã mất nhưng bản tạm hoặc bản .bak vẫn còn đủ.
+		for suffix in [".tmp", ".bak"]:
+			raw = _read_save_file(save_path + suffix)
+			if not raw.is_empty():
+				push_warning("Khôi phục save từ bản %s." % suffix)
+				break
+	if raw.is_empty():
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f == null:
-		return false
-	var parsed: Variant = JSON.parse_string(f.get_as_text())
-	f.close()
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_warning("File save hỏng, tạo save mới.")
-		return false
-	var d: Dictionary = parsed
+	var d := _clean_save_data(raw)
+	if d.hash() != raw.hash():
+		push_warning("Save có mục sai kiểu dữ liệu; đã bỏ các mục đó và giữ phần còn lại.")
+		_keep_damaged_save()
 	var saved_version := int(d.get("version", 0))
 	player_name = String(d.get("player_name", "Thuyền trưởng"))
-	coins = int(d.get("coins", 0))
-	beri = int(d.get("beri", GameData.STARTING_BERI if saved_version < SAVE_VERSION else 0))
+	coins = maxi(0, int(d.get("coins", 0)))
+	beri = maxi(0, int(d.get("beri", GameData.STARTING_BERI if saved_version < SAVE_VERSION else 0)))
 	player_level = clampi(int(d.get("player_level", 10 if saved_version < SAVE_VERSION else 1)), 1, GameData.MAX_PLAYER_LEVEL)
 	if saved_version < SAVE_VERSION:
 		player_level = maxi(player_level, 10)
@@ -553,17 +626,17 @@ func load_game() -> bool:
 	log_run = LogPoseRun.restore(d.get("log_run", {}))
 	log_best = d.get("log_best", {})
 	log_week = int(d.get("log_week", -1))
-	log_paid = int(d.get("log_paid", 0))
-	pity_ur = int(d.get("pity_ur", 0))
-	total_pulls = int(d.get("total_pulls", 0))
-	login_total = int(d.get("login_total", 0))
-	login_event_streak = int(d.get("login_event_streak", 0))
+	log_paid = maxi(0, int(d.get("log_paid", 0)))
+	pity_ur = maxi(0, int(d.get("pity_ur", 0)))
+	total_pulls = maxi(0, int(d.get("total_pulls", 0)))
+	login_total = maxi(0, int(d.get("login_total", 0)))
+	login_event_streak = maxi(0, int(d.get("login_event_streak", 0)))
 	login_event_last_date = String(d.get("login_event_last_date", ""))
 	login_makeup_pending = bool(d.get("login_makeup_pending", false))
 	login_makeup_week_id = String(d.get("login_makeup_week_id", ""))
 	login_streak_rewards_claimed = d.get("login_streak_rewards_claimed", {})
 	sp_choice_claimed = bool(d.get("sp_choice_claimed", false))
-	spend_event_total = int(d.get("spend_event_total", 0))
+	spend_event_total = maxi(0, int(d.get("spend_event_total", 0)))
 	spend_event_claimed = d.get("spend_event_claimed", {})
 	spend_event_cycle_id = String(d.get("spend_event_cycle_id", _current_spend_event_cycle_id()))
 	last_login_date = String(d.get("last_login_date", ""))
@@ -617,6 +690,8 @@ func load_game() -> bool:
 			counts.append(0)
 		if counts.size() > GameData.GEM_LEVELS:
 			counts.resize(GameData.GEM_LEVELS)
+		for level_index in range(counts.size()):
+			counts[level_index] = maxi(0, int(counts[level_index])) if _matches_save_type(counts[level_index], TYPE_INT) else 0
 		gem_inventory[gem_type] = counts
 	# Đổi ngọc đang lắp theo save cũ thành ngọc trong túi; từ nay ngọc chỉ lắp qua ô trang bị.
 	for character_id in gems_equipped:
@@ -643,9 +718,11 @@ func load_game() -> bool:
 			var gems: Array = entry.get("gems", []) if entry.get("gems", []) is Array else []
 			gems.resize(6)
 			for socket_index in range(gems.size()):
-				if not gems[socket_index] is Dictionary or not GameData.GEMS.has(String(gems[socket_index].get("type", ""))):
+				var gem: Variant = gems[socket_index]
+				if not gem is Dictionary or not gem.get("type") is String or not GameData.GEMS.has(gem["type"]) or not _matches_save_type(gem.get("level"), TYPE_INT):
 					gems[socket_index] = {}
-			slot_map[slot] = {"unlocked": clampi(int(entry.get("unlocked", 1)), 1, 6), "gems": gems}
+			var unlocked: Variant = entry.get("unlocked", 1)
+			slot_map[slot] = {"unlocked": clampi(int(unlocked), 1, 6) if _matches_save_type(unlocked, TYPE_INT) else 1, "gems": gems}
 		if not slot_map.is_empty():
 			equipment_gem_sockets[String(character_id)] = slot_map
 	var legacy_pet_map := {"cove_cub": "kung_fu_dugong", "sky_gull": "karoo", "ember_drake": "nekomamushi"}
@@ -659,10 +736,6 @@ func load_game() -> bool:
 					saved_level = saved_pet_levels[old_pet_id]
 					break
 		pet_levels[pet_id] = clampi(int(saved_level) if saved_level != null else 1, 1, GameData.PET_MAX_LEVEL)
-	active_pet = String(d.get("active_pet", "kung_fu_dugong"))
-	active_pet = String(legacy_pet_map.get(active_pet, active_pet))
-	if not GameData.PETS.has(active_pet):
-		active_pet = "kung_fu_dugong"
 	owned = {}
 	character_copies = {}
 	character_shards = {}
@@ -714,7 +787,30 @@ func load_game() -> bool:
 		var support_id: String = String(raw_support[slot])
 		if support_id != "" and owned.has(support_id) and not team.has(support_id) and not support_team.has(support_id):
 			support_team[slot] = support_id
+	_restore_pets(d, legacy_pet_map)
 	return true
+
+
+## Đọc pet đang mang. Save cũ chỉ có một pet chung cho cả đội: giao pet đó cho người mạnh nhất đội.
+func _restore_pets(d: Dictionary, legacy_pet_map: Dictionary = {}) -> void:
+	pets_equipped = {}
+	if d.get("pets_equipped") is Dictionary:
+		var saved: Dictionary = d["pets_equipped"]
+		for character_id in saved:
+			var pet_id := String(saved[character_id])
+			if owned.has(character_id) and GameData.PETS.has(pet_id) and pet_owner(pet_id) == "":
+				pets_equipped[String(character_id)] = pet_id
+		return
+	var shared := String(d.get("active_pet", "kung_fu_dugong"))
+	shared = String(legacy_pet_map.get(shared, shared))
+	if not GameData.PETS.has(shared):
+		shared = "kung_fu_dugong"
+	var strongest := ""
+	for id in team:
+		if strongest == "" or calcCharacterCP(String(id)) > calcCharacterCP(strongest):
+			strongest = String(id)
+	if strongest != "":
+		pets_equipped[strongest] = shared
 
 
 func _fill_default_team() -> void:
@@ -1478,9 +1574,10 @@ func character_flat_bonus(id: String) -> Dictionary:
 		var stat: String = String(gem["stat"])
 		if String(gem["mode"]) == "flat" and result.has(stat):
 			result[stat] = int(result[stat]) + int(gem["per_level"]) * gem_level
-	if GameData.PETS.has(active_pet):
-		var pet_data: Dictionary = GameData.PETS[active_pet]
-		var level: int = int(pet_levels.get(active_pet, 1))
+	var pet_id := pet_of(id)
+	if pet_id != "":
+		var pet_data: Dictionary = GameData.PETS[pet_id]
+		var level: int = int(pet_levels.get(pet_id, 1))
 		var per_level: Dictionary = pet_data["per_level"]
 		for stat in ["hp", "atk", "mag", "def"]:
 			result[stat] = int(result[stat]) + int(per_level.get(stat, 0)) * level
@@ -1534,10 +1631,11 @@ func character_secondary_flat_bonus(id: String) -> Dictionary:
 	var special_level := int(talents.get("special", 0))
 	for stat in result:
 		result[stat] = float(result[stat]) + float(GameData.TALENT_SPECIAL_PER_LEVEL.get(stat, 0.0)) * special_level
-	if GameData.PETS.has(active_pet):
-		var pet_data: Dictionary = GameData.PETS[active_pet]
+	var pet_id := pet_of(id)
+	if pet_id != "":
+		var pet_data: Dictionary = GameData.PETS[pet_id]
 		var pet_bonus: Dictionary = pet_data.get("per_level", {})
-		var pet_level := int(pet_levels.get(active_pet, 1))
+		var pet_level := int(pet_levels.get(pet_id, 1))
 		for stat in result:
 			result[stat] = float(result[stat]) + float(pet_bonus.get(stat, 0.0)) * pet_level
 	var fruit_id := String(devil_fruits_equipped.get(id, ""))
@@ -1704,7 +1802,10 @@ func calcCharacterCP(character: Variant) -> int:
 	var evasion: float = clampf(maxf(0.0, float(secondary.get("evasion", source.get("evasion", 0.0)))), 0.0, float(config["evasion_cap"]))
 	var speed: float = maxf(0.0, float(secondary.get("spd", source.get("spd", source.get("speed", 0.0)))))
 	var role_multiplier: float = 1.0 if role == "DPS" else float(config["non_dps_role_multiplier"])
-	var main_stat: float = maxf(float(primary.get("atk", 0.0)), float(primary.get("mag", 0.0)))
+	# Chỉ số chính theo chỉ số gốc của nhân vật, để trang bị không làm đổi loại ATK/MAG.
+	var main_key: String = GameData.character(id).main_stat() if GameData.BASE_STATS.has(id) else ("atk" if float(primary["atk"]) > float(primary["mag"]) else "mag")
+	var off_key: String = "mag" if main_key == "atk" else "atk"
+	var main_stat: float = float(primary[main_key]) * GameData.ATTACK_MAIN_SHARE + float(primary[off_key]) * GameData.ATTACK_OFF_SHARE
 	var main: float = main_stat * (1.0 + crit_rate * (crit_damage - 1.0)) * role_multiplier
 	main = maxf(0.0, main)
 	var hp: float = maxf(0.0, float(primary.get("hp", 0.0)))
@@ -1712,7 +1813,9 @@ func calcCharacterCP(character: Variant) -> int:
 	var ehp: float = hp * (1.0 + defense / float(config["defense_scale"])) / (1.0 - evasion)
 	var speed_factor: float = maxf(0.0, 1.0 + (speed - 100.0) / float(config["speed_scale"]))
 	var raw: float = sqrt(maxf(0.0, main * ehp)) * speed_factor
-	return maxi(0, int(round(float(config["coefficient"]) * pow(raw, float(config["exponent"])))))
+	var late: float = maxf(0.0, defense - float(config["late_def_start"])) * float(config["late_def_value"])
+	late += maxf(0.0, hp - float(config["late_hp_start"])) * float(config["late_hp_value"])
+	return maxi(0, int(round(float(config["coefficient"]) * pow(raw, float(config["exponent"])) + late)))
 
 
 func teamBonus(_team: Array) -> float:
@@ -2522,11 +2625,33 @@ func equip_gem(id: String, gem_type: String, level: int) -> bool:
 	return true
 
 
-func equip_pet(pet_id: String) -> bool:
-	if not GameData.PETS.has(pet_id):
+## Pet nhân vật đang mang, "" nếu không có.
+func pet_of(id: String) -> String:
+	var pet_id := String(pets_equipped.get(id, ""))
+	return pet_id if GameData.PETS.has(pet_id) else ""
+
+
+## Nhân vật đang mang pet này, "" nếu pet đang rảnh.
+func pet_owner(pet_id: String) -> String:
+	for character_id in pets_equipped:
+		if String(pets_equipped[character_id]) == pet_id:
+			return String(character_id)
+	return ""
+
+
+## Cho nhân vật mang pet ("" = gỡ ra). Pet chỉ có một con nên người đang mang sẽ phải nhường.
+func equip_pet(id: String, pet_id: String) -> bool:
+	if not owned.has(id) or (pet_id != "" and not GameData.PETS.has(pet_id)):
 		return false
-	active_pet = pet_id
+	if pet_of(id) == pet_id:
+		return true
+	if pet_id == "":
+		pets_equipped.erase(id)
+	else:
+		pets_equipped.erase(pet_owner(pet_id))
+		pets_equipped[id] = pet_id
 	save_game()
+	roster_changed.emit()
 	return true
 
 

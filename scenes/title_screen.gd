@@ -5,7 +5,6 @@ const SEA_BG := "res://assets/backgrounds/lobby_sunny_sea.png"
 
 var _coins_value: Label
 var _roster_value: Label
-var _confirm: ConfirmationDialog
 
 
 func _ready() -> void:
@@ -68,7 +67,7 @@ func _ready() -> void:
 
 	var reset := HakiUI.button("XÓA DỮ LIỆU", "red", Vector2(164, 44), 14)
 	_enable_focus(reset)
-	reset.pressed.connect(func(): _confirm.popup_centered())
+	reset.pressed.connect(_ask_reset_data)
 	row.add_child(reset)
 
 	# Nút Thoát chỉ hiện trên PC
@@ -92,21 +91,25 @@ func _ready() -> void:
 	ver_layer.add_child(ver)
 	add_child(ver_layer)
 
-	_confirm = ConfirmationDialog.new()
-	_confirm.title = "Xóa dữ liệu"
-	_confirm.dialog_text = "Xóa toàn bộ tiến trình (coin, nhân vật, điểm danh) và chơi lại từ đầu?"
-	_confirm.ok_button_text = "Xóa"
-	_confirm.cancel_button_text = "Hủy"
-	_confirm.confirmed.connect(func():
-		GameState.new_game()
-		_refresh_stats()
-		UIKit.toast(self, "Đã tạo dữ liệu mới"))
-	add_child(_confirm)
-
 	card.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_property(card, "modulate:a", 1.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	play.grab_focus()
+
+
+func _ask_reset_data() -> void:
+	HakiUI.confirm(
+		self,
+		"XÓA DỮ LIỆU",
+		"Xóa toàn bộ tiến trình (coin, nhân vật, điểm danh) và chơi lại từ đầu?",
+		func():
+			GameState.new_game()
+			_refresh_stats()
+			UIKit.toast(self, "Đã tạo dữ liệu mới"),
+		"XÓA",
+		"HỦY",
+		true
+	)
 
 
 func _enable_focus(btn: Button) -> void:
@@ -127,7 +130,7 @@ func _build_stat_box(caption: String, val: Label) -> PanelContainer:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 2)
 	box.add_child(col)
-	col.add_child(HakiUI.text(caption, 11, HakiUI.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(HakiUI.text(caption, 12, HakiUI.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 	col.add_child(val)
 	return box
 
