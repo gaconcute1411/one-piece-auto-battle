@@ -1,5 +1,5 @@
 extends CharacterKit
-## Yamato — Tiên phong / Kháng chí mạng (SP, ATK).
+## Yamato — Khống chế (UR, ATK). Kit dưới đây là kit Tiên phong cũ, chờ thiết kế lại.
 ## Nội tại Guardian Deity of Wano: khi Yamato còn sống ở hàng trước, mọi đòn trực tiếp nhắm vào đồng minh hàng trước
 ## (kể cả Yamato) bị giảm 12 điểm % Crit Rate (sàn 0%) và giảm 20 điểm % Crit Damage (sàn 100%).
 ## Không vô hiệu hóa đòn chắc chắn Crit; mất ngay khi gục hoặc rời hàng trước.

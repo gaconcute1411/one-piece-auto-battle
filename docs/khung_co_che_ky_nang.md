@@ -488,7 +488,7 @@ Bản sắc: Kiếm sĩ đỉnh cao chuyên đánh phủ đầu đối thủ cò
 - **Tuyệt kỹ [Đơn] — Divine Departure:** Gây sát thương mức vừa lên địch hợp lệ có tỷ lệ HP cao nhất, bỏ qua DEF mức mạnh. Không Xuyên hàng, không tạo sóng xung kích hoặc truy kích khi kết liễu.
 - **Ca cần test:** Địch còn đúng 70% HP → hưởng nội tại; địch dưới ngưỡng → không hưởng; Jozu Chặn đòn → kiểm tra HP của Jozu thay vì mục tiêu ban đầu; hai hàng có tỷ lệ HP trung bình bằng nhau → S2 chọn hàng trước, buff Crit chỉ có hiệu lực sau hành động.
 
-### 36. Yamato — SP — Tiên phong
+### 36. Yamato — UR — Khống chế (kit cũ, chờ thiết kế lại)
 
 Bản sắc: Tiên phong sử dụng băng của Okuchi no Makami để giảm cả khả năng xảy ra chí mạng lẫn sức mạnh của đòn chí mạng lên tuyến đầu. | Tài nguyên: Không; aura phòng thủ chí mạng. | Kết hợp: Whitebeard, Oden. | Yếu trước: Mihawk, Blackbeard.
 
@@ -499,7 +499,7 @@ Bản sắc: Tiên phong sử dụng băng của Okuchi no Makami để giảm c
 - **Tuyệt kỹ [Hàng] — Namuji Glacier Fang:** Gây sát thương mức nhẹ lên hàng trước địch và tạo Lá Chắn theo HP tối đa Yamato mức vừa cho toàn bộ đồng minh hàng trước trong 2 lượt của từng người nhận. Nếu hàng trước địch trống, đánh hàng còn lại; nếu đồng minh không còn hàng trước, chỉ thực hiện phần tấn công.
 - **Ca cần test:** Ultimate chắc chắn Crit của Mihawk → vẫn Crit nếu trúng nhưng Crit Damage bị giảm; địch đánh hàng sau → không chịu aura; Yamato bị đổi xuống hàng sau hoặc gục → aura mất ngay; Crit Rate hiệu dụng xuống dưới không → chặn tại sàn, không tạo xác suất âm.
 
-### 37. Douglas Bullet — UR — Tiên phong
+### 37. Douglas Bullet — UR — Đấu sĩ (kit cũ, chờ thiết kế lại)
 
 Bản sắc: Pháo đài chiến đấu chuyên chống các đợt oanh kích diện rộng và giữ cho tuyến đầu không bị sụp đổ đồng loạt. | Tài nguyên: Không; aura Fortress Formation. | Kết hợp: Oden, Whitebeard. | Yếu trước: Mihawk, Garp.
 
@@ -510,7 +510,7 @@ Bản sắc: Pháo đài chiến đấu chuyên chống các đợt oanh kích d
 - **Tuyệt kỹ [Toàn địch] — Ultimate Fausto:** Gây sát thương mức nhẹ lên toàn địch và tăng DEF mức vừa cho đồng minh hàng trước trong 2 lượt của từng người nhận.
 - **Ca cần test:** Đòn lan Whitebeard hoặc Buggy → hưởng giảm sát thương nếu đánh hàng trước; Ashura nhiều hit đơn mục tiêu → không hưởng aura; Bullet gục giữa hành động địch → các hit sau mất bảo vệ; Lá Chắn Medium Bullet bị phá → không phản công và không tự xóa Khiêu khích.
 
-### 38. Scopper Gaban — UR Tier 2 — Hỗ trợ
+### 38. Scopper Gaban — UR Tier 2 — Đấu sĩ (kit cũ, chờ thiết kế lại)
 
 Bản sắc: Chiến binh hai rìu hướng dẫn đồng đội đọc sơ hở, cải thiện khả năng đánh trúng và chuyển độ chính xác thành sát thương thực tế. | Tài nguyên: Không. | Kết hợp: Mihawk, Zoro. | Yếu trước: Doflamingo, Shanks.
 
@@ -532,7 +532,7 @@ Bản sắc: Đấu sĩ tự do sử dụng sức mạnh Nika để biến nhữ
 - **Tuyệt kỹ [Toàn địch] — Gomu Gomu no Bajrang Gun:** Gây sát thương mức vừa lên toàn địch, áp dụng phần thưởng Warrior of Liberation đã chốt trước hành động.
 - **Ca cần test:** Luffy chịu Burn, Poison và Negative → hưởng một phần thưởng sát thương duy nhất, sau hành động chỉ xóa 1 debuff; bị Câm lặng → chỉ đánh thường nhưng vẫn có thể kích hoạt nội tại; bị Hóa đá → vẫn mất lượt, không tự thanh tẩy khống chế cứng; không có debuff hợp lệ đầu hành động nhưng nhận debuff giữa hành động → không cường hóa ngược sát thương.
 
-### 40. Sanji — UR Tier 1 — Hồi phục
+### 40. Sanji — UR Tier 1 — Đấu sĩ (kit cũ, chờ thiết kế lại)
 
 Bản sắc: Đầu bếp chiến đấu cung cấp dinh dưỡng để đồng đội tự phục hồi thông qua các hành động tấn công chủ động. | Tài nguyên: Attack Cuisine trên đồng minh, tối đa 1 trạng thái/người. | Kết hợp: Zoro, Kizaru. | Yếu trước: Boa Hancock, Magellan.
 
@@ -543,7 +543,7 @@ Bản sắc: Đầu bếp chiến đấu cung cấp dinh dưỡng để đồng 
 - **Tuyệt kỹ [Toàn đội] [Tài nguyên] — Attack Cuisine: Full Course:** Hồi máu toàn đội mức nhẹ theo MAG Sanji. Sau hồi máu, cấp Attack Cuisine trong 2 lượt cho tối đa 3 đồng minh yếu nhất có kỹ năng gây sát thương trực tiếp, ưu tiên người chưa có trạng thái. Nếu toàn đội đầy HP và không còn đối tượng có thể nhận Attack Cuisine hữu ích, AI bỏ qua Tuyệt kỹ.
 - **Ca cần test:** Zoro sử dụng combo nhiều hit → chỉ tiêu hao một Attack Cuisine; Shirahoshi, Mansherry hoặc Uta không có kỹ năng gây sát thương → không được chọn cấp trạng thái; người nhận đánh trúng nhưng đang đầy HP → giữ trạng thái đến khi đủ điều kiện hoặc hết hạn; Sanji bị hạ gục sau khi cấp trạng thái → Attack Cuisine đã cấp vẫn hoạt động theo MAG đã chốt.
 
-### 41. Shiki — UR Tier 2 — Pháp sư
+### 41. Shiki — UR Tier 2 — Đấu sĩ (kit cũ, chờ thiết kế lại)
 
 Bản sắc: Pháp sư thao túng địa hình bằng năng lực phiêu nổi, trừng phạt những đội hình đối phương còn đầy đủ hai tuyến. | Tài nguyên: Không. | Kết hợp: Whitebeard, Sabo. | Yếu trước: Sengoku, Jinbei.
 
